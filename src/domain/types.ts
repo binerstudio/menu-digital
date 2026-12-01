@@ -1,80 +1,108 @@
 /**
  * Modelo de datos de la plataforma.
- *
- * Está pensado para mapearse 1 a 1 con una base de datos futura
- * (ver docs/ARQUITECTURA.md → "Esquema sugerido"). Los componentes visuales
- * nunca leen datos de prueba directamente: siempre pasan por los servicios.
+ * Se mapea con la base de datos (ver supabase/schema.sql y docs/GUIA.md).
+ * Los componentes visuales nunca leen datos de prueba directamente: pasan por los servicios.
  */
 
 export const LOCALES = ['he', 'en', 'ru', 'es'] as const;
 export type Locale = (typeof LOCALES)[number];
 
 export type ThemeMode = 'light' | 'dark';
+/** Estilo tipográfico del menú. */
+export type TypeStyle = 'editorial' | 'modern' | 'bold';
 
-/** Imagen guardada en el proveedor de almacenamiento. */
 export interface ImageAsset {
   id: string;
-  /** URL pública lista para usar en <img>. */
   url: string;
-  /** Clave interna en el almacenamiento (para borrar/reemplazar). */
   storageKey?: string;
   width?: number;
   height?: number;
 }
 
-/** Traducciones automáticas cacheadas de un texto, por idioma. */
-export type TranslationCache<T extends string> = Partial<Record<Locale, Partial<Record<T, string>>>>;
+/** Traducciones automáticas guardadas, por idioma y por campo. */
+/** `_src` guarda el texto original que se tradujo, para detectar cambios. */
+export type TranslationCache = Partial<Record<Locale | '_src', Record<string, string>>>;
 
 export interface Category {
   id: string;
   name: string;
   sortOrder: number;
-  translations?: TranslationCache<'name'>;
+  translations?: TranslationCache;
 }
+
+/** Variante con precio propio (tamaño, presentación, sabor…). */
+export interface ProductOption {
+  id: string;
+  label: string;
+  priceAgorot: number;
+}
+
+/** Etiquetas predefinidas; su texto se traduce desde la interfaz (src/i18n/tags.ts). */
+export const PRODUCT_TAGS = ['new', 'popular', 'recommended', 'vegan', 'vegetarian', 'spicy', 'glutenFree', 'organic', 'handmade', 'limited'] as const;
+export type ProductTag = (typeof PRODUCT_TAGS)[number];
 
 export interface Product {
   id: string;
-  /** null = producto sin categoría. */
   categoryId: string | null;
   name: string;
   description: string;
-  /** Precio en agorot (1 ₪ = 100 agorot) para evitar errores de decimales. */
+  /** Precio en agorot (1 ₪ = 100). */
   priceAgorot: number;
-  /** Entre 2 y 3 fotos recomendadas; la primera es la principal. */
+  /** Precio anterior tachado (oferta). */
+  compareAtAgorot?: number | null;
+  /** Variantes opcionales; si hay, el precio mostrado es "desde". */
+  options?: ProductOption[];
+  tags?: ProductTag[];
+  featured?: boolean;
   images: ImageAsset[];
   soldOut: boolean;
   sortOrder: number;
-  translations?: TranslationCache<'name' | 'description'>;
+  /** Claves: name, description, opt_<id> */
+  translations?: TranslationCache;
 }
 
 export interface Branding {
   name: string;
   logo: ImageAsset | null;
+  cover: ImageAsset | null;
+  /** Paleta base (src/theme/palettes.ts). */
+  paletteId: string;
   primaryColor: string;
   secondaryColor: string;
   mode: ThemeMode;
+  typeStyle: TypeStyle;
 }
 
-/**
- * Contenido completo de un menú. Existe en dos versiones por negocio:
- * la publicada (la que ve el público) y el borrador (la que edita el dueño).
- */
+/** Horario de un día: null = cerrado. Formato "HH:MM". */
+export type DayHours = { open: string; close: string } | null;
+
+export interface BusinessInfo {
+  tagline: string;
+  announcement: string;
+  address: string;
+  mapsUrl: string;
+  phone: string;
+  whatsapp: string;
+  instagram: string;
+  /** 7 entradas: domingo (0) a sábado (6). */
+  hours: DayHours[];
+  /** Claves: tagline, announcement */
+  translations?: TranslationCache;
+}
+
+/** Contenido completo de un menú: versión publicada y borrador. */
 export interface MenuContent {
   branding: Branding;
+  info: BusinessInfo;
   categories: Category[];
   products: Product[];
 }
 
-/** Datos estables del negocio (identidad, dominios, idiomas). */
 export interface Business {
   id: string;
-  /** Identificador legible y único: se usa en /m/<slug> y en subdominios. */
   slug: string;
-  /** Dominios personalizados que apuntan a este negocio (sin protocolo). */
   domains: string[];
-  /** Idioma en que el dueño escribe sus productos. */
   sourceLocale: Locale;
-  /** Idioma con el que abre el menú si el visitante no eligió otro. */
   defaultLocale: Locale;
   enabledLocales: Locale[];
 }
@@ -89,6 +117,25 @@ export interface MenuState {
 export interface Session {
   userId: string;
   email: string;
-  /** Negocios que este usuario puede editar. */
+  accessToken?: string;
   businessIds: string[];
+}
+
+export function emptyInfo(): BusinessInfo {
+  return { tagline: '', announcement: '', address: '', mapsUrl: '', phone: '', whatsapp: '', instagram: '', hours: [null, null, null, null, null, null, null] };
+}
+
+/** Completa campos que puedan faltar en contenido guardado con versiones anteriores. */
+export function upgradeContent(m: MenuContent): MenuContent {
+  const b = m.branding as Partial<Branding> & Branding;
+  return {
+    ...m,
+    branding: {
+      ...b,
+      cover: b.cover ?? null,
+      paletteId: b.paletteId ?? (b.mode === 'dark' ? 'pizarra' : 'lino'),
+      typeStyle: b.typeStyle ?? 'editorial',
+    },
+    info: { ...emptyInfo(), ...(m.info ?? {}) },
+  };
 }

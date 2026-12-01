@@ -1,10 +1,8 @@
 {
-  // Configuración para Cloudflare Workers (sitio estático).
+  // Configuración de Cloudflare Pages (proyecto conectado a GitHub).
   "name": "menu-digital",
   "compatibility_date": "2026-11-01",
-  "assets": {
-    "directory": "./dist",
-    // Cualquier ruta (/m/cafe-luna/p/..., /admin) devuelve index.html
-    "not_found_handling": "single-page-application"
-  }
+  "pages_build_output_dir": "./dist",
+  // IA de Cloudflare para la traducción automática (functions/api/translate.ts)
+  "ai": { "binding": "AI" }
 }

@@ -7,6 +7,7 @@ import { useEditor } from './useEditorStore';
 import { ProductsPanel } from './panels/ProductsPanel';
 import { CategoriesPanel } from './panels/CategoriesPanel';
 import { DesignPanel } from './panels/DesignPanel';
+import { InfoPanel } from './panels/InfoPanel';
 import { ProductForm } from './panels/ProductForm';
 
 export function EditorShell({ subpath, session }: { subpath: string; session: Session }) {
@@ -15,7 +16,7 @@ export function EditorShell({ subpath, session }: { subpath: string; session: Se
   const admin = `${base}/admin`;
 
   const productMatch = subpath.match(/^\/products\/(.+)$/);
-  const tab = subpath.startsWith('/categories') ? 'categories' : subpath.startsWith('/design') ? 'design' : 'products';
+  const tab = subpath.startsWith('/categories') ? 'categories' : subpath.startsWith('/design') ? 'design' : subpath.startsWith('/info') ? 'info' : 'products';
 
   return (
     <div className="ed">
@@ -45,11 +46,13 @@ export function EditorShell({ subpath, session }: { subpath: string; session: Se
           <nav className="ed-tabs" aria-label="Secciones">
             <Link to={admin} className={tab === 'products' ? 'is-active' : ''} aria-current={tab === 'products'}>Productos</Link>
             <Link to={`${admin}/categories`} className={tab === 'categories' ? 'is-active' : ''} aria-current={tab === 'categories'}>Categorías</Link>
+            <Link to={`${admin}/info`} className={tab === 'info' ? 'is-active' : ''} aria-current={tab === 'info'}>Local</Link>
             <Link to={`${admin}/design`} className={tab === 'design' ? 'is-active' : ''} aria-current={tab === 'design'}>Diseño</Link>
           </nav>
           <main className="ed-main">
             {tab === 'products' && <ProductsPanel />}
             {tab === 'categories' && <CategoriesPanel />}
+            {tab === 'info' && <InfoPanel />}
             {tab === 'design' && <DesignPanel />}
           </main>
           <PublishBar />
@@ -60,7 +63,7 @@ export function EditorShell({ subpath, session }: { subpath: string; session: Se
 }
 
 function PublishBar() {
-  const { hasUnpublished, saveState, publishing, publish, discard, publishedAt } = useEditor();
+  const { hasUnpublished, saveState, publishing, publish, discard, publishedAt, pendingTranslations, publishError } = useEditor();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [justPublished, setJustPublished] = useState(false);
 
@@ -76,7 +79,11 @@ function PublishBar() {
     <div className={`ed-publish${hasUnpublished ? ' has-changes' : ''}`}>
       <span className="ed-publish__status" aria-live="polite">
         <i className="ed-publish__dot" />
-        {status}
+        <span>
+          {status}
+          {publishError ? <small className="ed-publish__err">{publishError}</small>
+            : hasUnpublished && pendingTranslations > 0 && !publishing && <small>Se traducirán {pendingTranslations} textos al publicar</small>}
+        </span>
       </span>
       <div className="ed-publish__actions">
         {hasUnpublished && !publishing && (

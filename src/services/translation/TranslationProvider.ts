@@ -1,13 +1,11 @@
 import type { Locale } from '@/domain/types';
 
 /**
- * Proveedor de traducción automática (DeepL, Google Cloud Translation,
- * Azure Translator, un modelo de IA…). La clave secreta del proveedor
- * debe vivir en el servidor (por ejemplo una Cloudflare Function), nunca
- * en el navegador.
+ * Proveedor de traducción automática. La clave o el modelo viven en el servidor
+ * (functions/api/translate.ts, IA de Cloudflare); el navegador solo llama a ese endpoint.
  */
 export interface TranslationProvider {
   readonly configured: boolean;
   /** Devuelve las traducciones en el mismo orden que `texts`. */
-  translate(texts: string[], from: Locale, to: Locale): Promise<string[]>;
+  translate(texts: string[], from: Locale, to: Locale, token?: string): Promise<string[]>;
 }

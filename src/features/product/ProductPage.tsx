@@ -1,11 +1,16 @@
+import { useState } from 'react';
 import type { Business } from '@/domain/types';
 import { goBack, useBase } from '@/app/router';
 import { formatPrice, useLocale } from '@/i18n';
 import { themeVars } from '@/theme/theme';
-import { IconBack } from '@/ui/icons';
+import { whatsappHref } from '@/lib/contact';
+import { IconBack, IconShare, IconWhatsapp } from '@/ui/icons';
+import { Toast } from '@/ui/Sheet';
 import { usePublicMenu } from '@/features/menu/usePublicMenu';
 import { useBrandDocument } from '@/features/menu/useBrandDocument';
 import { LanguageSwitcher } from '@/features/menu/LanguageSwitcher';
+import { Price, Tags, discountPercent } from '@/features/menu/bits';
+import { ProductCard } from '@/features/menu/ProductCard';
 import { Gallery } from './Gallery';
 
 /** Pantalla dedicada a un producto (ruta propia, no un modal). */
@@ -16,44 +21,122 @@ export function ProductPage({ business, productId }: { business: Business; produ
   const menu = data.status === 'ready' ? data.menu : undefined;
   const product = menu?.products.find((p) => p.id === productId);
   const category = product?.categoryId ? menu?.categories.find((c) => c.id === product.categoryId) : undefined;
+  const [toast, setToast] = useState<string | null>(null);
   useBrandDocument(menu?.branding, product?.name);
 
   if (data.status === 'loading') return <div className="boot" aria-busy="true" />;
-  const menuHref = base || '/';
-  const back = () => goBack(menuHref);
+  const back = () => goBack(base || '/');
+
+  const related = product && menu
+    ? menu.products
+        .filter((p) => p.id !== product.id && !p.soldOut && (p.categoryId === product.categoryId || p.featured))
+        .sort((a, b) => Number(b.categoryId === product.categoryId) - Number(a.categoryId === product.categoryId) || a.sortOrder - b.sortOrder)
+        .slice(0, 6)
+    : [];
+
+  async function share() {
+    if (!product || !menu) return;
+    const url = location.href;
+    const title = `${product.name} · ${menu.branding.name}`;
+    try {
+      if (navigator.share) await navigator.share({ title, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setToast(t('copied'));
+        setTimeout(() => setToast(null), 1800);
+      }
+    } catch {
+      /* el usuario canceló */
+    }
+  }
+
+  const ask = product && menu?.info.whatsapp ? whatsappHref(menu.info.whatsapp, `${t('askMessage')} "${product.name}" — ${location.href}`) : '';
+  const off = product ? discountPercent(product) : 0;
 
   return (
-    <div className="product theme" style={menu ? themeVars(menu.branding) : undefined} data-mode={menu?.branding.mode}>
+    <div className="theme product" style={menu ? themeVars(menu.branding) : undefined} data-mode={menu?.branding.mode} data-type={menu?.branding.typeStyle}>
       <div className="product__nav">
-        <button type="button" className="glass-btn" onClick={back} aria-label={t('back')}>
+        <button type="button" className="round-btn round-btn--glass" onClick={back} aria-label={t('back')}>
           <IconBack size={20} className="flip-rtl" />
         </button>
-        <LanguageSwitcher locales={business.enabledLocales} />
+        <div className="product__nav-end">
+          {product && (
+            <button type="button" className="round-btn round-btn--glass" onClick={share} aria-label={t('share')}>
+              <IconShare size={18} />
+            </button>
+          )}
+          <LanguageSwitcher locales={business.enabledLocales} />
+        </div>
       </div>
 
       {!product ? (
         <div className="empty-state">
           <p>{t('notFound')}</p>
-          <button type="button" className="btn-primary" onClick={back}>{t('back')}</button>
+          <button type="button" className="btn btn--primary" onClick={back}>{t('back')}</button>
         </div>
       ) : (
-        <article className="product__layout">
-          <Gallery images={product.images} alt={product.name} transitionName={`img-${product.id}`} />
-          <div className="product__info">
-            {category && <p className="eyebrow">{category.name}</p>}
-            <h1 className="product__name">{product.name}</h1>
-            <div className="product__meta">
-              <span className="product__price">{formatPrice(product.priceAgorot, locale)}</span>
-              {product.soldOut && <span className="badge badge--soldout badge--inline">{t('soldOut')}</span>}
+        <>
+          <article className="product__layout">
+            <div className="product__gallery">
+              <Gallery images={product.images} alt={product.name} transitionName={`img-${product.id}`} />
+              {(product.soldOut || off > 0) && (
+                <span className={`flag ${product.soldOut ? 'flag--dark' : 'flag--sale'} product__flag`}>{product.soldOut ? t('soldOut') : `−${off}%`}</span>
+              )}
             </div>
-            {product.description && <p className="product__desc">{product.description}</p>}
-            <button type="button" className="btn-primary product__back" onClick={back}>
-              <IconBack size={18} className="flip-rtl" />
-              {t('back')}
-            </button>
-          </div>
-        </article>
+            <div className="product__info">
+              <div className="product__eyebrow">
+                {category && <span className="eyebrow">{category.name}</span>}
+                <Tags product={product} max={4} />
+              </div>
+              <h1 className="product__name">{product.name}</h1>
+              <Price product={product} size="lg" />
+              {product.description && <p className="product__desc">{product.description}</p>}
+
+              {product.options && product.options.length > 0 && (
+                <div className="options">
+                  <h2 className="options__title">{t('options')}</h2>
+                  <ul>
+                    {product.options.map((o) => (
+                      <li key={o.id}>
+                        <span>{o.label}</span>
+                        <span className="options__dots" aria-hidden />
+                        <span className="options__price">{formatPrice(o.priceAgorot, locale)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="product__actions">
+                {ask && (
+                  <a className="btn btn--primary" href={ask} target="_blank" rel="noopener noreferrer">
+                    <IconWhatsapp size={19} />
+                    {t('ask')}
+                  </a>
+                )}
+                <button type="button" className={`btn ${ask ? 'btn--ghost' : 'btn--primary'}`} onClick={back}>
+                  <IconBack size={18} className="flip-rtl" />
+                  {t('back')}
+                </button>
+              </div>
+            </div>
+          </article>
+
+          {related.length > 0 && (
+            <section className="related">
+              <div className="block-head">
+                <h2 className="block-title">{t('related')}</h2>
+              </div>
+              <div className="rail rail--cards">
+                {related.map((p, i) => (
+                  <ProductCard key={p.id} product={p} index={i} />
+                ))}
+              </div>
+            </section>
+          )}
+        </>
       )}
+      <Toast text={toast} />
     </div>
   );
 }

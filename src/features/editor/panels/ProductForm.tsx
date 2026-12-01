@@ -1,14 +1,19 @@
 import { useState, type FormEvent } from 'react';
-import type { ImageAsset, Product } from '@/domain/types';
-import { goBack, useBase } from '@/app/router';
+import type { ImageAsset, Product, ProductOption, ProductTag } from '@/domain/types';
+import { PRODUCT_TAGS } from '@/domain/types';
+import { goBack, navigate, useBase } from '@/app/router';
+import { TAG_LABELS } from '@/i18n';
 import { newId } from '@/lib/id';
 import { SmartImage } from '@/ui/SmartImage';
-import { IconBack, IconPlus, IconTrash, IconX } from '@/ui/icons';
+import { IconBack, IconCopy, IconPlus, IconTrash, IconX } from '@/ui/icons';
 import { useEditor } from '../useEditorStore';
 import { useImageUpload } from '../ImagePicker';
 
 const MAX_PHOTOS = 3;
-const DESC_MAX = 160;
+const DESC_MAX = 180;
+
+const toAgorot = (v: string) => Math.round(parseFloat(v.replace(',', '.')) * 100);
+const fromAgorot = (a?: number | null) => (a || a === 0 ? String(a / 100) : '');
 
 export function ProductForm({ productId }: { productId: string }) {
   const base = useBase();
@@ -18,11 +23,17 @@ export function ProductForm({ productId }: { productId: string }) {
   const listHref = `${base}/admin`;
 
   const [name, setName] = useState(existing?.name ?? '');
-  const [price, setPrice] = useState(existing ? String(existing.priceAgorot / 100) : '');
+  const [price, setPrice] = useState(fromAgorot(existing?.priceAgorot));
+  const [compareAt, setCompareAt] = useState(fromAgorot(existing?.compareAtAgorot));
   const [description, setDescription] = useState(existing?.description ?? '');
   const [categoryId, setCategoryId] = useState<string | null>(existing?.categoryId ?? null);
   const [images, setImages] = useState<ImageAsset[]>(existing?.images ?? []);
   const [soldOut, setSoldOut] = useState(existing?.soldOut ?? false);
+  const [featured, setFeatured] = useState(existing?.featured ?? false);
+  const [tags, setTags] = useState<ProductTag[]>(existing?.tags ?? []);
+  const [options, setOptions] = useState<{ id: string; label: string; price: string }[]>(
+    existing?.options?.map((o) => ({ id: o.id, label: o.label, price: fromAgorot(o.priceAgorot) })) ?? [],
+  );
   const [error, setError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const upload = useImageUpload(business.id, 'product');
@@ -35,24 +46,41 @@ export function ProductForm({ productId }: { productId: string }) {
     );
   }
 
-  function save(e: FormEvent) {
-    e.preventDefault();
-    const agorot = Math.round(parseFloat(price.replace(',', '.')) * 100);
-    if (!name.trim()) return setError('Escribí el nombre del producto.');
-    if (!Number.isFinite(agorot) || agorot < 0) return setError('Escribí un precio válido.');
-    const textChanged = existing && (existing.name !== name.trim() || existing.description !== description.trim());
-    const product: Product = {
+  function build(): Product | null {
+    const agorot = toAgorot(price);
+    if (!name.trim()) return setError('Escribí el nombre del producto.'), null;
+    if (!Number.isFinite(agorot) || agorot < 0) return setError('Escribí un precio válido.'), null;
+    const cmp = compareAt.trim() ? toAgorot(compareAt) : null;
+    if (cmp !== null && (!Number.isFinite(cmp) || cmp <= agorot)) return setError('El precio anterior tiene que ser mayor al precio actual.'), null;
+    const opts: ProductOption[] = [];
+    for (const o of options) {
+      if (!o.label.trim() && !o.price.trim()) continue;
+      const a = toAgorot(o.price);
+      if (!o.label.trim() || !Number.isFinite(a)) return setError('Completá nombre y precio de cada opción.'), null;
+      opts.push({ id: o.id, label: o.label.trim(), priceAgorot: a });
+    }
+    return {
       id: existing?.id ?? newId('prod'),
       sortOrder: existing?.sortOrder ?? draft.products.length,
       name: name.trim(),
       description: description.trim(),
       priceAgorot: agorot,
+      compareAtAgorot: cmp,
+      options: opts.length ? opts : undefined,
+      tags: tags.length ? tags : undefined,
+      featured,
       categoryId,
       images,
       soldOut,
-      // Si cambió el texto, las traducciones viejas dejan de valer.
-      translations: textChanged || !existing ? undefined : existing.translations,
+      // Las traducciones guardan el texto original: si cambió, se traducen de nuevo al publicar.
+      translations: existing?.translations,
     };
+  }
+
+  function save(e: FormEvent) {
+    e.preventDefault();
+    const product = build();
+    if (!product) return;
     update((d) => ({
       ...d,
       products: existing ? d.products.map((p) => (p.id === product.id ? product : p)) : [...d.products, product],
@@ -60,14 +88,26 @@ export function ProductForm({ productId }: { productId: string }) {
     goBack(listHref);
   }
 
+  function duplicate() {
+    const product = build();
+    if (!product) return;
+    const copy: Product = { ...product, id: newId('prod'), name: `${product.name} (copia)`, translations: undefined };
+    update((d) => {
+      const i = d.products.findIndex((p) => p.id === product.id);
+      const list = d.products.map((p) => (p.id === product.id ? product : p));
+      list.splice(i + 1, 0, copy);
+      return { ...d, products: list };
+    });
+    navigate(`${base}/admin/products/${copy.id}`, { replace: true });
+  }
+
   async function addPhoto(replaceIndex?: number) {
     const asset = await upload.pick();
     if (!asset) return;
-    setImages((imgs) => {
-      if (replaceIndex !== undefined) return imgs.map((x, i) => (i === replaceIndex ? asset : x));
-      return [...imgs, asset].slice(0, MAX_PHOTOS);
-    });
+    setImages((imgs) => (replaceIndex !== undefined ? imgs.map((x, i) => (i === replaceIndex ? asset : x)) : [...imgs, asset].slice(0, MAX_PHOTOS)));
   }
+
+  const toggleTag = (t: ProductTag) => setTags((ts) => (ts.includes(t) ? ts.filter((x) => x !== t) : [...ts, t]));
 
   return (
     <main className="ed-main ed-form-page">
@@ -76,76 +116,126 @@ export function ProductForm({ productId }: { productId: string }) {
           <IconBack size={20} />
         </button>
         <h2>{isNew ? 'Nuevo producto' : 'Editar producto'}</h2>
+        {!isNew && (
+          <button type="button" className="ed-btn ed-btn--ghost ed-btn--sm ed-form-head__end" onClick={duplicate}>
+            <IconCopy size={16} /> Duplicar
+          </button>
+        )}
       </div>
 
       <form className="form" onSubmit={save}>
-        <div className="field">
-          <span>Fotos <em className="ed-muted">· 2 a 3 recomendadas, la primera es la principal</em></span>
-          <div className="photos">
-            {images.map((img, i) => (
-              <div key={img.id} className="photo">
-                <button type="button" className="photo__img" onClick={() => addPhoto(i)} aria-label={`Cambiar foto ${i + 1}`}>
-                  <SmartImage src={img.url} alt="" />
-                  {i === 0 && <span className="photo__tag">Principal</span>}
-                </button>
-                <button type="button" className="photo__remove" aria-label={`Eliminar foto ${i + 1}`} onClick={() => setImages((imgs) => imgs.filter((_, j) => j !== i))}>
-                  <IconX size={14} />
-                </button>
-                {i > 0 && (
-                  <button
-                    type="button"
-                    className="photo__main"
-                    onClick={() => setImages((imgs) => [imgs[i], ...imgs.filter((_, j) => j !== i)])}
-                  >
-                    Hacer principal
+        <div className="ed-card">
+          <div className="field">
+            <span>Fotos <em className="ed-muted">· 2 a 3 recomendadas, la primera es la principal</em></span>
+            <div className="photos">
+              {images.map((img, i) => (
+                <div key={img.id} className="photo">
+                  <button type="button" className="photo__img" onClick={() => addPhoto(i)} aria-label={`Cambiar foto ${i + 1}`}>
+                    <SmartImage src={img.url} alt="" />
+                    {i === 0 && <span className="photo__tag">Principal</span>}
                   </button>
-                )}
-              </div>
-            ))}
-            {images.length < MAX_PHOTOS && (
-              <button type="button" className="photo photo--add" onClick={() => addPhoto()} disabled={upload.busy}>
-                {upload.busy ? <span className="spinner" /> : <IconPlus size={22} />}
-                <span>{upload.busy ? 'Subiendo…' : 'Agregar foto'}</span>
-              </button>
-            )}
+                  <button type="button" className="photo__remove" aria-label={`Eliminar foto ${i + 1}`} onClick={() => setImages((imgs) => imgs.filter((_, j) => j !== i))}>
+                    <IconX size={14} />
+                  </button>
+                  {i > 0 && (
+                    <button type="button" className="photo__main" onClick={() => setImages((imgs) => [imgs[i], ...imgs.filter((_, j) => j !== i)])}>
+                      Hacer principal
+                    </button>
+                  )}
+                </div>
+              ))}
+              {images.length < MAX_PHOTOS && (
+                <button type="button" className="photo photo--add" onClick={() => addPhoto()} disabled={upload.busy}>
+                  {upload.busy ? <span className="spinner" /> : <IconPlus size={22} />}
+                  <span>{upload.busy ? 'Subiendo…' : 'Agregar foto'}</span>
+                </button>
+              )}
+            </div>
+            {upload.error && <p className="form__error">{upload.error}</p>}
+            {upload.input}
           </div>
-          {upload.error && <p className="form__error">{upload.error}</p>}
-          {upload.input}
+
+          <label className="field">
+            <span>Nombre</span>
+            <input dir="auto" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} />
+          </label>
+
+          <label className="field">
+            <span>Descripción corta</span>
+            <textarea dir="auto" value={description} onChange={(e) => setDescription(e.target.value.slice(0, DESC_MAX))} rows={3} />
+            <span className="field__hint">{description.length}/{DESC_MAX}</span>
+          </label>
+
+          <label className="field">
+            <span>Categoría</span>
+            <select value={categoryId ?? ''} onChange={(e) => setCategoryId(e.target.value || null)}>
+              <option value="">Sin categoría</option>
+              {draft.categories.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </label>
         </div>
 
-        <label className="field">
-          <span>Nombre</span>
-          <input dir="auto" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} />
-        </label>
-
-        <label className="field">
-          <span>Precio (₪)</span>
-          <div className="input-affix">
-            <span>₪</span>
-            <input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.,]/g, ''))} required placeholder="0" />
+        <div className="ed-card">
+          <h3 className="ed-card__title">Precio</h3>
+          <div className="field-row">
+            <label className="field">
+              <span>Precio (₪)</span>
+              <div className="input-affix">
+                <span>₪</span>
+                <input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.,]/g, ''))} required placeholder="0" />
+              </div>
+            </label>
+            <label className="field">
+              <span>Precio anterior <em className="ed-muted">· oferta</em></span>
+              <div className="input-affix">
+                <span>₪</span>
+                <input inputMode="decimal" value={compareAt} onChange={(e) => setCompareAt(e.target.value.replace(/[^\d.,]/g, ''))} placeholder="Opcional" />
+              </div>
+            </label>
           </div>
-        </label>
 
-        <label className="field">
-          <span>Descripción corta</span>
-          <textarea dir="auto" value={description} onChange={(e) => setDescription(e.target.value.slice(0, DESC_MAX))} rows={3} />
-          <span className="field__hint">{description.length}/{DESC_MAX}</span>
-        </label>
-
-        <label className="field">
-          <span>Categoría</span>
-          <select value={categoryId ?? ''} onChange={(e) => setCategoryId(e.target.value || null)}>
-            <option value="">Sin categoría</option>
-            {draft.categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
+          <div className="field">
+            <span>Opciones con precio propio <em className="ed-muted">· tamaños, cantidades, presentaciones</em></span>
+            {options.map((o, i) => (
+              <div key={o.id} className="opt-row">
+                <input dir="auto" placeholder="Ej. Grande" value={o.label} onChange={(e) => setOptions((os) => os.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} aria-label="Nombre de la opción" />
+                <div className="input-affix opt-row__price">
+                  <span>₪</span>
+                  <input inputMode="decimal" placeholder="0" value={o.price} onChange={(e) => setOptions((os) => os.map((x, j) => (j === i ? { ...x, price: e.target.value.replace(/[^\d.,]/g, '') } : x)))} aria-label="Precio de la opción" />
+                </div>
+                <button type="button" className="ed-icon-btn" aria-label="Quitar opción" onClick={() => setOptions((os) => os.filter((_, j) => j !== i))}>
+                  <IconX size={16} />
+                </button>
+              </div>
             ))}
-          </select>
-        </label>
+            <button type="button" className="ed-btn ed-btn--ghost ed-btn--sm" onClick={() => setOptions((os) => [...os, { id: newId('opt').slice(4, 12), label: '', price: '' }])}>
+              <IconPlus size={16} /> Agregar opción
+            </button>
+          </div>
+        </div>
 
-        <label className="switch switch--row">
-          <input type="checkbox" checked={soldOut} onChange={(e) => setSoldOut(e.target.checked)} />
-          <span className="switch__label">Marcar como agotado</span>
-        </label>
+        <div className="ed-card">
+          <h3 className="ed-card__title">Etiquetas</h3>
+          <div className="ed-chips ed-chips--wrap">
+            {PRODUCT_TAGS.map((t) => (
+              <button key={t} type="button" className={`ed-chip${tags.includes(t) ? ' is-active' : ''}`} aria-pressed={tags.includes(t)} onClick={() => toggleTag(t)}>
+                {TAG_LABELS[t].es}
+              </button>
+            ))}
+          </div>
+          <p className="ed-muted">Se muestran traducidas automáticamente en cada idioma.</p>
+
+          <label className="switch switch--row">
+            <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
+            <span className="switch__label">Mostrar en “Destacados”</span>
+          </label>
+          <label className="switch switch--row switch--danger">
+            <input type="checkbox" checked={soldOut} onChange={(e) => setSoldOut(e.target.checked)} />
+            <span className="switch__label">Marcar como agotado</span>
+          </label>
+        </div>
 
         {error && <p className="form__error" role="alert">{error}</p>}
 
@@ -169,7 +259,7 @@ export function ProductForm({ productId }: { productId: string }) {
               </button>
             ))}
         </div>
-        <p className="ed-muted ed-foot">Los cambios quedan en el borrador. Aparecen en el menú cuando tocás “Guardar y publicar”.</p>
+        <p className="ed-muted ed-foot">Los cambios quedan en el borrador. Aparecen en el menú, ya traducidos, cuando tocás “Guardar y publicar”.</p>
       </form>
     </main>
   );

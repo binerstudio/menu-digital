@@ -16,11 +16,17 @@ import { DemoAuthService } from './auth/demo/DemoAuthService';
 import { TranslationService } from './translation/TranslationService';
 import type { TranslationProvider } from './translation/TranslationProvider';
 import { NoTranslationProvider } from './translation/mock/NoTranslationProvider';
+import { SupabaseMenuRepository } from './repositories/supabase/SupabaseMenuRepository';
+import { SupabaseImageStorage } from './storage/supabase/SupabaseImageStorage';
+import { SupabaseAuthService } from './auth/supabase/SupabaseAuthService';
+import { CloudflareTranslationProvider } from './translation/cloudflare/CloudflareTranslationProvider';
 
 function createRepository(): MenuRepository {
   switch (config.dataProvider) {
     case 'mock':
       return new MockMenuRepository(SEED_BUSINESSES);
+    case 'supabase':
+      return new SupabaseMenuRepository();
     default:
       throw new Error(`Proveedor de datos no implementado: ${config.dataProvider}`);
   }
@@ -30,6 +36,8 @@ function createStorage(): ImageStorage {
   switch (config.storageProvider) {
     case 'mock':
       return new MemoryImageStorage();
+    case 'supabase':
+      return new SupabaseImageStorage();
     default:
       throw new Error(`Proveedor de imágenes no implementado: ${config.storageProvider}`);
   }
@@ -42,6 +50,8 @@ function createAuth(): AuthService {
         SEED_BUSINESSES.map((s) => ({ email: s.demoOwnerEmail, businessId: s.business.id })),
         DEMO_PASSWORD,
       );
+    case 'supabase':
+      return new SupabaseAuthService();
     default:
       throw new Error(`Proveedor de autenticación no implementado: ${config.authProvider}`);
   }
@@ -51,6 +61,8 @@ function createTranslationProvider(): TranslationProvider {
   switch (config.translationProvider) {
     case 'mock':
       return new NoTranslationProvider();
+    case 'cloudflare':
+      return new CloudflareTranslationProvider();
     default:
       throw new Error(`Proveedor de traducción no implementado: ${config.translationProvider}`);
   }

@@ -1,5 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { Business, MenuContent } from '@/domain/types';
+import { emptyInfo, upgradeContent } from '@/domain/types';
+import { config } from '@/config/env';
+import { getAccessToken } from '@/services/supabase/client';
 import { services } from '@/services';
 import { invalidatePublicMenu } from '@/features/menu/usePublicMenu';
 
@@ -13,6 +16,9 @@ export interface EditorStore {
   saveState: SaveState;
   publishing: boolean;
   publishedAt: string | null;
+  /** Textos que se van a traducir al publicar. */
+  pendingTranslations: number;
+  publishError: string | null;
   update: (fn: (d: MenuContent) => MenuContent) => void;
   publish: () => Promise<void>;
   discard: () => Promise<void>;
@@ -35,15 +41,16 @@ export function EditorProvider({ business, children }: { business: Business; chi
   const [publishedAt, setPublishedAt] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [publishing, setPublishing] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const latest = useRef<MenuContent | null>(null);
 
   useEffect(() => {
     services.menus.getMenuState(business.id).then((s) => {
-      const base = s.draft ?? s.published ?? emptyMenu();
+      const base = upgradeContent(s.draft ?? s.published ?? emptyMenu());
       latest.current = base;
       setDraft(base);
-      setPublished(s.published);
+      setPublished(s.published ? upgradeContent(s.published) : null);
       setPublishedAt(s.publishedAt);
     });
     return () => window.clearTimeout(timer.current);
@@ -79,9 +86,16 @@ export function EditorProvider({ business, children }: { business: Business; chi
   const publish = useCallback(async () => {
     if (!latest.current) return;
     setPublishing(true);
+    setPublishError(null);
     try {
-      // Traduce lo que falte (si hay proveedor) y publica.
-      const translated = await services.translation.fillMissing(latest.current, business.sourceLocale, business.enabledLocales);
+      // Traduce lo nuevo o modificado (si hay proveedor) y publica.
+      const token = config.authProvider === 'supabase' ? (await getAccessToken()) ?? undefined : undefined;
+      let translated = latest.current;
+      try {
+        translated = await services.translation.fillMissing(latest.current, business.sourceLocale, business.enabledLocales, token);
+      } catch {
+        setPublishError('Se publicó, pero la traducción automática falló. Volvé a publicar más tarde para traducir.');
+      }
       latest.current = translated;
       setDraft(translated);
       await services.menus.saveDraft(business.id, translated);
@@ -90,6 +104,8 @@ export function EditorProvider({ business, children }: { business: Business; chi
       setPublishedAt(r.publishedAt);
       setSaveState('idle');
       invalidatePublicMenu(business.id);
+    } catch {
+      setPublishError('No se pudo publicar. Revisá la conexión y probá de nuevo.');
     } finally {
       setPublishing(false);
     }
@@ -107,8 +123,11 @@ export function EditorProvider({ business, children }: { business: Business; chi
   if (!draft) return <div className="ed-loading" aria-busy="true" />;
 
   const hasUnpublished = JSON.stringify(draft) !== JSON.stringify(published);
+  const pendingTranslations = services.translation.configured
+    ? services.translation.pendingCount(draft, business.sourceLocale, business.enabledLocales)
+    : 0;
   return (
-    <Ctx.Provider value={{ business, draft, hasUnpublished, saveState, publishing, publishedAt, update, publish, discard }}>
+    <Ctx.Provider value={{ business, draft, hasUnpublished, saveState, publishing, publishedAt, pendingTranslations, publishError, update, publish, discard }}>
       {children}
     </Ctx.Provider>
   );
@@ -125,7 +144,8 @@ function normalize(m: MenuContent): MenuContent {
 
 function emptyMenu(): MenuContent {
   return {
-    branding: { name: 'Mi negocio', logo: null, primaryColor: '#1A1714', secondaryColor: '#9A5B2E', mode: 'light' },
+    branding: { name: 'Mi negocio', logo: null, cover: null, paletteId: 'lino', primaryColor: '#A4532B', secondaryColor: '#4F5D3A', mode: 'light', typeStyle: 'editorial' },
+    info: emptyInfo(),
     categories: [],
     products: [],
   };

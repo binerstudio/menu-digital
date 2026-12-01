@@ -12,10 +12,11 @@ const serve = process.argv.includes('--serve');
 // Configuración pública inyectada en el bundle (ver src/config/env.ts).
 // Solo valores públicos: nunca poner claves secretas acá.
 const appConfig = {
-  dataProvider: process.env.MENU_DATA_PROVIDER ?? 'mock',
-  storageProvider: process.env.MENU_STORAGE_PROVIDER ?? 'mock',
-  authProvider: process.env.MENU_AUTH_PROVIDER ?? 'demo',
-  translationProvider: process.env.MENU_TRANSLATION_PROVIDER ?? 'mock',
+  // Vacío = automático: Supabase si src/config/public.ts tiene URL; si no, modo demostración.
+  dataProvider: process.env.MENU_DATA_PROVIDER ?? '',
+  storageProvider: process.env.MENU_STORAGE_PROVIDER ?? '',
+  authProvider: process.env.MENU_AUTH_PROVIDER ?? '',
+  translationProvider: process.env.MENU_TRANSLATION_PROVIDER ?? '',
   platformRootDomain: process.env.MENU_ROOT_DOMAIN ?? '',
   platformHosts: (process.env.MENU_PLATFORM_HOSTS ?? '').split(',').map((h) => h.trim()).filter(Boolean),
 };

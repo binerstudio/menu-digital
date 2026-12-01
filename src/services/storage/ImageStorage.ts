@@ -1,6 +1,6 @@
 import type { ImageAsset } from '@/domain/types';
 
-export type ImageKind = 'product' | 'logo';
+export type ImageKind = 'product' | 'logo' | 'cover';
 
 /**
  * Contrato del almacenamiento de imágenes (Cloudflare R2, Supabase Storage,

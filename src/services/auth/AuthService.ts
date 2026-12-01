@@ -11,6 +11,7 @@ export type AuthError =
   | 'weak_password'
   | 'invalid_or_expired_link'
   | 'not_configured'
+  | 'rate_limited'
   | 'network';
 
 /**

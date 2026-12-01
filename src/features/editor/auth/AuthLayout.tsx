@@ -37,6 +37,7 @@ export function authMessage(e: AuthError): string {
     case 'email_in_use': return 'Ese correo ya está registrado.';
     case 'weak_password': return 'La contraseña es demasiado débil.';
     case 'invalid_or_expired_link': return 'El enlace no es válido o venció. Pedí uno nuevo.';
+    case 'rate_limited': return 'Demasiados intentos. Esperá unos minutos y probá de nuevo.';
     case 'not_configured': return 'Esta función queda activa cuando se conecte el proveedor de autenticación.';
     default: return 'No se pudo conectar. Probá de nuevo.';
   }

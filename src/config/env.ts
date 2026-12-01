@@ -1,23 +1,29 @@
+import { PUBLIC_CONFIG } from './public';
+
 /**
- * Configuración pública de la app, inyectada al compilar (scripts/build.mjs)
- * desde variables de entorno. En Cloudflare Pages se definen en
- * Settings → Environment variables.
+ * Qué proveedor se usa para cada servicio. Por defecto es automático:
+ * si src/config/public.ts tiene la URL de Supabase → datos, fotos y login reales
+ * + traducción con la IA de Cloudflare; si no → modo demostración en memoria.
+ * Se puede forzar con variables de entorno al compilar (MENU_DATA_PROVIDER, etc.).
  */
-export interface AppConfig {
-  /** 'mock' = datos de prueba en memoria. Futuro: 'supabase', 'firebase', 'api'… */
+interface BuildConfig {
   dataProvider: string;
   storageProvider: string;
-  /** 'demo' = sin autenticación real (ver services/auth/demo). */
   authProvider: string;
   translationProvider: string;
-  /** Dominio raíz para subdominios: <slug>.<platformRootDomain>. Vacío = desactivado. */
   platformRootDomain: string;
-  /** Dominios propios de la plataforma donde se usa /m/<slug>. */
   platformHosts: string[];
 }
+declare const __APP_CONFIG__: BuildConfig;
 
-declare const __APP_CONFIG__: AppConfig;
+const real = !!PUBLIC_CONFIG.supabaseUrl;
 
-export const config: AppConfig = __APP_CONFIG__;
+export const config = {
+  ...__APP_CONFIG__,
+  dataProvider: __APP_CONFIG__.dataProvider || (real ? 'supabase' : 'mock'),
+  storageProvider: __APP_CONFIG__.storageProvider || (real ? 'supabase' : 'mock'),
+  authProvider: __APP_CONFIG__.authProvider || (real ? 'supabase' : 'demo'),
+  translationProvider: __APP_CONFIG__.translationProvider || (real ? 'cloudflare' : 'mock'),
+};
 
 export const isDemoMode = config.dataProvider === 'mock' || config.authProvider === 'demo';
