@@ -1,0 +1,10 @@
+{
+  // Configuración para Cloudflare Workers (sitio estático).
+  "name": "menu-digital",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Cualquier ruta (/m/cafe-luna/p/..., /admin) devuelve index.html
+    "not_found_handling": "single-page-application"
+  }
+}
