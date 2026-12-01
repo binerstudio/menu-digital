@@ -13,10 +13,9 @@ panel empresarial, ventas, carrito, pedidos ni integración con NFC.
 |---|---|
 | Menú público (cuadrícula, producto en pantalla propia, galería, categorías, 4 idiomas, RTL) | ✅ Funcionando |
 | Editor (productos, fotos, categorías, drag & drop, agotados, diseño, borrador/publicación) | ✅ Funcionando |
-| Base de datos | ⏳ **No conectada.** Datos de prueba en memoria: los cambios se pierden al recargar |
-| Almacenamiento de imágenes | ⏳ **No conectado.** Las fotos subidas viven solo en la pestaña |
-| Autenticación | ⏳ **No conectada.** Modo demostración, sin seguridad real (lo avisa en pantalla) |
-| Traducción automática | ⏳ **No conectada.** Los negocios de prueba traen traducciones de muestra |
+| Base de datos, fotos y login | Supabase (implementado). Se activa al poner URL y clave en `src/config/public.ts` |
+| Traducción automática | IA de Cloudflare al publicar (`functions/api/translate.ts`) |
+| Sin Supabase configurado | Modo demostración en memoria (lo avisa en pantalla) |
 
 ## Probarlo
 
@@ -29,10 +28,11 @@ npm run build      # genera dist/ para Cloudflare Pages
 Negocios de prueba:
 
 - `/m/cafe-luna`: cafetería, fondo claro, escrita en hebreo, con categorías
-- `/m/ember`: hamburguesería, fondo oscuro, escrita en inglés, sin categorías
+- `/m/ember`: hamburguesería, fondo oscuro, escrita en inglés
+- `/m/botanica`: catálogo de flores y cosmética, escrito en español
 
 Editor: botón **"ניהול / Administrar"** al pie del menú. Datos de prueba: `luna@demo.menu` o
-`ember@demo.menu`, contraseña `demo1234` (se muestran en la pantalla de acceso).
+`ember@demo.menu` o `botanica@demo.menu`, contraseña `demo1234` (se muestran en la pantalla de acceso).
 
 ## Documentación
 

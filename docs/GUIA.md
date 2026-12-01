@@ -112,54 +112,52 @@ Cloudflare Pages permite una cantidad limitada de dominios personalizados por pr
 para 50 o más clientes conviene revisar ese límite o usar subdominios. **Es una decisión de costo a
 conversar.**
 
-## 5. Qué falta para tener persistencia real
+## 5. Persistencia real: Supabase (ya implementado)
 
-Nada de esto está conectado todavía, a propósito:
+La app ya trae la conexión completa a Supabase, sin dependencias externas (API REST):
 
-1. **Base de datos** para negocios, dominios, dueños y versiones del menú.
-2. **Almacenamiento de imágenes** (fotos y logos).
-3. **Autenticación** de dueños con verificación de correo y recuperación por enlace.
-4. **Traducción automática** (opcional pero necesaria para que productos nuevos se traduzcan).
-5. **Seguridad del lado del servidor:** que solo el dueño pueda escribir su negocio (por ejemplo
-   Row Level Security). La verificación de la interfaz no alcanza por sí sola.
+| Servicio | Implementación | Archivo |
+|---|---|---|
+| Datos (negocios, borrador, publicado) | Supabase Postgres + RLS | `services/repositories/supabase/` |
+| Fotos y logos | Supabase Storage (bucket `menu-images`), comprimidas en el navegador | `services/storage/supabase/` |
+| Login, verificación y recuperación | Supabase Auth (contraseñas con hash, enlaces de un solo uso) | `services/auth/supabase/` |
+| Traducción automática | IA de Cloudflare (Workers AI, modelo m2m100) | `functions/api/translate.ts` |
 
-### Servicios que hay que elegir
+### Activarla (una sola vez)
 
-| Necesidad | Opciones razonables |
-|---|---|
-| Base de datos + autenticación | Supabase (Postgres + Auth + RLS), Firebase (Firestore + Auth), Cloudflare D1 + un proveedor de auth |
-| Imágenes | Supabase Storage, Cloudflare R2 (+ Cloudflare Images para redimensionar), Firebase Storage |
-| Correos (verificación / recuperación) | Los incluye Supabase/Firebase Auth; para dominio propio de envío: Resend, Postmark |
-| Traducción | DeepL API, Google Cloud Translation, Azure Translator |
+1. Crear el proyecto en Supabase y pegar **`supabase/schema.sql`** en *SQL Editor → Run*.
+2. Poner la **Project URL** y la **publishable/anon key** en `src/config/public.ts`
+   (son públicas; la seguridad la dan las políticas RLS). Nunca la `service_role`.
+3. En Supabase → *Authentication → URL Configuration*:
+   - Site URL: `https://menu-digital-3v2.pages.dev`
+   - Redirect URLs: `https://menu-digital-3v2.pages.dev/**` (y cada dominio propio: `https://menu.cliente.co.il/**`)
+4. Cargar los negocios (los de prueba están en `supabase/seed.sql`).
+5. `git push` → Cloudflare publica. Con la URL cargada, la app sale del modo demostración sola.
 
-Supabase cubre base, autenticación, imágenes y correos en un solo servicio. Ninguno está contratado.
+### Dar acceso a un dueño
 
-## 6. Conectar servicios sin rehacer la app
+1. El dueño entra a `/admin/register` (o `/m/<slug>/admin/register`), pone su correo y abre el enlace que recibe para crear su contraseña.
+2. El vendedor, en el SQL Editor: `select menu_add_owner('cliente@correo.com', 'biz_pizzeria');`
 
-Patrón para cualquiera de los cuatro:
+El vendedor nunca ve ni puede consultar contraseñas: solo administra qué correo edita qué negocio.
 
-1. Crear una clase que implemente la interfaz, en su carpeta:
-   - `services/repositories/<proveedor>/XMenuRepository.ts` → `MenuRepository`
-   - `services/storage/<proveedor>/XImageStorage.ts` → `ImageStorage` (`persistent = true`)
-   - `services/auth/<proveedor>/XAuthService.ts` → `AuthService` (`mode = 'provider'`)
-   - `services/translation/<proveedor>/XTranslationProvider.ts` → `TranslationProvider`
-2. Agregar el `case` en `src/services/index.ts`.
-3. Definir la variable de entorno (`MENU_DATA_PROVIDER`, `MENU_STORAGE_PROVIDER`,
-   `MENU_AUTH_PROVIDER`, `MENU_TRANSLATION_PROVIDER`) en Cloudflare Pages.
+### Traducción automática
 
-Notas por servicio:
+- Al tocar **Guardar y publicar**, el editor envía a `/api/translate` solo los textos nuevos o modificados
+  (nombres, descripciones, opciones, categorías, frase y aviso) y guarda el resultado junto con el texto original.
+- El menú público solo lee esas traducciones: las visitas no consumen nada.
+- El endpoint exige una sesión válida de dueño, así nadie de afuera puede gastar el cupo.
+- El binding `AI` está declarado en `wrangler.jsonc`. Workers AI tiene un cupo diario gratis que alcanza de sobra para menús.
 
-- **Base:** `getPublishedMenu` debe poder leerse sin sesión; `getMenuState`, `saveDraft`,
-  `publishDraft` y `discardDraft` deben exigir que el usuario sea dueño del negocio, en el servidor.
-- **Auth:** las contraseñas las guarda solo el proveedor, con hash. Ni la app ni el vendedor pueden
-  verlas. Los enlaces de verificación y de recuperación deben apuntar a
-  `https://<dominio>/admin/set-password` y `https://<dominio>/admin/reset` (el proveedor agrega el token).
-  En modo demo, registro y recuperación responden "no configurado" a propósito.
-- **Imágenes:** subir con una URL firmada o una política por negocio
-  (`<businessId>/product/...`). Pendiente: borrar del almacenamiento las imágenes que ya no use
-  ninguna versión, recién después de publicar (no antes, para no romper el menú publicado).
-- **Traducción:** la clave secreta va en el servidor (por ejemplo una Cloudflare Pages Function
-  `/api/translate`); el proveedor del navegador solo llama a ese endpoint. Se usa en `publish()`.
+## 6. Cambiar de proveedor en el futuro
+
+Patrón para cualquiera de los cuatro servicios:
+
+1. Crear una clase que implemente la interfaz (`MenuRepository`, `ImageStorage`, `AuthService`, `TranslationProvider`).
+2. Agregar su `case` en `src/services/index.ts`.
+3. Elegirla con `MENU_DATA_PROVIDER`, `MENU_STORAGE_PROVIDER`, `MENU_AUTH_PROVIDER` o `MENU_TRANSLATION_PROVIDER`.
+
+Ningún componente visual cambia.
 
 ## 7. Publicación en Cloudflare Pages
 
@@ -168,6 +166,8 @@ Configuración del proyecto (una sola vez, desde el panel de Cloudflare):
 1. **Workers & Pages → Create → Pages → Connect to Git** → elegir el repositorio.
 2. Build command: `npm run build` · Output directory: `dist` · variable `NODE_VERSION=20`.
 3. Guardar. Cada `git push` a `main` publica automáticamente.
+
+`wrangler.jsonc` define la salida (`dist`) y el binding de IA. `.node-version` fija Node 20.
 
 La app funciona como SPA: Cloudflare Pages sirve `index.html` para cualquier ruta que no sea un
 archivo (no hay `404.html`), así que `/m/cafe-luna/p/...` y `/admin` funcionan al recargar.
