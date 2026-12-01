@@ -1,0 +1,21 @@
+/**
+ * DATOS DE PRUEBA. Solo los usa MockMenuRepository (src/services/index.ts).
+ * Ningún componente visual importa este archivo.
+ *
+ * Las traducciones incluidas acá son de muestra, para demostrar el cambio de
+ * idioma mientras no haya un proveedor de traducción automática conectado.
+ */
+import type { Business, MenuContent } from '@/domain/types';
+import { cafeLuna } from './cafe-luna';
+import { ember } from './ember';
+
+export interface SeedBusiness {
+  business: Business;
+  menu: MenuContent;
+  demoOwnerEmail: string;
+}
+
+/** Contraseña pública de demostración (se muestra en pantalla). No es un secreto. */
+export const DEMO_PASSWORD = 'demo1234';
+
+export const SEED_BUSINESSES: SeedBusiness[] = [cafeLuna, ember];
