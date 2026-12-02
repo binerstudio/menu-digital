@@ -20,8 +20,8 @@ export interface ImageAsset {
 }
 
 /** Traducciones automáticas guardadas, por idioma y por campo. */
-/** `_src` guarda el texto original que se tradujo, para detectar cambios. */
-export type TranslationCache = Partial<Record<Locale | '_src', Record<string, string>>>;
+/** `_src`: texto original que se tradujo (para detectar cambios). `_lang`: idioma detectado de ese texto. */
+export type TranslationCache = Partial<Record<Locale | '_src' | '_lang', Record<string, string>>>;
 
 export interface Category {
   id: string;

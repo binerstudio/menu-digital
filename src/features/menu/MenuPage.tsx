@@ -4,7 +4,7 @@ import { Link, useBase } from '@/app/router';
 import { LOCALE_META, useLocale } from '@/i18n';
 import { themeVars } from '@/theme/theme';
 import { SmartImage } from '@/ui/SmartImage';
-import { IconArrowUp, IconGrid, IconList, IconLock, IconMegaphone, IconSearch } from '@/ui/icons';
+import { IconGrid, IconList, IconLock, IconMegaphone, IconSearch } from '@/ui/icons';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { FeaturedCard, ProductCard, ProductRow } from './ProductCard';
 import { usePublicMenu, type MenuSection } from './usePublicMenu';
@@ -48,19 +48,13 @@ function MenuView({ business, menu, sections }: { business: Business; menu: Menu
   const hours = useHoursSheet();
   const heroRef = useRef<HTMLElement>(null);
   const [compact, setCompact] = useState(false);
-  const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
     const el = heroRef.current;
     if (!el) return;
     const io = new IntersectionObserver(([e]) => setCompact(!e.isIntersecting), { rootMargin: '-64px 0px 0px 0px' });
     io.observe(el);
-    const onScroll = () => setShowTop(window.scrollY > 1400);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      io.disconnect();
-      window.removeEventListener('scroll', onScroll);
-    };
+    return () => io.disconnect();
   }, []);
 
   const changeView = (v: View) => {
@@ -191,15 +185,6 @@ function MenuView({ business, menu, sections }: { business: Business; menu: Menu
         </div>
       </footer>
 
-      <button
-        type="button"
-        className={`to-top${showTop ? ' is-visible' : ''}`}
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        aria-label={t('backToTop')}
-        tabIndex={showTop ? 0 : -1}
-      >
-        <IconArrowUp size={18} />
-      </button>
 
       <SearchSheet menu={menu} open={searchOpen} onClose={() => setSearchOpen(false)} />
       <HoursSheet info={info} open={hours.open} onClose={hours.hide} />

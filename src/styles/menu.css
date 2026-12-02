@@ -212,13 +212,6 @@
 .footer__admin { display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; margin: -6px -8px; color: var(--faint); text-decoration: none; border-radius: 8px; opacity: .8; }
 .footer__admin:hover { opacity: 1; color: var(--muted); }
 
-.to-top {
-  position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); inset-inline-end: 18px; z-index: 35;
-  display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%;
-  background: var(--text); color: var(--bg); box-shadow: var(--shadow);
-  opacity: 0; transform: translateY(12px) scale(.9); pointer-events: none; transition: opacity .25s var(--ease), transform .25s var(--ease);
-}
-.to-top.is-visible { opacity: 1; transform: none; pointer-events: auto; }
 
 .empty-state { min-height: 70dvh; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; color: var(--muted); }
 
