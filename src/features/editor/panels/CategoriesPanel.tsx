@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react';
+import { useT } from '@/features/editor/i18n';
 import { newId } from '@/lib/id';
 import { IconTrash } from '@/ui/icons';
 import { useEditor } from '../useEditorStore';
 import { SortableList, move } from '../SortableList';
 
 export function CategoriesPanel() {
+  const t = useT();
   const { draft, update } = useEditor();
   const [name, setName] = useState('');
   const [confirm, setConfirm] = useState<string | null>(null);
@@ -23,18 +25,18 @@ export function CategoriesPanel() {
     <section className="ed-panel">
       <div className="ed-panel__head">
         <div>
-          <h2>Categorías</h2>
-          <p className="ed-muted">Opcionales. Sin categorías, todos los productos aparecen juntos en el menú.</p>
+          <h2>{t("Categorías")}</h2>
+          <p className="ed-muted">{t("Opcionales. Sin categorías, todos los productos aparecen juntos en el menú.")}</p>
         </div>
       </div>
 
       <form className="ed-inline-form" onSubmit={add}>
-        <input placeholder="Nueva categoría (ej. Bebidas)" value={name} onChange={(e) => setName(e.target.value)} aria-label="Nombre de la nueva categoría" />
-        <button className="ed-btn ed-btn--primary" disabled={!name.trim()}>Crear</button>
+        <input placeholder={t("Nueva categoría (ej. Bebidas)")} value={name} onChange={(e) => setName(e.target.value)} aria-label={t("Nombre de la nueva categoría")} />
+        <button className="ed-btn ed-btn--primary" disabled={!name.trim()}>{t("Crear")}</button>
       </form>
 
       {draft.categories.length === 0 ? (
-        <div className="ed-empty">No hay categorías.</div>
+        <div className="ed-empty">{t("No hay categorías.")}</div>
       ) : (
         <SortableList
           items={draft.categories}
@@ -46,7 +48,7 @@ export function CategoriesPanel() {
                 className="ed-row__input"
                 dir="auto"
                 value={c.name}
-                aria-label="Nombre de la categoría"
+                aria-label={t("Nombre de la categoría")}
                 onChange={(e) =>
                   update((d) => ({
                     ...d,
@@ -69,10 +71,10 @@ export function CategoriesPanel() {
                     setConfirm(null);
                   }}
                 >
-                  Eliminar
+                  {t("Eliminar")}
                 </button>
               ) : (
-                <button type="button" className="ed-icon-btn" aria-label={`Eliminar ${c.name}`} onClick={() => setConfirm(c.id)}>
+                <button type="button" className="ed-icon-btn" aria-label={`${t('Eliminar')} ${c.name}`} onClick={() => setConfirm(c.id)}>
                   <IconTrash size={18} />
                 </button>
               )}
@@ -80,7 +82,7 @@ export function CategoriesPanel() {
           )}
         />
       )}
-      {confirm && <p className="ed-muted ed-foot">Los productos de esa categoría quedarán sin categoría (no se borran).</p>}
+      {confirm && <p className="ed-muted ed-foot">{t("Los productos de esa categoría quedarán sin categoría (no se borran).")}</p>}
     </section>
   );
 }

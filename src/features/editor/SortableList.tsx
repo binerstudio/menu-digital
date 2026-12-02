@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode, type PointerEvent as RPointerEvent } from 'react';
+import { useT } from '@/features/editor/i18n';
 import { IconGrip } from '@/ui/icons';
 
 /**
@@ -13,6 +14,7 @@ export function SortableList<T extends { id: string }>({
   renderItem: (item: T, handle: ReactNode) => ReactNode;
   className?: string;
 }) {
+  const t = useT();
   const listRef = useRef<HTMLUListElement>(null);
   const drag = useRef<{ from: number; startY: number; rects: DOMRect[]; pointerId: number } | null>(null);
   const [state, setState] = useState<{ from: number; to: number; dy: number } | null>(null);
@@ -62,7 +64,7 @@ export function SortableList<T extends { id: string }>({
           <button
             type="button"
             className="drag-handle"
-            aria-label="Arrastrar para reordenar"
+            aria-label={t("Arrastrar para reordenar")}
             onPointerDown={(e) => onPointerDown(e, i)}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}

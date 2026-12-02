@@ -46,7 +46,7 @@ function TenantApp({ business, basePath, pathname }: { business: Business; baseP
 
   // El editor está en español (LTR); el menú usa el idioma elegido por el visitante.
   useEffect(() => {
-    applyDocumentLocale(isAdmin ? 'es' : locale);
+    if (!isAdmin) applyDocumentLocale(locale);
   }, [locale, isAdmin]);
 
   const ctx = useMemo(

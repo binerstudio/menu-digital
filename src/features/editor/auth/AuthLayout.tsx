@@ -1,16 +1,19 @@
 import type { ReactNode } from 'react';
+import { useT, EdLangSwitch } from '@/features/editor/i18n';
 import { Link, useBase } from '@/app/router';
 import { services } from '@/services';
 import type { AuthError } from '@/services/auth/AuthService';
 import { IconBack } from '@/ui/icons';
 
 export function AuthLayout({ title, subtitle, children, backTo }: { title: string; subtitle?: string; children: ReactNode; backTo?: string }) {
+  const t = useT();
   const base = useBase();
   return (
     <main className="ed auth">
       <div className="auth__card">
+        <div className="auth__lang"><EdLangSwitch /></div>
         <Link to={backTo ?? (base || '/')} className="auth__back">
-          <IconBack size={16} /> {backTo ? 'Volver' : 'Volver al menú'}
+          <IconBack size={16} className="flip-rtl" /> {backTo ? t('Volver') : t('Volver al menú')}
         </Link>
         <h1 className="auth__title">{title}</h1>
         {subtitle && <p className="auth__subtitle">{subtitle}</p>}
@@ -22,10 +25,10 @@ export function AuthLayout({ title, subtitle, children, backTo }: { title: strin
 }
 
 export function NotConfiguredNote() {
+  const t = useT();
   return (
     <p className="note note--warn">
-      <strong>Modo demostración.</strong> Todavía no hay un proveedor de autenticación conectado: este acceso no es seguro
-      y los cambios no se guardan de forma permanente.
+      <strong>{t("Modo demostración.")}</strong> {t("Todavía no hay un proveedor de autenticación conectado: este acceso no es seguro\n      y los cambios no se guardan de forma permanente.")}
     </p>
   );
 }

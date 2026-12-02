@@ -48,7 +48,7 @@ export const MIN_PASSWORD_LENGTH = 8;
 
 export function passwordIssues(pw: string): string[] {
   const issues: string[] = [];
-  if (pw.length < MIN_PASSWORD_LENGTH) issues.push(`Mínimo ${MIN_PASSWORD_LENGTH} caracteres`);
+  if (pw.length < MIN_PASSWORD_LENGTH) issues.push('Mínimo 8 caracteres');
   if (!/[A-Za-z֐-׿Ѐ-ӿ]/.test(pw) || !/\d/.test(pw)) issues.push('Combiná letras y números');
   return issues;
 }
