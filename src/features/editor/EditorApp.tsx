@@ -30,13 +30,14 @@ export function EditorApp({ business, subpath }: { business: Business; subpath: 
 
   useEffect(() => {
     if (session === undefined) return;
-    if (!authorized && !isAuthRoute) navigate(`${base}/admin/login`, { replace: true });
+    if (!session && !isAuthRoute) navigate(`${base}/admin/login`, { replace: true });
     if (authorized && isAuthRoute) navigate(`${base}/admin`, { replace: true });
   }, [authorized, isAuthRoute, session, base]);
 
   if (session === undefined) return <div className="ed-loading" aria-busy="true" />;
 
   if (!authorized) {
+    if (session && !isAuthRoute) return <NoAccess email={session.email} business={business} />;
     switch (subpath) {
       case '/register': return <RegisterPage />;
       case '/set-password': return <SetPasswordPage />;
@@ -50,5 +51,26 @@ export function EditorApp({ business, subpath }: { business: Business; subpath: 
     <EditorProvider business={business}>
       <EditorShell subpath={subpath} session={session} />
     </EditorProvider>
+  );
+}
+
+/** Sesión válida, pero el usuario todavía no fue asignado como dueño de este negocio. */
+function NoAccess({ email, business }: { email: string; business: Business }) {
+  return (
+    <main className="ed auth">
+      <div className="auth__card">
+        <h1 className="auth__title">Falta darte acceso</h1>
+        <p className="auth__subtitle">
+          Entraste como <strong>{email}</strong>, pero esta cuenta todavía no tiene permiso para editar <strong>{business.slug}</strong>.
+        </p>
+        <p className="note">
+          El administrador tiene que ejecutar en Supabase → SQL Editor:
+          <br />
+          <code>select menu_add_owner('{email}', '{business.id}');</code>
+        </p>
+        <button type="button" className="ed-btn ed-btn--primary ed-btn--block" onClick={() => location.reload()}>Ya está, volver a intentar</button>
+        <button type="button" className="ed-btn ed-btn--ghost ed-btn--block" onClick={() => services.auth.signOut()}>Cerrar sesión</button>
+      </div>
+    </main>
   );
 }
