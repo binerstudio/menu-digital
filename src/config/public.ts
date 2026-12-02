@@ -8,8 +8,8 @@
  * Si supabaseUrl está vacío, la app funciona en modo demostración (datos en memoria).
  */
 export const PUBLIC_CONFIG = {
-  supabaseUrl: '',
-  supabaseKey: '',
+  supabaseUrl: 'https://lganhjrncelnmjnqpnvz.supabase.co',
+  supabaseKey: 'sb_publishable_kg75KzauZp3nChQivqTdYA_2YAA_plM',
   /** Nombre del bucket de Storage para fotos y logos. */
   imagesBucket: 'menu-images',
 };
