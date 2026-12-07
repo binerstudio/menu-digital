@@ -1,14 +1,16 @@
-import type { Category, ImageAsset, Locale, Product, ProductOption, TranslationCache } from '@/domain/types';
+import type { Category, ImageAsset, Product, ProductOption, TranslationCache } from '@/domain/types';
 import { unsplash } from './images';
 
 /** Texto en los 4 idiomas: el del idioma original del negocio se usa como texto base. */
-export type L4 = Record<Locale, string>;
-type L4pair = Record<Locale, [string, string]>;
+/** Traducciones escritas a mano para los datos de prueba (4 idiomas originales; fr/ar los completa el traductor automático al publicar). */
+type SeedLocale = 'he' | 'en' | 'ru' | 'es';
+export type L4 = Record<SeedLocale, string>;
+type L4pair = Record<SeedLocale, [string, string]>;
 
-function cache(src: Locale, fields: Record<string, L4>): TranslationCache {
+function cache(src: SeedLocale, fields: Record<string, L4>): TranslationCache {
   const out: TranslationCache = {};
   for (const [key, t] of Object.entries(fields)) {
-    for (const l of Object.keys(t) as Locale[]) {
+    for (const l of Object.keys(t) as SeedLocale[]) {
       if (l === src) continue;
       (out[l] ??= {})[key] = t[l];
     }
@@ -20,12 +22,12 @@ export function imgs(prefix: string, ...n: number[]): ImageAsset[] {
   return n.map((i, k) => ({ id: `${prefix}_${i}_${k}`, url: unsplash(i) }));
 }
 
-export function category(src: Locale, id: string, names: L4, sortOrder: number): Category {
+export function category(src: SeedLocale, id: string, names: L4, sortOrder: number): Category {
   return { id, name: names[src], sortOrder, translations: cache(src, { name: names }) };
 }
 
 export function product(
-  src: Locale,
+  src: SeedLocale,
   id: string,
   categoryId: string | null,
   price: number,
@@ -35,7 +37,7 @@ export function product(
 ): Product {
   const { opts, ...rest } = extra;
   const name = {} as L4, desc = {} as L4;
-  (Object.keys(t) as Locale[]).forEach((l) => ((name[l] = t[l][0]), (desc[l] = t[l][1])));
+  (Object.keys(t) as SeedLocale[]).forEach((l) => ((name[l] = t[l][0]), (desc[l] = t[l][1])));
   const optFields: Record<string, L4> = {};
   const options: ProductOption[] | undefined = opts?.map((o) => {
     optFields[`opt_${o.id}`] = o.label;
@@ -56,7 +58,7 @@ export function product(
   };
 }
 
-export function infoTranslations(src: Locale, tagline: L4, announcement?: L4): TranslationCache {
+export function infoTranslations(src: SeedLocale, tagline: L4, announcement?: L4): TranslationCache {
   return cache(src, announcement ? { tagline, announcement } : { tagline });
 }
 

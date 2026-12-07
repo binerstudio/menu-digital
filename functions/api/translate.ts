@@ -13,7 +13,7 @@ interface Env {
   AI: { run: (model: string, input: Record<string, unknown>) => Promise<{ translated_text?: string }> };
 }
 
-const LANGS = new Set(['he', 'en', 'ru', 'es']);
+const LANGS = new Set(['he', 'en', 'ru', 'es', 'fr', 'ar']);
 const MODEL = '@cf/meta/m2m100-1.2b';
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {

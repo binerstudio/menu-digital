@@ -11,6 +11,8 @@ import { usePublicMenu, type MenuSection } from './usePublicMenu';
 import { useBrandDocument } from './useBrandDocument';
 import { HoursSheet, HoursTable, OpenBadge, QuickActions, useHoursSheet } from './BusinessInfo';
 import { SearchSheet } from './SearchSheet';
+import { LocationReviews } from './LocationReviews';
+import { StudioSignature } from './StudioSignature';
 
 type View = 'grid' | 'list';
 const VIEW_KEY = 'menu.view';
@@ -154,6 +156,10 @@ function MenuView({ business, menu, sections }: { business: Business; menu: Menu
         ))}
       </main>
 
+      <div className="sections">
+        <LocationReviews info={info} businessName={branding.name} />
+      </div>
+
       <footer className="footer">
         <div className="footer__grid">
           <div className="footer__brand">
@@ -175,6 +181,9 @@ function MenuView({ business, menu, sections }: { business: Business; menu: Menu
               <QuickActions info={info} variant="stack" />
             </div>
           )}
+        </div>
+        <div className="footer__studio">
+          <StudioSignature />
         </div>
         <div className="footer__bottom">
           <span>© {new Date().getFullYear()} {branding.name}</span>

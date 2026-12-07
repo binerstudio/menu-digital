@@ -1,3 +1,4 @@
+import { LOCALES } from '@/domain/types';
 import type { SeedBusiness } from './index';
 import { category, imgs, infoTranslations, product, withOrder } from './build';
 import { unsplash } from './images';
@@ -8,7 +9,7 @@ const im = (...n: number[]) => imgs('luna', ...n);
 /** Demo 1: cafetería de especialidad. Clara, tipografía editorial, escrita en hebreo. */
 export const cafeLuna: SeedBusiness = {
   demoOwnerEmail: 'luna@demo.menu',
-  business: { id: 'biz_luna', slug: 'cafe-luna', domains: ['menu.cafeluna.example'], sourceLocale: 'he', defaultLocale: 'he', enabledLocales: ['he', 'en', 'ru', 'es'] },
+  business: { id: 'biz_luna', slug: 'cafe-luna', domains: ['menu.cafeluna.example'], sourceLocale: 'he', defaultLocale: 'he', enabledLocales: [...LOCALES] },
   menu: {
     branding: {
       name: 'קפה לונה',
@@ -22,6 +23,8 @@ export const cafeLuna: SeedBusiness = {
       address: 'דיזנגוף 120, תל אביב',
       mapsUrl: 'https://maps.google.com/?q=Dizengoff+120+Tel+Aviv',
       phone: '+972 3-555-0142', whatsapp: '+972 50-555-0142', instagram: 'cafeluna.tlv',
+      // Demo: en un negocio real se pega el enlace de reseñas de su ficha de Google.
+      reviewsUrl: 'https://www.google.com/maps/search/?api=1&query=Dizengoff%20120%2C%20Tel%20Aviv',
       hours: [
         { open: '07:30', close: '20:00' }, { open: '07:30', close: '20:00' }, { open: '07:30', close: '20:00' },
         { open: '07:30', close: '20:00' }, { open: '07:30', close: '21:00' }, { open: '07:30', close: '15:00' }, null,

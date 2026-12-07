@@ -41,6 +41,11 @@ proveedor directamente. Siempre usan `services.menus`, `services.images`, `servi
 
 ### Idiomas
 
+Idiomas activos: hebreo, inglés, ruso, español, francés y árabe (hebreo y árabe con RTL real).
+Para agregar otro: sumarlo a `LOCALES` (`src/domain/types.ts`), a los textos de `src/i18n/index.tsx`,
+a `LANGS` en `functions/api/translate.ts` y, si usa otro alfabeto, a `src/lib/detectLanguage.ts`.
+Al publicar, el editor traduce automáticamente todo el contenido a los idiomas nuevos.
+
 - El dueño escribe en un solo idioma (`sourceLocale`). El visitante elige entre hebreo, inglés, ruso
   y español; hebreo usa `dir="rtl"` real y tipografías hebreas (Frank Ruhl Libre / Heebo), los
   demás usan LTR (Cormorant Garamond / Manrope).
@@ -173,3 +178,11 @@ La app funciona como SPA: Cloudflare Pages sirve `index.html` para cualquier rut
 archivo (no hay `404.html`), así que `/m/cafe-luna/p/...` y `/admin` funcionan al recargar.
 
 Sin variables de entorno, la app arranca en modo demostración con los negocios de prueba.
+
+## 8. Mapa, reseñas y firma
+
+- **Mapa**: Google Maps embebido con `output=embed` (gratis, sin clave de API). Usa la dirección cargada
+  en *Editor → Local → Ubicación y mapa*. Tocar el mapa abre Google Maps (o el enlace propio si se cargó).
+- **Reseñas de Google**: botón que abre el enlace de reseñas de cada negocio
+  (*Editor → Local → Reseñas de Google*). Si el campo está vacío, la sección no se muestra.
+- **Firma RosenStudio**: `src/features/menu/StudioSignature.tsx` (texto y enlaces fijos para todos los negocios).

@@ -86,7 +86,7 @@ function PublishBar() {
         <span>
           {status}
           {publishError ? <small className="ed-publish__err">{t(publishError)}</small>
-            : hasUnpublished && pendingTranslations > 0 && !publishing && <small>{t('Se traducirán {n} textos al publicar', { n: pendingTranslations })}</small>}
+            : pendingTranslations > 0 && !publishing && <small>{t('Se traducirán {n} textos al publicar', { n: pendingTranslations })}</small>}
         </span>
       </span>
       <div className="ed-publish__actions">
@@ -104,7 +104,7 @@ function PublishBar() {
         <button
           type="button"
           className="ed-btn ed-btn--primary"
-          disabled={!hasUnpublished || publishing}
+          disabled={(!hasUnpublished && pendingTranslations === 0) || publishing}
           onClick={async () => {
             await publish();
             setJustPublished(true);

@@ -1,6 +1,7 @@
 import type { BusinessInfo, DayHours } from '@/domain/types';
 import { useT } from '@/features/editor/i18n';
 import { useEditor } from '../useEditorStore';
+import { mapEmbedUrl } from '@/features/menu/LocationReviews';
 
 const DAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
@@ -48,14 +49,40 @@ export function InfoPanel() {
             <span>{t("Instagram")}</span>
             <div className="input-affix"><span>@</span><input value={info.instagram} onChange={(e) => set({ instagram: e.target.value.replace(/^@/, '') })} placeholder={t("minegocio")} /></div>
           </label>
+        </div>
+
+        <div className="ed-card">
+          <h3 className="ed-card__title">{t("Ubicación y mapa")}</h3>
           <label className="field">
             <span>{t("Dirección")}</span>
             <input dir="auto" value={info.address} onChange={(e) => set({ address: e.target.value })} placeholder={t("Calle 123, Ciudad")} />
           </label>
+          <p className="ed-muted">{t("El mapa del menú se ubica con esta dirección. Escribila completa, con número y ciudad.")}</p>
+          {info.address.trim() && (
+            <div className="ed-map">
+              <iframe key={info.address} src={mapEmbedUrl(info.address, 'es')} title={t("Vista previa del mapa")} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+            </div>
+          )}
           <label className="field">
             <span>{t("Enlace de Google Maps o Waze")} <em className="ed-muted">{t("· opcional")}</em></span>
             <input type="url" value={info.mapsUrl} onChange={(e) => set({ mapsUrl: e.target.value })} placeholder={t("https://maps.app.goo.gl/…")} />
           </label>
+          <p className="ed-muted">{t("Si lo completás, al tocar el mapa se abre este enlace (por ejemplo, la ficha de tu negocio en Google).")}</p>
+        </div>
+
+        <div className="ed-card">
+          <h3 className="ed-card__title">{t("Reseñas de Google")}</h3>
+          <label className="field">
+            <span>{t("Enlace para dejar una reseña")}</span>
+            <input type="url" inputMode="url" value={info.reviewsUrl} onChange={(e) => set({ reviewsUrl: e.target.value.trim() })} placeholder="https://g.page/r/…/review" />
+          </label>
+          {info.reviewsUrl && !/^https?:\/\//i.test(info.reviewsUrl) && (
+            <p className="form__error">{t("El enlace tiene que empezar con https://")}</p>
+          )}
+          <p className="ed-muted">{t("Dónde encontrarlo: en Google, buscá tu negocio → “Pedir reseñas” (o en tu Perfil de Empresa → “Compartir formulario de reseñas”) → copiar enlace. Si lo dejás vacío, la sección no se muestra.")}</p>
+          {/^https?:\/\//i.test(info.reviewsUrl) && (
+            <a className="ed-btn ed-btn--ghost ed-btn--sm" href={info.reviewsUrl} target="_blank" rel="noopener noreferrer">{t("Probar enlace")}</a>
+          )}
         </div>
 
         <div className="ed-card">

@@ -13,6 +13,7 @@ const STRINGS = {
     copied: 'הקישור הועתק', ask: 'שאלה על המוצר', askMessage: 'שלום! אשמח לקבל מידע על', options: 'אפשרויות',
     related: 'אולי יעניין אותך גם', grid: 'תצוגת רשת', list: 'תצוגת רשימה', close: 'סגירה', info: 'מידע',
     contact: 'יצירת קשר', address: 'כתובת', backToTop: 'למעלה', sale: 'מבצע',
+    location: 'איך מגיעים', openInMaps: 'פתיחה ב־Google Maps', reviewTitle: 'השאירו לנו חוות דעת בגוגל', reviewButton: 'כתיבת ביקורת', stars: '5 כוכבים',
   },
   en: {
     language: 'Language', back: 'Back to menu', soldOut: 'Sold out', other: 'More', all: 'All', photo: 'Photo', of: 'of',
@@ -24,6 +25,7 @@ const STRINGS = {
     copied: 'Link copied', ask: 'Ask about this', askMessage: 'Hi! I would like to know more about', options: 'Options',
     related: 'You may also like', grid: 'Grid view', list: 'List view', close: 'Close', info: 'Info',
     contact: 'Contact', address: 'Address', backToTop: 'Top', sale: 'Sale',
+    location: 'Find us', openInMaps: 'Open in Google Maps', reviewTitle: 'Leave us a review on Google', reviewButton: 'Write a review', stars: '5 stars',
   },
   ru: {
     language: 'Язык', back: 'Назад к меню', soldOut: 'Нет в наличии', other: 'Ещё', all: 'Все', photo: 'Фото', of: 'из',
@@ -35,6 +37,7 @@ const STRINGS = {
     copied: 'Ссылка скопирована', ask: 'Спросить о товаре', askMessage: 'Здравствуйте! Хочу узнать подробнее о', options: 'Варианты',
     related: 'Вам может понравиться', grid: 'Плитка', list: 'Список', close: 'Закрыть', info: 'Информация',
     contact: 'Контакты', address: 'Адрес', backToTop: 'Наверх', sale: 'Скидка',
+    location: 'Как нас найти', openInMaps: 'Открыть в Google Maps', reviewTitle: 'Оставьте отзыв о нас в Google', reviewButton: 'Оставить отзыв', stars: '5 звёзд',
   },
   es: {
     language: 'Idioma', back: 'Volver al menú', soldOut: 'Agotado', other: 'Más', all: 'Todo', photo: 'Foto', of: 'de',
@@ -46,6 +49,31 @@ const STRINGS = {
     copied: 'Enlace copiado', ask: 'Consultar', askMessage: '¡Hola! Quisiera más información sobre', options: 'Opciones',
     related: 'También te puede gustar', grid: 'Vista cuadrícula', list: 'Vista lista', close: 'Cerrar', info: 'Información',
     contact: 'Contacto', address: 'Dirección', backToTop: 'Arriba', sale: 'Oferta',
+    location: 'Dónde estamos', openInMaps: 'Abrir en Google Maps', reviewTitle: 'Dejanos tu opinión en Google', reviewButton: 'Dejar una reseña', stars: '5 estrellas',
+  },
+  fr: {
+    language: 'Langue', back: 'Retour au menu', soldOut: 'Épuisé', other: 'Autres', all: 'Tout', photo: 'Photo', of: 'sur',
+    manage: 'Gérer', emptyMenu: 'Le menu sera bientôt mis à jour.', notFound: 'Produit introuvable', poweredBy: 'Menu digital',
+    search: 'Rechercher', searchPlaceholder: 'Rechercher dans le menu…', noResults: 'Aucun résultat', results: 'résultats',
+    featured: 'À la une', items: 'articles', from: 'à partir de', open: 'Ouvert', closed: 'Fermé',
+    closesAt: 'Ferme à {t}', opensAt: 'Ouvre à {t}', hours: 'Horaires', closedDay: 'Fermé', today: 'Aujourd’hui',
+    call: 'Appeler', whatsapp: 'WhatsApp', directions: 'Itinéraire', instagram: 'Instagram', share: 'Partager',
+    copied: 'Lien copié', ask: 'Se renseigner', askMessage: 'Bonjour ! J’aimerais avoir des informations sur', options: 'Options',
+    related: 'Vous aimerez aussi', grid: 'Vue grille', list: 'Vue liste', close: 'Fermer', info: 'Infos',
+    contact: 'Contact', address: 'Adresse', backToTop: 'Haut', sale: 'Promo',
+    location: 'Nous trouver', openInMaps: 'Ouvrir dans Google Maps', reviewTitle: 'Laissez-nous un avis sur Google', reviewButton: 'Laisser un avis', stars: '5 étoiles',
+  },
+  ar: {
+    language: 'اللغة', back: 'العودة إلى القائمة', soldOut: 'نفد', other: 'المزيد', all: 'الكل', photo: 'صورة', of: 'من',
+    manage: 'إدارة', emptyMenu: 'سيتم تحديث القائمة قريبًا.', notFound: 'المنتج غير موجود', poweredBy: 'قائمة رقمية',
+    search: 'بحث', searchPlaceholder: 'ابحث في القائمة…', noResults: 'لا توجد نتائج', results: 'نتائج',
+    featured: 'مختارات', items: 'منتجات', from: 'ابتداءً من', open: 'مفتوح الآن', closed: 'مغلق الآن',
+    closesAt: 'يغلق الساعة {t}', opensAt: 'يفتح الساعة {t}', hours: 'ساعات العمل', closedDay: 'مغلق', today: 'اليوم',
+    call: 'اتصال', whatsapp: 'واتساب', directions: 'الاتجاهات', instagram: 'إنستغرام', share: 'مشاركة',
+    copied: 'تم نسخ الرابط', ask: 'استفسار', askMessage: 'مرحبًا! أود معرفة المزيد عن', options: 'الخيارات',
+    related: 'قد يعجبك أيضًا', grid: 'عرض شبكي', list: 'عرض قائمة', close: 'إغلاق', info: 'معلومات',
+    contact: 'تواصل', address: 'العنوان', backToTop: 'للأعلى', sale: 'تخفيض',
+    location: 'موقعنا', openInMaps: 'فتح في خرائط Google', reviewTitle: 'شاركنا رأيك على Google', reviewButton: 'اكتب تقييمًا', stars: '5 نجوم',
   },
 } satisfies Record<Locale, Record<string, string>>;
 
@@ -56,20 +84,23 @@ export const LOCALE_META: Record<Locale, { native: string; dir: 'rtl' | 'ltr'; i
   en: { native: 'English', dir: 'ltr', intl: 'en-IL' },
   ru: { native: 'Русский', dir: 'ltr', intl: 'ru-RU' },
   es: { native: 'Español', dir: 'ltr', intl: 'es-AR' },
+  fr: { native: 'Français', dir: 'ltr', intl: 'fr-FR' },
+  // Árabe con dígitos latinos, igual que los horarios.
+  ar: { native: 'العربية', dir: 'rtl', intl: 'ar-u-nu-latn' },
 };
 
 /** Etiquetas de producto traducidas. */
 export const TAG_LABELS: Record<ProductTag, Record<Locale, string>> = {
-  new: { he: 'חדש', en: 'New', ru: 'Новинка', es: 'Nuevo' },
-  popular: { he: 'פופולרי', en: 'Popular', ru: 'Популярное', es: 'Popular' },
-  recommended: { he: 'המלצת הבית', en: 'House pick', ru: 'Выбор шефа', es: 'Recomendado' },
-  vegan: { he: 'טבעוני', en: 'Vegan', ru: 'Веган', es: 'Vegano' },
-  vegetarian: { he: 'צמחוני', en: 'Vegetarian', ru: 'Вегетарианское', es: 'Vegetariano' },
-  spicy: { he: 'חריף', en: 'Spicy', ru: 'Острое', es: 'Picante' },
-  glutenFree: { he: 'ללא גלוטן', en: 'Gluten-free', ru: 'Без глютена', es: 'Sin TACC' },
-  organic: { he: 'אורגני', en: 'Organic', ru: 'Органик', es: 'Orgánico' },
-  handmade: { he: 'בעבודת יד', en: 'Handmade', ru: 'Ручная работа', es: 'Artesanal' },
-  limited: { he: 'מהדורה מוגבלת', en: 'Limited', ru: 'Ограничено', es: 'Edición limitada' },
+  new: { he: 'חדש', en: 'New', ru: 'Новинка', es: 'Nuevo', fr: 'Nouveau', ar: 'جديد' },
+  popular: { he: 'פופולרי', en: 'Popular', ru: 'Популярное', es: 'Popular', fr: 'Populaire', ar: 'الأكثر طلبًا' },
+  recommended: { he: 'המלצת הבית', en: 'House pick', ru: 'Выбор шефа', es: 'Recomendado', fr: 'Coup de cœur', ar: 'اختيار البيت' },
+  vegan: { he: 'טבעוני', en: 'Vegan', ru: 'Веган', es: 'Vegano', fr: 'Végan', ar: 'نباتي صرف' },
+  vegetarian: { he: 'צמחוני', en: 'Vegetarian', ru: 'Вегетарианское', es: 'Vegetariano', fr: 'Végétarien', ar: 'نباتي' },
+  spicy: { he: 'חריף', en: 'Spicy', ru: 'Острое', es: 'Picante', fr: 'Épicé', ar: 'حار' },
+  glutenFree: { he: 'ללא גלוטן', en: 'Gluten-free', ru: 'Без глютена', es: 'Sin TACC', fr: 'Sans gluten', ar: 'خالٍ من الغلوتين' },
+  organic: { he: 'אורגני', en: 'Organic', ru: 'Органик', es: 'Orgánico', fr: 'Bio', ar: 'عضوي' },
+  handmade: { he: 'בעבודת יד', en: 'Handmade', ru: 'Ручная работа', es: 'Artesanal', fr: 'Fait main', ar: 'صناعة يدوية' },
+  limited: { he: 'מהדורה מוגבלת', en: 'Limited', ru: 'Ограничено', es: 'Edición limitada', fr: 'Édition limitée', ar: 'إصدار محدود' },
 };
 
 export const DAY_NAMES: Record<Locale, string[]> = {
@@ -77,6 +108,8 @@ export const DAY_NAMES: Record<Locale, string[]> = {
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
   ru: ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'],
   es: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
+  fr: ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'],
+  ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
 };
 
 export function isLocale(v: unknown): v is Locale {

@@ -40,6 +40,19 @@ h1, h2, h3, p { margin: 0; }
 :root[lang='he'] .theme[data-type='bold'] { --fd: 'Secular One', sans-serif; --fb: 'Heebo', sans-serif; --fd-weight: 400; --fd-case: none; --fd-track: 0; --fd-scale: .95; }
 :root[lang='ru'] .theme[data-type='bold'] { --fd-track: 0; }
 
+/* Árabe: tipografías propias por estilo. Nunca espaciado entre letras ni mayúsculas
+   (el árabe es cursivo y se rompería). */
+:root[lang='ar'] .theme { --fd: 'Amiri', serif; --fb: 'IBM Plex Sans Arabic', 'Heebo', system-ui, sans-serif; --fd-weight: 700; --fd-scale: .92; --fd-track: 0; --fd-case: none; }
+:root[lang='ar'] .theme[data-type='modern'] { --fd: 'Cairo', sans-serif; --fb: 'Cairo', sans-serif; --fd-weight: 700; --fd-scale: .88; --fd-track: 0; --fd-case: none; }
+:root[lang='ar'] .theme[data-type='bold'] { --fd: 'Reem Kufi', sans-serif; --fb: 'IBM Plex Sans Arabic', sans-serif; --fd-weight: 700; --fd-scale: .92; --fd-track: 0; --fd-case: none; }
+:root[lang='ar'] .eyebrow, :root[lang='ar'] .tag, :root[lang='ar'] .flag, :root[lang='ar'] .lang__btn,
+:root[lang='ar'] .section__num { letter-spacing: 0; text-transform: none; }
+:root[lang='ar'] .eyebrow { font-size: 13px; }
+:root[lang='ar'] .tag { font-size: 11.5px; }
+/* Más interlineado para los títulos árabes (letras con trazos altos y bajos). */
+:root[lang='ar'] .hero__name, :root[lang='ar'] .product__name, :root[lang='ar'] .section__title,
+:root[lang='ar'] .fcard__name, :root[lang='ar'] .block-title { line-height: 1.3; }
+
 .display {
   font-family: var(--fd);
   font-weight: var(--fd-weight);

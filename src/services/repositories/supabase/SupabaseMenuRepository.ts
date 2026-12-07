@@ -1,5 +1,5 @@
 import type { Business, Locale, MenuContent, MenuState } from '@/domain/types';
-import { upgradeContent } from '@/domain/types';
+import { LOCALES, upgradeContent } from '@/domain/types';
 import type { MenuRepository } from '../MenuRepository';
 import { rest } from '@/services/supabase/client';
 import { normalizeHost } from '../mock/MockMenuRepository';
@@ -29,7 +29,9 @@ const toBusiness = (r: BusinessRow): Business => ({
   domains: r.domains ?? [],
   sourceLocale: r.source_locale,
   defaultLocale: r.default_locale,
-  enabledLocales: r.enabled_locales,
+  // Todos los idiomas soportados quedan activos para cada negocio (incluye los que se agreguen
+  // en el futuro sin tocar la base). La columna enabled_locales queda para restringir si hiciera falta.
+  enabledLocales: [...LOCALES],
 });
 
 const enc = encodeURIComponent;

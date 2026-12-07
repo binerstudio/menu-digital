@@ -1,3 +1,4 @@
+import { LOCALES } from '@/domain/types';
 import type { SeedBusiness } from './index';
 import { category, imgs, infoTranslations, product, withOrder } from './build';
 import { unsplash } from './images';
@@ -8,7 +9,7 @@ const im = (...n: number[]) => imgs('bot', ...n);
 /** Demo 3: catálogo que NO es restaurante (florería + cosmética). Escrito en español, abre en hebreo. */
 export const botanica: SeedBusiness = {
   demoOwnerEmail: 'botanica@demo.menu',
-  business: { id: 'biz_botanica', slug: 'botanica', domains: ['botanica.example'], sourceLocale: 'es', defaultLocale: 'he', enabledLocales: ['he', 'en', 'ru', 'es'] },
+  business: { id: 'biz_botanica', slug: 'botanica', domains: ['botanica.example'], sourceLocale: 'es', defaultLocale: 'he', enabledLocales: [...LOCALES] },
   menu: {
     branding: {
       name: 'Botánica',
@@ -22,6 +23,8 @@ export const botanica: SeedBusiness = {
       address: 'Emek Refaim 33, Jerusalén',
       mapsUrl: 'https://maps.google.com/?q=Emek+Refaim+33+Jerusalem',
       phone: '+972 2-555-0177', whatsapp: '+972 54-555-0177', instagram: 'botanica.jlm',
+      // Demo: en un negocio real se pega el enlace de reseñas de su ficha de Google.
+      reviewsUrl: 'https://www.google.com/maps/search/?api=1&query=Emek%20Refaim%2033%2C%20Jerusalem',
       hours: [
         { open: '09:00', close: '19:00' }, { open: '09:00', close: '19:00' }, { open: '09:00', close: '19:00' },
         { open: '09:00', close: '19:00' }, { open: '09:00', close: '20:00' }, { open: '08:00', close: '14:00' }, null,

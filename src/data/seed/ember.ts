@@ -1,3 +1,4 @@
+import { LOCALES } from '@/domain/types';
 import type { SeedBusiness } from './index';
 import { category, imgs, infoTranslations, product, withOrder } from './build';
 import { unsplash } from './images';
@@ -8,7 +9,7 @@ const im = (...n: number[]) => imgs('ember', ...n);
 /** Demo 2: hamburguesería. Oscura, tipografía fuerte, escrita en inglés y abre en hebreo. */
 export const ember: SeedBusiness = {
   demoOwnerEmail: 'ember@demo.menu',
-  business: { id: 'biz_ember', slug: 'ember', domains: ['ember.example'], sourceLocale: 'en', defaultLocale: 'he', enabledLocales: ['he', 'en', 'ru', 'es'] },
+  business: { id: 'biz_ember', slug: 'ember', domains: ['ember.example'], sourceLocale: 'en', defaultLocale: 'he', enabledLocales: [...LOCALES] },
   menu: {
     branding: {
       name: 'EMBER',
@@ -22,6 +23,8 @@ export const ember: SeedBusiness = {
       address: 'HaMasger St 40, Tel Aviv',
       mapsUrl: 'https://maps.google.com/?q=HaMasger+40+Tel+Aviv',
       phone: '+972 3-555-0199', whatsapp: '+972 52-555-0199', instagram: 'ember.burgers',
+      // Demo: en un negocio real se pega el enlace de reseñas de su ficha de Google.
+      reviewsUrl: 'https://www.google.com/maps/search/?api=1&query=HaMasger%2040%2C%20Tel%20Aviv',
       hours: [
         { open: '12:00', close: '00:00' }, { open: '12:00', close: '00:00' }, { open: '12:00', close: '00:00' },
         { open: '12:00', close: '00:00' }, { open: '12:00', close: '02:00' }, { open: '12:00', close: '16:00' }, { open: '20:00', close: '02:00' },

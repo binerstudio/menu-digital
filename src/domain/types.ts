@@ -4,7 +4,7 @@
  * Los componentes visuales nunca leen datos de prueba directamente: pasan por los servicios.
  */
 
-export const LOCALES = ['he', 'en', 'ru', 'es'] as const;
+export const LOCALES = ['he', 'en', 'ru', 'es', 'fr', 'ar'] as const;
 export type Locale = (typeof LOCALES)[number];
 
 export type ThemeMode = 'light' | 'dark';
@@ -86,6 +86,8 @@ export interface BusinessInfo {
   instagram: string;
   /** 7 entradas: domingo (0) a sábado (6). */
   hours: DayHours[];
+  /** Enlace de Google para dejar una reseña (propio de cada negocio). */
+  reviewsUrl: string;
   /** Claves: tagline, announcement */
   translations?: TranslationCache;
 }
@@ -122,7 +124,7 @@ export interface Session {
 }
 
 export function emptyInfo(): BusinessInfo {
-  return { tagline: '', announcement: '', address: '', mapsUrl: '', phone: '', whatsapp: '', instagram: '', hours: [null, null, null, null, null, null, null] };
+  return { tagline: '', announcement: '', address: '', mapsUrl: '', phone: '', whatsapp: '', instagram: '', reviewsUrl: '', hours: [null, null, null, null, null, null, null] };
 }
 
 /** Completa campos que puedan faltar en contenido guardado con versiones anteriores. */

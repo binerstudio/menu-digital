@@ -9,9 +9,9 @@ create table if not exists public.menu_businesses (
   id              text primary key,
   slug            text not null unique check (slug ~ '^[a-z0-9-]+$'),
   domains         text[] not null default '{}',
-  source_locale   text not null default 'he' check (source_locale in ('he','en','ru','es')),
-  default_locale  text not null default 'he' check (default_locale in ('he','en','ru','es')),
-  enabled_locales text[] not null default '{he,en,ru,es}',
+  source_locale   text not null default 'he' check (source_locale in ('he','en','ru','es','fr','ar')),
+  default_locale  text not null default 'he' check (default_locale in ('he','en','ru','es','fr','ar')),
+  enabled_locales text[] not null default '{he,en,ru,es,fr,ar}',
   created_at      timestamptz not null default now()
 );
 create index if not exists menu_businesses_domains_idx on public.menu_businesses using gin (domains);
