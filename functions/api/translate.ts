@@ -14,7 +14,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: A
   const auth = request.headers.get('authorization') ?? '';
   if (!(await validSession(auth))) return json({ error: 'unauthorized' }, 401);
 
-  let body: { texts?: unknown; from?: unknown; to?: unknown };
+  let body: { texts?: unknown; from?: unknown; to?: unknown; context?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -27,7 +27,8 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: A
     return json({ error: 'bad_lang' }, 400);
   if (!env.AI) return json({ error: 'ai_binding_missing' }, 500);
 
-  const translations = await aiTranslateMany(env, texts as string[], from, to);
+  const context = typeof body.context === 'string' ? body.context.slice(0, 300) : '';
+  const translations = await aiTranslateMany(env, texts as string[], from, to, undefined, context);
   if (translations.every((t) => !t)) return json({ error: 'ai_failed', detail: lastAiError }, 502);
   return json({ translations });
 };

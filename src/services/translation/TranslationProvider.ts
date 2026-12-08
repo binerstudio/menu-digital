@@ -7,5 +7,5 @@ import type { Locale } from '@/domain/types';
 export interface TranslationProvider {
   readonly configured: boolean;
   /** Devuelve las traducciones en el mismo orden que `texts`. */
-  translate(texts: string[], from: Locale, to: Locale, token?: string): Promise<string[]>;
+  translate(texts: string[], from: Locale, to: Locale, token?: string, context?: string): Promise<string[]>;
 }

@@ -29,22 +29,22 @@ export interface Budget { left: number }
 export const newBudget = (): Budget => ({ left: 40 });
 
 /** Traduce varios textos (tandas de 25, hasta 3 en paralelo). Devuelve '' en los que no se pudo. */
-export async function aiTranslateMany(env: AiEnv, texts: string[], from: string, to: string, budget: Budget = newBudget()): Promise<string[]> {
+export async function aiTranslateMany(env: AiEnv, texts: string[], from: string, to: string, budget: Budget = newBudget(), context = ''): Promise<string[]> {
   const chunks: string[][] = [];
   for (let i = 0; i < texts.length; i += 25) chunks.push(texts.slice(i, i + 25));
   const results: string[][] = new Array(chunks.length);
   for (let i = 0; i < chunks.length; i += 3) {
-    await Promise.all(chunks.slice(i, i + 3).map(async (chunk, k) => (results[i + k] = await translateChunk(env, chunk, from, to, budget))));
+    await Promise.all(chunks.slice(i, i + 3).map(async (chunk, k) => (results[i + k] = await translateChunk(env, chunk, from, to, budget, context))));
   }
   return results.flat();
 }
 
-async function translateChunk(env: AiEnv, texts: string[], from: string, to: string, budget: Budget): Promise<string[]> {
-  const out = (await llmTranslate(env, texts, from, to, budget).catch((e) => ((lastAiError = `llm: ${String(e?.message ?? e)}`), null))) ?? (await mtTranslate(env, texts, from, to, budget));
+async function translateChunk(env: AiEnv, texts: string[], from: string, to: string, budget: Budget, context: string): Promise<string[]> {
+  const out = (await llmTranslate(env, texts, from, to, budget, context).catch((e) => ((lastAiError = `llm: ${String(e?.message ?? e)}`), null))) ?? (await mtTranslate(env, texts, from, to, budget));
   // Control de calidad: textos vacíos o con letras de un alfabeto ajeno se reintentan.
   const bad = out.map((t, i) => (!t || wrongScript(texts[i], t, to) ? i : -1)).filter((i) => i >= 0);
   if (bad.length) {
-    const retry = (await llmTranslate(env, bad.map((i) => texts[i]), from, to, budget).catch(() => null)) ?? [];
+    const retry = (await llmTranslate(env, bad.map((i) => texts[i]), from, to, budget, context).catch(() => null)) ?? [];
     for (const [k, i] of bad.entries()) {
       const candidate = retry[k];
       if (candidate && !wrongScript(texts[i], candidate, to)) out[i] = candidate;
@@ -57,19 +57,27 @@ async function translateChunk(env: AiEnv, texts: string[], from: string, to: str
   return out;
 }
 
-const SCRIPTS: Record<string, RegExp> = { he: /[\u0590-\u05FF]/, ar: /[\u0600-\u06FF]/, ru: /[\u0400-\u04FF]/ };
+const SCRIPTS: Record<string, RegExp> = {
+  he: /[\u0590-\u05FF]/,
+  ar: /[\u0600-\u06FF]/,
+  ru: /[\u0400-\u04FF]/,
+  // Alfabetos que nunca corresponden a estos 6 idiomas (fallas del modelo).
+  cjk: /[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\u1100-\u11FF]/,
+  other: /[\u0370-\u03FF\u0900-\u097F\u0E00-\u0E7F]/,
+};
 /** ¿La traducción tiene letras de un alfabeto que no es el del idioma destino ni estaba en el original? */
 function wrongScript(source: string, output: string, to: string) {
   return Object.entries(SCRIPTS).some(([lang, re]) => lang !== to && re.test(output) && !re.test(source));
 }
 
-async function llmTranslate(env: AiEnv, texts: string[], from: string, to: string, budget: Budget): Promise<string[] | null> {
+async function llmTranslate(env: AiEnv, texts: string[], from: string, to: string, budget: Budget, context: string): Promise<string[] | null> {
   if (budget.left <= 0) return null;
   budget.left--;
   const system = [
     `You are a professional translator for restaurant menus and shop catalogs.`,
     `Translate each item of the JSON array from ${NAMES[from]} to ${NAMES[to]}.`,
     `Items are category names, product names, short product descriptions, size/option labels and short shop notices.`,
+    context ? `The business is: ${context.slice(0, 300)}. Use this to understand the items (e.g. "patties" in a burger place are burger patties).` : '',
     `Translate food and product terms naturally, the way a local menu would write them.`,
     `Keep brand names, proper nouns, numbers, prices, times and emojis unchanged. Do not add explanations.`,
     `Answer ONLY with a JSON array of strings with exactly ${texts.length} items, in the same order.`,

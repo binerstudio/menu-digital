@@ -42,13 +42,14 @@ export class TranslationService {
     // Agrupar por par de idiomas para mandar menos pedidos.
     const groups = new Map<string, Job[]>();
     for (const j of jobs) groups.set(`${j.from}>${j.to}`, [...(groups.get(`${j.from}>${j.to}`) ?? []), j]);
+    const context = [next.branding?.name, next.info?.tagline].filter(Boolean).join(' — ');
     // Hasta 3 pares de idiomas en paralelo para que publicar sea rápido.
     const list = [...groups.values()];
     for (let i = 0; i < list.length; i += 3) {
       await Promise.all(
         list.slice(i, i + 3).map(async (group) => {
           const { from, to } = group[0];
-          const out = await this.provider.translate(group.map((j) => j.field.source), from, to, token);
+          const out = await this.provider.translate(group.map((j) => j.field.source), from, to, token, context);
           group.forEach((j, k) => out[k] && storeTranslation(j.field, from, to, out[k]));
         }),
       );

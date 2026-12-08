@@ -8,7 +8,7 @@ import type { TranslationProvider } from '../TranslationProvider';
 export class CloudflareTranslationProvider implements TranslationProvider {
   readonly configured = true;
 
-  async translate(texts: string[], from: Locale, to: Locale, token?: string): Promise<string[]> {
+  async translate(texts: string[], from: Locale, to: Locale, token?: string, context?: string): Promise<string[]> {
     const out: string[] = [];
     // En tandas para no superar límites del endpoint.
     for (let i = 0; i < texts.length; i += 40) {
@@ -16,7 +16,7 @@ export class CloudflareTranslationProvider implements TranslationProvider {
       const res = await fetch('/api/translate', {
         method: 'POST',
         headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ texts: batch, from, to }),
+        body: JSON.stringify({ texts: batch, from, to, context }),
       });
       if (!res.ok) throw new Error(`translate ${res.status}`);
       const data = (await res.json()) as { translations: string[] };

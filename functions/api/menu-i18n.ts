@@ -46,7 +46,7 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: Ai
   const byFrom = new Map<string, Job[]>();
   for (const j of jobs) byFrom.set(j.from, [...(byFrom.get(j.from) ?? []), j]);
   for (const [from, group] of byFrom) {
-    const out = await aiTranslateMany(env, group.map((j) => j.field.source), from, l, budget);
+    const out = await aiTranslateMany(env, group.map((j) => j.field.source), from, l, budget, businessContext(ver[0].content));
     group.forEach((j, i) => out[i] && results.push({ id: j.field.id, src: j.field.source, text: out[i], from }));
   }
 
@@ -56,4 +56,9 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: Ai
 
 function json(data: unknown, status = 200, extra: Record<string, string> = {}) {
   return new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...extra } });
+}
+
+/** Nombre y frase del negocio, para que la IA entienda de qué tipo de local se trata. */
+function businessContext(m: MenuContent) {
+  return [m.branding?.name, m.info?.tagline].filter(Boolean).join(' — ');
 }
