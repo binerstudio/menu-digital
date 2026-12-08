@@ -14,7 +14,7 @@ type Entry = { src: string; text: string; from: Locale };
 const memory = new Map<string, Map<string, Entry>>(); // "<negocio>|<idioma>" → id → traducción
 const inflight = new Map<string, Promise<void>>();
 
-const storageKey = (b: string, l: Locale) => `menu.i18n.${b}.${l}`;
+const storageKey = (b: string, l: Locale) => `menu.i18n.v2.${b}.${l}`;
 
 function bucket(businessId: string, locale: Locale) {
   const k = `${businessId}|${locale}`;

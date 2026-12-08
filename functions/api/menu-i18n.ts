@@ -38,7 +38,7 @@ export const onRequestGet = async ({ request, env, waitUntil }: { request: Reque
 
   const jobs = missingJobs(ver[0].content, [l as Locale], biz[0].source_locale).slice(0, MAX_TEXTS);
   const cache = typeof caches !== 'undefined' ? (caches as unknown as { default: Cache }).default : null;
-  const keyFor = async (j: Job) => new Request(`https://menu-i18n.internal/v1/${j.from}/${j.to}/${await sha256(j.field.source)}`);
+  const keyFor = async (j: Job) => new Request(`https://menu-i18n.internal/v2/${j.from}/${j.to}/${await sha256(j.field.source)}`);
 
   const results: { id: string; src: string; text: string; from: string }[] = [];
   const misses: Job[] = [];

@@ -46,13 +46,22 @@ export function menuFields(m: MenuContent): Field[] {
   return out.filter((f) => f.source && f.source.trim());
 }
 
-/** Traducción guardada y vigente (si el original cambió desde que se tradujo, no vale). */
+/**
+ * Versión del traductor automático. Las traducciones automáticas hechas con una versión
+ * anterior (de menor calidad) se consideran vencidas y se regeneran solas.
+ * Las traducciones escritas a mano (sin `_lang`) no se tocan.
+ */
+export const TRANSLATOR_VERSION = '2';
+
+/** Traducción guardada y vigente (si el original cambió o es de un traductor viejo, no vale). */
 export function cachedTranslation(f: Field, to: Locale): string | undefined {
   const t = f.holder.translations;
   const v = t?.[to]?.[f.key];
   if (!v) return undefined;
   const src = t?._src?.[f.key];
   if (src !== undefined && src !== f.source) return undefined;
+  const automatic = t?._lang?.[f.key] !== undefined;
+  if (automatic && t?._tv?.[`${to}.${f.key}`] !== TRANSLATOR_VERSION) return undefined;
   return v;
 }
 
@@ -102,4 +111,5 @@ export function storeTranslation(f: Field, from: Locale, to: Locale, text: strin
   (t[to] ??= {})[f.key] = text;
   (t._src ??= {})[f.key] = f.source;
   (t._lang ??= {})[f.key] = from;
+  (t._tv ??= {})[`${to}.${f.key}`] = TRANSLATOR_VERSION;
 }
