@@ -1,4 +1,6 @@
-import type { Category, ImageAsset, Product, ProductOption, TranslationCache } from '@/domain/types';
+import type { ActionDef, ActionsConfig, ActionType, Category, ImageAsset, Product, ProductOption, TranslationCache } from '@/domain/types';
+import { ACTION_TYPES } from '@/domain/types';
+import { newAction } from '@/features/actions/templates';
 import { unsplash } from './images';
 
 /** Texto en los 4 idiomas: el del idioma original del negocio se usa como texto base. */
@@ -63,3 +65,8 @@ export function infoTranslations(src: SeedLocale, tagline: L4, announcement?: L4
 }
 
 export const withOrder = <T extends { sortOrder: number }>(items: T[]) => items.map((x, i) => ({ ...x, sortOrder: i }));
+
+/** Acciones de demostración: las indicadas quedan activas con su configuración; el resto, desactivadas. */
+export function demoActions(on: Partial<Record<ActionType, Partial<ActionDef>>>): ActionsConfig {
+  return { enabled: true, actions: ACTION_TYPES.map((t) => ({ ...newAction(t, !!on[t]), ...(on[t] ?? {}) })) };
+}

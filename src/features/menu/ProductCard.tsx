@@ -51,10 +51,10 @@ export function ProductRow({ product, vt = true }: { product: Product; vt?: bool
 }
 
 /** Tarjeta grande del carrusel de destacados. */
-export function FeaturedCard({ product }: { product: Product }) {
+export function FeaturedCard({ product, clone }: { product: Product; clone?: boolean }) {
   const base = useBase();
   return (
-    <Link to={href(base, product)} className="fcard">
+    <Link to={href(base, product)} className="fcard" {...(clone ? { 'aria-hidden': true, tabIndex: -1 } : {})}>
       <div className="fcard__media">
         <SmartImage src={product.images[0]?.url} alt={product.name} eager />
       </div>

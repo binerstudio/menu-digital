@@ -196,3 +196,20 @@ Sin variables de entorno, la app arranca en modo demostración con los negocios 
 - **Reseñas de Google**: botón que abre el enlace de reseñas de cada negocio
   (*Editor → Local → Reseñas de Google*). Si el campo está vacío, la sección no se muestra.
 - **Firma RosenStudio**: `src/features/menu/StudioSignature.tsx` (texto y enlaces fijos para todos los negocios).
+
+## 9. Idiomas, botones de acción y formularios de WhatsApp
+
+**Idiomas (Panel → Local → Idiomas del menú).** El dueño activa los idiomas que ofrece (hebreo, inglés, ruso, español, francés, árabe) y elige el idioma principal del negocio. Los visitantes nuevos ven siempre el menú en hebreo (si está activo), también al entrar directo a un producto; el selector cambia solo la vista y se recuerda en ese dispositivo. Los textos originales del dueño nunca se modifican: las traducciones se guardan aparte. Hebreo y árabe se muestran de derecha a izquierda.
+
+**Botones de acción (Panel → Acciones).**
+- *WhatsApp del negocio*: número que recibe los mensajes (cada negocio el suyo). Sin un número válido no se muestra ningún botón.
+- *Mostrar botones de acción en el menú*: interruptor general.
+- 8 acciones: Pedir por WhatsApp, Reservar una mesa, Reservar un turno, Consultar disponibilidad, Solicitar información, Agendar una cita, Personalizar pedido, Contactar por WhatsApp. Cada una se puede activar, renombrar, mostrar en todos los productos o solo en algunos, y también en la página principal.
+- *Preguntas*: se editan, reordenan, borran o agregan; cada una puede ser obligatoria u opcional y de tipo texto corto, texto largo, selección (con opciones, por ejemplo los servicios de un salón), fecha, hora, cantidad o producto del menú. "Restaurar preguntas originales" vuelve a la plantilla.
+- Los textos del dueño se traducen automáticamente al publicar, igual que los productos.
+
+**Por producto (Productos → editar → Botones de este producto).** "Los generales del negocio" (por defecto), "Elegir para este producto" o "Sin botones".
+
+**Qué ve el cliente.** Toca el botón → responde las preguntas → revisa el mensaje → "Continuar por WhatsApp" abre WhatsApp con el mensaje listo (producto, precio, opción y total incluidos, en el idioma del visitante). El cliente es quien decide enviarlo; nada se envía solo.
+
+**Para programadores.** Tipos en `src/domain/types.ts` (`ACTION_TYPES`, `ActionsConfig`, `ProductActions`); plantillas en `src/features/actions/templates.ts`; textos fijos en 6 idiomas en `src/i18n/actions.ts`; armado del mensaje en `src/features/actions/text.ts`; interfaz en `src/features/actions/ActionUI.tsx`. Para sumar una acción nueva: agregar el tipo a `ACTION_TYPES`, su plantilla en `TEMPLATES`, sus textos en `ACTION_TEXT` y un ícono en `ICONS`.

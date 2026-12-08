@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Business, MenuContent } from '@/domain/types';
+import type { Business, Locale, MenuContent } from '@/domain/types';
 import { Link, useBase } from '@/app/router';
 import { LOCALE_META, useLocale } from '@/i18n';
 import { themeVars } from '@/theme/theme';
 import { SmartImage } from '@/ui/SmartImage';
 import { IconGrid, IconList, IconLock, IconMegaphone, IconSearch } from '@/ui/icons';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { FeaturedCard, ProductCard, ProductRow } from './ProductCard';
-import { usePublicMenu, type MenuSection } from './usePublicMenu';
+import { ProductCard, ProductRow } from './ProductCard';
+import { FeaturedRail } from './FeaturedRail';
+import { ActionButtons } from '@/features/actions/ActionUI';
+import { homeActions } from '@/features/actions/templates';
+import { useEnsureEnabledLocale, usePublicMenu, type MenuSection } from './usePublicMenu';
 import { useBrandDocument } from './useBrandDocument';
 import { HoursSheet, HoursTable, OpenBadge, QuickActions, useHoursSheet } from './BusinessInfo';
 import { SearchSheet } from './SearchSheet';
@@ -25,8 +28,9 @@ const readView = (): View => {
 };
 
 export function MenuPage({ business }: { business: Business }) {
-  const { locale, t } = useLocale();
+  const { locale, t, setLocale } = useLocale();
   const data = usePublicMenu(business, locale);
+  useEnsureEnabledLocale(data.status === 'ready' ? data.languages.enabled : undefined, locale, setLocale);
   const menu = data.status === 'ready' ? data.menu : undefined;
   useBrandDocument(menu?.branding);
 
@@ -38,10 +42,10 @@ export function MenuPage({ business }: { business: Business }) {
       </main>
     );
   }
-  return <MenuView business={business} menu={menu} sections={data.sections} />;
+  return <MenuView menu={menu} sections={data.sections} locales={data.languages.enabled} />;
 }
 
-function MenuView({ business, menu, sections }: { business: Business; menu: MenuContent; sections: MenuSection[] }) {
+function MenuView({ menu, sections, locales }: { menu: MenuContent; sections: MenuSection[]; locales: Locale[] }) {
   const { t } = useLocale();
   const base = useBase();
   const { branding, info } = menu;
@@ -85,7 +89,7 @@ function MenuView({ business, menu, sections }: { business: Business; menu: Menu
             <button type="button" className="round-btn" onClick={() => setSearchOpen(true)} aria-label={t('search')}>
               <IconSearch size={18} />
             </button>
-            <LanguageSwitcher locales={business.enabledLocales} />
+            <LanguageSwitcher locales={locales} />
           </div>
         </div>
       </header>
@@ -107,6 +111,7 @@ function MenuView({ business, menu, sections }: { business: Business; menu: Menu
 
       <div className="below-hero">
         <QuickActions info={info} />
+        <ActionButtons actions={homeActions(menu)} menu={menu} variant="row" />
 
         {info.announcement && (
           <p className="announce">
@@ -120,11 +125,7 @@ function MenuView({ business, menu, sections }: { business: Business; menu: Menu
             <div className="block-head">
               <h2 id="featured-h" className="block-title">{t('featured')}</h2>
             </div>
-            <div className="rail">
-              {featured.map((p) => (
-                <FeaturedCard key={p.id} product={p} />
-              ))}
-            </div>
+            <FeaturedRail products={featured} />
           </section>
         )}
       </div>
@@ -166,7 +167,7 @@ function MenuView({ business, menu, sections }: { business: Business; menu: Menu
             {branding.logo && <SmartImage src={branding.logo.url} alt="" className="footer__logo" />}
             <strong>{branding.name}</strong>
             {info.tagline && <p>{info.tagline}</p>}
-            <p className="footer__meta">{total} {t('items')} · {business.enabledLocales.map((l) => LOCALE_META[l].native).join(' · ')}</p>
+            <p className="footer__meta">{total} {t('items')} · {locales.map((l) => LOCALE_META[l].native).join(' · ')}</p>
           </div>
           {info.hours.some(Boolean) && (
             <div className="footer__col">

@@ -1,6 +1,6 @@
 import { LOCALES } from '@/domain/types';
 import type { SeedBusiness } from './index';
-import { category, imgs, infoTranslations, product, withOrder } from './build';
+import { category, demoActions, imgs, infoTranslations, product, withOrder } from './build';
 import { unsplash } from './images';
 
 const S = 'en' as const;
@@ -35,6 +35,7 @@ export const ember: SeedBusiness = {
         { en: 'Happy hour 17:00–19:00 · 1+1 on every shake', he: 'הפי האוור 17:00–19:00 · 1+1 על כל השייקים', ru: 'Счастливые часы 17:00–19:00 · 1+1 на все шейки', es: 'Happy hour 17:00–19:00 · 2x1 en todos los batidos' },
       ),
     },
+    actions: demoActions({ order: { allProducts: true, showOnHome: false }, customize: { allProducts: false, showOnHome: false } }),
     categories: [
       category(S, 'e_burgers', { en: 'Burgers', he: 'בורגרים', ru: 'Бургеры', es: 'Hamburguesas' }, 0),
       category(S, 'e_chicken', { en: 'Chicken', he: 'עוף', ru: 'Курица', es: 'Pollo' }, 1),
@@ -79,6 +80,7 @@ export const ember: SeedBusiness = {
         ru: ['Ведёрко курицы', 'Золотистые жареные бёдрышки с двумя соусами.'],
         es: ['Balde de pollo frito', 'Muslos fritos dorados con dos salsas.'],
       }, {
+        actions: { mode: 'custom', ids: ['act_order', 'act_customize'] },
         opts: [
           { id: 'p6', price: 49, label: { en: '6 pieces', he: '6 יחידות', ru: '6 штук', es: '6 piezas' } },
           { id: 'p12', price: 89, label: { en: '12 pieces', he: '12 יחידות', ru: '12 штук', es: '12 piezas' } },
@@ -125,7 +127,7 @@ export const ember: SeedBusiness = {
         he: ['לימונדה ורודה', 'לימון, פטל ונגיעה של מי ורדים.'],
         ru: ['Розовый лимонад', 'Лимон, малина и капля розовой воды.'],
         es: ['Limonada rosa', 'Limón, frambuesa y un toque de agua de rosas.'],
-      }, { tags: ['vegan'] }),
+      }, { tags: ['vegan'], actions: { mode: 'none' } }),
       product(S, 'e_sundae', 'e_sweet', 28, im(34, 35), {
         en: ['Salted Caramel Sundae', 'Vanilla soft serve, salted caramel and toasted nuts.'],
         he: ['סנדיי קרמל מלוח', 'גלידה אמריקאית, קרמל מלוח ואגוזים קלויים.'],

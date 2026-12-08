@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useT, useEdLocale } from '@/features/editor/i18n';
-import type { ImageAsset, Product, ProductOption, ProductTag } from '@/domain/types';
+import type { ImageAsset, Product, ProductActions, ProductOption, ProductTag } from '@/domain/types';
+import { actionsOf } from '@/features/actions/templates';
+import { actionText } from '@/i18n/actions';
 import { PRODUCT_TAGS } from '@/domain/types';
 import { goBack, navigate, useBase } from '@/app/router';
 import { TAG_LABELS } from '@/i18n';
@@ -33,6 +35,7 @@ export function ProductForm({ productId }: { productId: string }) {
   const [soldOut, setSoldOut] = useState(existing?.soldOut ?? false);
   const [featured, setFeatured] = useState(existing?.featured ?? false);
   const [tags, setTags] = useState<ProductTag[]>(existing?.tags ?? []);
+  const [prodActions, setProdActions] = useState<ProductActions>(existing?.actions ?? { mode: 'inherit' });
   const [options, setOptions] = useState<{ id: string; label: string; price: string }[]>(
     existing?.options?.map((o) => ({ id: o.id, label: o.label, price: fromAgorot(o.priceAgorot) })) ?? [],
   );
@@ -71,6 +74,7 @@ export function ProductForm({ productId }: { productId: string }) {
       compareAtAgorot: cmp,
       options: opts.length ? opts : undefined,
       tags: tags.length ? tags : undefined,
+      actions: prodActions.mode === 'inherit' ? undefined : prodActions,
       featured,
       categoryId,
       images,
@@ -219,6 +223,8 @@ export function ProductForm({ productId }: { productId: string }) {
           </div>
         </div>
 
+        <ProductActionsCard value={prodActions} onChange={setProdActions} />
+
         <div className="ed-card">
           <h3 className="ed-card__title">{t("Etiquetas")}</h3>
           <div className="ed-chips ed-chips--wrap">
@@ -265,5 +271,56 @@ export function ProductForm({ productId }: { productId: string }) {
         <p className="ed-muted ed-foot">{t("Los cambios quedan en el borrador. Aparecen en el menú, ya traducidos, cuando tocás “Guardar y publicar”.")}</p>
       </form>
     </main>
+  );
+}
+
+/** Qué botones de acción tiene este producto: los generales, unos elegidos, o ninguno. */
+function ProductActionsCard({ value, onChange }: { value: ProductActions; onChange: (v: ProductActions) => void }) {
+  const t = useT();
+  const { locale } = useEdLocale();
+  const { draft } = useEditor();
+  const cfg = actionsOf(draft);
+  const active = cfg.actions.filter((a) => a.enabled);
+  const general = active.filter((a) => a.allProducts);
+  const name = (a: (typeof active)[number]) => a.label?.trim() || actionText(locale).label[a.type];
+  const ids = value.ids ?? general.map((a) => a.id);
+
+  return (
+    <div className="ed-card">
+      <h3 className="ed-card__title">{t("Botones de este producto")}</h3>
+      {!cfg.enabled || !active.length ? (
+        <p className="ed-muted">{t("No hay botones activos. Activalos en la pestaña Acciones.")}</p>
+      ) : (
+        <>
+          <div className="ed-radio">
+            <label>
+              <input type="radio" checked={value.mode === 'inherit'} onChange={() => onChange({ mode: 'inherit' })} />
+              <span>{t("Los generales del negocio")}<em className="ed-muted">{general.length ? general.map(name).join(' · ') : t("ninguno")}</em></span>
+            </label>
+            <label>
+              <input type="radio" checked={value.mode === 'custom'} onChange={() => onChange({ mode: 'custom', ids })} />
+              <span>{t("Elegir para este producto")}</span>
+            </label>
+            <label>
+              <input type="radio" checked={value.mode === 'none'} onChange={() => onChange({ mode: 'none' })} />
+              <span>{t("Sin botones")}</span>
+            </label>
+          </div>
+          {value.mode === 'custom' && (
+            <div className="ed-chips ed-chips--wrap">
+              {active.map((a) => {
+                const on = ids.includes(a.id);
+                return (
+                  <button key={a.id} type="button" className={`ed-chip${on ? ' is-active' : ''}`} aria-pressed={on}
+                    onClick={() => onChange({ mode: 'custom', ids: on ? ids.filter((x) => x !== a.id) : [...ids, a.id] })}>
+                    {name(a)}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
+    </div>
   );
 }

@@ -43,6 +43,16 @@ export function menuFields(m: MenuContent): Field[] {
     out.push({ id: `prod:${p.id}:description`, holder: p, key: 'description', source: p.description, context, apply: (v) => (p.description = v) });
     for (const o of p.options ?? []) out.push({ id: `prod:${p.id}:opt_${o.id}`, holder: p, key: `opt_${o.id}`, source: o.label, context, apply: (v) => (o.label = v) });
   }
+  // Textos que el dueño escribió en los botones y formularios de acción.
+  for (const a of m.actions?.actions ?? []) {
+    if (a.label?.trim()) out.push({ id: `act:${a.id}:label`, holder: a, key: 'label', source: a.label, apply: (v) => (a.label = v) });
+    for (const q of a.questions ?? []) {
+      if (q.label?.trim()) out.push({ id: `act:${a.id}:q:${q.id}`, holder: q, key: 'label', source: q.label, apply: (v) => (q.label = v) });
+      (q.options ?? []).forEach((o, i) => {
+        if (o.trim()) out.push({ id: `act:${a.id}:q:${q.id}:opt_${i}`, holder: q, key: `opt_${i}`, source: o, context: q.label, apply: (v) => (q.options![i] = v) });
+      });
+    }
+  }
   return out.filter((f) => f.source && f.source.trim());
 }
 

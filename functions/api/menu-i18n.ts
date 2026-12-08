@@ -37,7 +37,9 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: Ai
   const ver = (await verRes.json()) as { content: MenuContent }[];
   if (!biz[0] || !ver[0]) return json({ locale: l, translations: [] });
 
-  const all = missingJobs(ver[0].content, [l as Locale], biz[0].source_locale);
+  const langs = ver[0].content.languages;
+  if (langs?.enabled?.length && !langs.enabled.includes(l as Locale)) return json({ locale: l, translations: [] });
+  const all = missingJobs(ver[0].content, [l as Locale], langs?.primary ?? biz[0].source_locale);
   // Por pedido se traduce una tanda; si quedan textos, el navegador vuelve a pedir.
   const offset = Math.max(0, Math.min(5000, Number(url.searchParams.get('o')) || 0));
   const jobs = all.slice(offset, offset + MAX_TEXTS);

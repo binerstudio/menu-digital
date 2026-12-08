@@ -9,6 +9,7 @@ import { ProductsPanel } from './panels/ProductsPanel';
 import { CategoriesPanel } from './panels/CategoriesPanel';
 import { DesignPanel } from './panels/DesignPanel';
 import { InfoPanel } from './panels/InfoPanel';
+import { ActionsPanel } from './panels/ActionsPanel';
 import { ProductForm } from './panels/ProductForm';
 
 export function EditorShell({ subpath, session }: { subpath: string; session: Session }) {
@@ -18,7 +19,7 @@ export function EditorShell({ subpath, session }: { subpath: string; session: Se
   const admin = `${base}/admin`;
 
   const productMatch = subpath.match(/^\/products\/(.+)$/);
-  const tab = subpath.startsWith('/categories') ? 'categories' : subpath.startsWith('/design') ? 'design' : subpath.startsWith('/info') ? 'info' : 'products';
+  const tab = subpath.startsWith('/categories') ? 'categories' : subpath.startsWith('/design') ? 'design' : subpath.startsWith('/info') ? 'info' : subpath.startsWith('/actions') ? 'actions' : 'products';
 
   return (
     <div className="ed">
@@ -50,12 +51,14 @@ export function EditorShell({ subpath, session }: { subpath: string; session: Se
             <Link to={admin} className={tab === 'products' ? 'is-active' : ''} aria-current={tab === 'products'}>{t("Productos")}</Link>
             <Link to={`${admin}/categories`} className={tab === 'categories' ? 'is-active' : ''} aria-current={tab === 'categories'}>{t("Categorías")}</Link>
             <Link to={`${admin}/info`} className={tab === 'info' ? 'is-active' : ''} aria-current={tab === 'info'}>{t("Local")}</Link>
+            <Link to={`${admin}/actions`} className={tab === 'actions' ? 'is-active' : ''} aria-current={tab === 'actions'}>{t("Acciones")}</Link>
             <Link to={`${admin}/design`} className={tab === 'design' ? 'is-active' : ''} aria-current={tab === 'design'}>{t("Diseño")}</Link>
           </nav>
           <main className="ed-main">
             {tab === 'products' && <ProductsPanel />}
             {tab === 'categories' && <CategoriesPanel />}
             {tab === 'info' && <InfoPanel />}
+            {tab === 'actions' && <ActionsPanel />}
             {tab === 'design' && <DesignPanel />}
           </main>
           <PublishBar />

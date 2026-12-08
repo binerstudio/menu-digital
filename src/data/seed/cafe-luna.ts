@@ -1,6 +1,6 @@
 import { LOCALES } from '@/domain/types';
 import type { SeedBusiness } from './index';
-import { category, imgs, infoTranslations, product, withOrder } from './build';
+import { category, demoActions, imgs, infoTranslations, product, withOrder } from './build';
 import { unsplash } from './images';
 
 const S = 'he' as const;
@@ -35,6 +35,7 @@ export const cafeLuna: SeedBusiness = {
         { he: 'בראנץ׳ שישי עד 14:00 · מומלץ להזמין מקום', en: 'Friday brunch until 14:00 · booking recommended', ru: 'Бранч в пятницу до 14:00 · лучше забронировать', es: 'Brunch del viernes hasta las 14:00 · conviene reservar' },
       ),
     },
+    actions: demoActions({ order: { allProducts: true, showOnHome: false }, table: { allProducts: false, showOnHome: true } }),
     categories: [
       category(S, 'c_coffee', { he: 'קפה', en: 'Coffee', ru: 'Кофе', es: 'Café' }, 0),
       category(S, 'c_cold', { he: 'משקאות קרים', en: 'Cold drinks', ru: 'Холодные напитки', es: 'Bebidas frías' }, 1),

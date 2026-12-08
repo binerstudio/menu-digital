@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { Business, MenuContent } from '@/domain/types';
-import { emptyInfo, upgradeContent } from '@/domain/types';
+import { emptyInfo, menuLanguages, upgradeContent } from '@/domain/types';
 import { config } from '@/config/env';
 import { getAccessToken } from '@/services/supabase/client';
 import { services } from '@/services';
@@ -92,7 +92,8 @@ export function EditorProvider({ business, children }: { business: Business; chi
       const token = config.authProvider === 'supabase' ? (await getAccessToken()) ?? undefined : undefined;
       let translated = latest.current;
       try {
-        translated = await services.translation.fillMissing(latest.current, business.sourceLocale, business.enabledLocales, token);
+        const langs = menuLanguages(latest.current, business);
+        translated = await services.translation.fillMissing(latest.current, langs.primary, langs.enabled, token);
       } catch {
         setPublishError('Se publicó, pero la traducción automática falló. Volvé a publicar más tarde para traducir.');
       }
@@ -124,7 +125,7 @@ export function EditorProvider({ business, children }: { business: Business; chi
 
   const hasUnpublished = JSON.stringify(draft) !== JSON.stringify(published);
   const pendingTranslations = services.translation.configured
-    ? services.translation.pendingCount(draft, business.sourceLocale, business.enabledLocales)
+    ? services.translation.pendingCount(draft, menuLanguages(draft, business).primary, menuLanguages(draft, business).enabled)
     : 0;
   return (
     <Ctx.Provider value={{ business, draft, hasUnpublished, saveState, publishing, publishedAt, pendingTranslations, publishError, update, publish, discard }}>

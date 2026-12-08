@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Business, Category, Locale, MenuContent, Product } from '@/domain/types';
+import { displayDefault, menuLanguages } from '@/domain/types';
 import { services } from '@/services';
 import { fetchRuntimeTranslations, needsRuntimeTranslations, withRuntimeTranslations } from './runtimeTranslations';
 
@@ -16,6 +17,13 @@ export function invalidatePublicMenu(businessId: string) {
 export interface MenuSection {
   category: Category | null;
   products: Product[];
+}
+
+/** Si el idioma actual no está entre los que ofrece el negocio, pasa al predeterminado. */
+export function useEnsureEnabledLocale(enabled: Locale[] | undefined, locale: Locale, setLocale: (l: Locale) => void) {
+  useEffect(() => {
+    if (enabled && enabled.length && !enabled.includes(locale)) setLocale(displayDefault(enabled));
+  }, [enabled, locale, setLocale]);
 }
 
 export function usePublicMenu(business: Business, locale: Locale) {
@@ -57,12 +65,13 @@ export function usePublicMenu(business: Business, locale: Locale) {
   return useMemo(() => {
     if (content === undefined) return { status: 'loading' as const };
     if (content === null) return { status: 'empty' as const };
+    const languages = menuLanguages(content, business);
     const withFallback = withRuntimeTranslations(content, business.id, locale);
-    const localized = services.translation.localize(withFallback, business.sourceLocale, locale);
-    return { status: 'ready' as const, menu: localized, sections: buildSections(localized) };
+    const localized = services.translation.localize(withFallback, languages.primary, locale);
+    return { status: 'ready' as const, menu: localized, sections: buildSections(localized), languages };
     // i18nTick: se recalcula cuando llegan traducciones de respaldo
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [content, locale, business.sourceLocale, business.id, i18nTick]);
+  }, [content, locale, business, i18nTick]);
 }
 
 /** Agrupa por categoría. Sin categorías → una sola sección con todos los productos. */

@@ -1,6 +1,6 @@
 import { LOCALES } from '@/domain/types';
 import type { SeedBusiness } from './index';
-import { category, imgs, infoTranslations, product, withOrder } from './build';
+import { category, demoActions, imgs, infoTranslations, product, withOrder } from './build';
 import { unsplash } from './images';
 
 const S = 'es' as const;
@@ -35,6 +35,7 @@ export const botanica: SeedBusiness = {
         { es: 'Envíos en el día en todo Jerusalén · pedidos hasta las 13:00', he: 'משלוחים באותו יום בכל ירושלים · הזמנות עד 13:00', en: 'Same-day delivery across Jerusalem · order by 13:00', ru: 'Доставка в день заказа по Иерусалиму · заказы до 13:00' },
       ),
     },
+    actions: demoActions({ order: { allProducts: true }, availability: { allProducts: true }, booking: { allProducts: false, showOnHome: true, label: 'Reservar asesoría', questions: [{ id: 'q_srv', type: 'select', required: true, label: '¿Qué servicio te interesa?', options: ['Ramo para evento', 'Decoración floral', 'Asesoría de cuidado de piel'] }, { id: 'q_date', type: 'date', required: true, labelKey: 'date' }, { id: 'q_time', type: 'time', required: true, labelKey: 'time' }, { id: 'q_name', type: 'text', required: true, labelKey: 'name' }] } }),
     categories: [
       category(S, 'b_bouquets', { es: 'Ramos', he: 'זרים', en: 'Bouquets', ru: 'Букеты' }, 0),
       category(S, 'b_stems', { es: 'Flores por tallo', he: 'פרחים לפי גבעול', en: 'Single stems', ru: 'Цветы поштучно' }, 1),

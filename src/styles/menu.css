@@ -341,3 +341,88 @@
 .studio__link svg { color: var(--accent-text); flex: none; }
 .studio__link:hover { background: var(--surface-2); }
 .studio__name { font-family: 'Manrope', system-ui, sans-serif; margin-top: 14px; font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--faint); }
+
+/* ═════════ DESTACADOS EN MOVIMIENTO ═════════ */
+.frail { position: relative; }
+/* Sin "snap" para que el movimiento automático sea continuo y suave. */
+.rail--featured { scroll-snap-type: none; scroll-behavior: auto; }
+.rail--featured .fcard { scroll-snap-align: none; }
+.frail__arrow {
+  position: absolute; top: 50%; translate: 0 -50%; z-index: 2; display: none; place-items: center;
+  width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(255,255,255,.9); color: #16120E;
+  box-shadow: 0 6px 18px rgba(0,0,0,.18); opacity: 0; transition: opacity .25s var(--ease);
+}
+.frail__arrow--prev { inset-inline-start: 8px; }
+.frail__arrow--next { inset-inline-end: 8px; }
+@media (hover: hover) and (pointer: fine) {
+  .frail__arrow { display: grid; }
+  .frail:hover .frail__arrow { opacity: 1; }
+}
+
+/* ═════════ BOTONES DE ACCIÓN Y FORMULARIOS ═════════ */
+.acts { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.act {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 20px;
+  border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text);
+  font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer;
+  transition: transform .15s var(--ease), background-color .2s, border-color .2s, box-shadow .2s;
+}
+.act svg { flex: none; color: var(--accent-text); }
+.act:hover { border-color: var(--text); }
+.act:active { transform: scale(.98); }
+.act--primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); box-shadow: 0 10px 24px -12px var(--brand); }
+.act--primary svg { color: currentColor; }
+.act--primary:hover { filter: brightness(1.06); border-color: var(--brand); }
+/* Fila de la página principal (ej. "Reservar una mesa") */
+.acts--row { flex-direction: row; flex-wrap: wrap; margin-top: 12px; }
+.acts--row .act { flex: 1 1 calc(50% - 5px); height: 48px; font-size: 14px; background: var(--surface); }
+@media (min-width: 900px) { .product .acts { flex-direction: row; flex-wrap: wrap; } .product .act { flex: 1 1 auto; } }
+
+.btn--whatsapp { background: #1FAF5A; color: #fff; }
+.btn--whatsapp:hover { filter: brightness(1.05); }
+
+.af { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+.af .sheet__title { font-size: calc(24px * var(--fd-scale)); }
+.af__product { display: flex; align-items: center; gap: 12px; padding: 10px; margin-bottom: 16px; border-radius: 14px; background: var(--surface-2); }
+.af__thumb { width: 52px; height: 52px; flex: none; border-radius: 11px; }
+.af__product div { display: flex; flex-direction: column; min-width: 0; }
+.af__product strong { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.af__product span { font-size: 13.5px; color: var(--accent-text); font-weight: 700; }
+.af__form { display: flex; flex-direction: column; gap: 16px; }
+.af__field { display: flex; flex-direction: column; gap: 8px; animation: rise .35s var(--ease) both; }
+.af__label { font-size: 14px; font-weight: 700; color: var(--text); }
+.af__label em { font-style: normal; font-weight: 500; color: var(--faint); font-size: 12.5px; }
+.af__input {
+  width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 13px; border: 1px solid var(--line-strong);
+  background: var(--bg); color: var(--text); font: inherit; font-size: 16px; transition: border-color .2s, box-shadow .2s;
+}
+textarea.af__input { resize: vertical; line-height: 1.5; }
+.af__input:focus, .af__input:focus-within { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 16%, transparent); }
+.af__input--icon { display: flex; align-items: center; gap: 10px; padding: 0 14px; color: var(--muted); }
+.af__input--icon input { flex: 1; min-width: 0; min-height: 48px; border: 0; background: none; font: inherit; font-size: 16px; color: var(--text); outline: none; }
+.has-error .af__input, .has-error .af__stepper { border-color: #D2553D; }
+.af__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.af__chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 15px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font: inherit; font-size: 14px; font-weight: 600;
+  transition: background-color .2s, border-color .2s, color .2s;
+}
+.af__chip.is-on { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.af__stepper { display: inline-flex; align-items: center; align-self: flex-start; border: 1px solid var(--line-strong); border-radius: 13px; overflow: hidden; background: var(--bg); }
+.af__stepper button { width: 48px; height: 48px; border: 0; background: none; font-size: 22px; color: var(--text); }
+.af__stepper button:active { background: var(--surface-2); }
+.af__stepper input { width: 56px; height: 48px; border: 0; border-inline: 1px solid var(--line); background: none; text-align: center; font: inherit; font-size: 17px; font-weight: 700; color: var(--text); outline: none; }
+.af__error { color: #D2553D; font-size: 14px; font-weight: 600; }
+.af__next { width: 100%; margin-top: 4px; }
+.af__review { display: flex; flex-direction: column; gap: 12px; animation: rise .3s var(--ease) both; }
+.af__review-title { font-weight: 700; font-size: 15px; }
+.af__bubble {
+  position: relative; white-space: pre-wrap; padding: 14px 16px; border-radius: 16px 16px 16px 4px; font-size: 14.5px; line-height: 1.55;
+  background: #DCF8C6; color: #111B21; box-shadow: 0 1px 1px rgba(0,0,0,.08);
+}
+[dir='rtl'] .af__bubble { border-radius: 16px 16px 4px 16px; }
+.af__note { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.af__actions { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+.af__actions { grid-template-columns: auto minmax(0, 1fr); }
+.af__actions .btn { min-width: 0; padding-inline: 16px; }
+.af__actions .btn--whatsapp { white-space: normal; line-height: 1.2; text-align: center; }

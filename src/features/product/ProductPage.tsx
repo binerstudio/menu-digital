@@ -3,10 +3,11 @@ import type { Business } from '@/domain/types';
 import { goBack, useBase } from '@/app/router';
 import { formatPrice, useLocale } from '@/i18n';
 import { themeVars } from '@/theme/theme';
-import { whatsappHref } from '@/lib/contact';
-import { IconBack, IconShare, IconWhatsapp } from '@/ui/icons';
+import { ActionButtons } from '@/features/actions/ActionUI';
+import { productActions } from '@/features/actions/templates';
+import { IconBack, IconShare } from '@/ui/icons';
 import { Toast } from '@/ui/Sheet';
-import { usePublicMenu } from '@/features/menu/usePublicMenu';
+import { useEnsureEnabledLocale, usePublicMenu } from '@/features/menu/usePublicMenu';
 import { useBrandDocument } from '@/features/menu/useBrandDocument';
 import { LanguageSwitcher } from '@/features/menu/LanguageSwitcher';
 import { Price, Tags, discountPercent } from '@/features/menu/bits';
@@ -15,10 +16,12 @@ import { Gallery } from './Gallery';
 
 /** Pantalla dedicada a un producto (ruta propia, no un modal). */
 export function ProductPage({ business, productId }: { business: Business; productId: string }) {
-  const { locale, t } = useLocale();
+  const { locale, t, setLocale } = useLocale();
   const base = useBase();
   const data = usePublicMenu(business, locale);
   const menu = data.status === 'ready' ? data.menu : undefined;
+  const locales = data.status === 'ready' ? data.languages.enabled : business.enabledLocales;
+  useEnsureEnabledLocale(data.status === 'ready' ? data.languages.enabled : undefined, locale, setLocale);
   const product = menu?.products.find((p) => p.id === productId);
   const category = product?.categoryId ? menu?.categories.find((c) => c.id === product.categoryId) : undefined;
   const [toast, setToast] = useState<string | null>(null);
@@ -50,7 +53,8 @@ export function ProductPage({ business, productId }: { business: Business; produ
     }
   }
 
-  const ask = product && menu?.info.whatsapp ? whatsappHref(menu.info.whatsapp, `${t('askMessage')} "${product.name}" — ${location.href}`) : '';
+  // Botones de acción del producto (generales del negocio, propios del producto o ninguno).
+  const actions = menu && product ? productActions(menu, product) : [];
   const off = product ? discountPercent(product) : 0;
 
   return (
@@ -65,7 +69,7 @@ export function ProductPage({ business, productId }: { business: Business; produ
               <IconShare size={18} />
             </button>
           )}
-          <LanguageSwitcher locales={business.enabledLocales} />
+          <LanguageSwitcher locales={locales} />
         </div>
       </div>
 
@@ -107,14 +111,10 @@ export function ProductPage({ business, productId }: { business: Business; produ
                 </div>
               )}
 
+              {menu && <ActionButtons actions={actions} menu={menu} product={product} />}
+
               <div className="product__actions">
-                {ask && (
-                  <a className="btn btn--primary" href={ask} target="_blank" rel="noopener noreferrer">
-                    <IconWhatsapp size={19} />
-                    {t('ask')}
-                  </a>
-                )}
-                <button type="button" className={`btn ${ask ? 'btn--ghost' : 'btn--primary'}`} onClick={back}>
+                <button type="button" className={`btn ${actions.length ? 'btn--ghost' : 'btn--primary'}`} onClick={back}>
                   <IconBack size={18} className="flip-rtl" />
                   {t('back')}
                 </button>

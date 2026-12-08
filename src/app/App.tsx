@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Business, Locale } from '@/domain/types';
+import { displayDefault } from '@/domain/types';
 import { resolveTenant, type TenantResolution } from '@/tenancy/resolveTenant';
 import { BaseContext, useLocation } from './router';
 import {
@@ -41,7 +42,8 @@ function TenantApp({ business, basePath, pathname }: { business: Business; baseP
     const q = new URLSearchParams(location.search).get('lang');
     const pref = readLocalePref();
     const pick = isLocale(q) ? q : pref;
-    return pick && business.enabledLocales.includes(pick) ? pick : business.defaultLocale;
+    // Visitante nuevo: hebreo. Si ya eligió un idioma antes, se respeta su elección.
+    return pick && business.enabledLocales.includes(pick) ? pick : displayDefault(business.enabledLocales);
   });
 
   // El editor está en español (LTR); el menú usa el idioma elegido por el visitante.

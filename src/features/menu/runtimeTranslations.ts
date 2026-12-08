@@ -1,4 +1,5 @@
 import type { Business, Locale, MenuContent } from '@/domain/types';
+import { menuLanguages } from '@/domain/types';
 import { config } from '@/config/env';
 import { menuFields, missingJobs, storeTranslation } from '@/services/translation/fields';
 
@@ -56,7 +57,9 @@ export function withRuntimeTranslations(content: MenuContent, businessId: string
 export function needsRuntimeTranslations(content: MenuContent, business: Business, locale: Locale) {
   if (config.dataProvider !== 'supabase') return false; // el respaldo necesita el menú publicado en la base
   const merged = withRuntimeTranslations(content, business.id, locale);
-  return missingJobs(merged, [locale], business.sourceLocale).length > 0;
+  const langs = menuLanguages(content, business);
+  if (!langs.enabled.includes(locale)) return false;
+  return missingJobs(merged, [locale], langs.primary).length > 0;
 }
 
 /** Pide al servidor lo que falta. Devuelve true si llegó algo nuevo. */

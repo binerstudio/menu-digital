@@ -1,4 +1,6 @@
-import type { BusinessInfo, DayHours } from '@/domain/types';
+import type { BusinessInfo, DayHours, Locale } from '@/domain/types';
+import { LOCALES, displayDefault, menuLanguages } from '@/domain/types';
+import { LOCALE_META } from '@/i18n';
 import { useT } from '@/features/editor/i18n';
 import { useEditor } from '../useEditorStore';
 import { mapEmbedUrl } from '@/features/menu/LocationReviews';
@@ -8,7 +10,15 @@ const DAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', '
 /** Datos del local que se muestran en el menú: frase, aviso, contacto y horarios. */
 export function InfoPanel() {
   const t = useT();
-  const { draft, update } = useEditor();
+  const { draft, update, business } = useEditor();
+  const langs = menuLanguages(draft, business);
+  const setLangs = (enabled: Locale[], primary: Locale) => update((d) => ({ ...d, languages: { enabled, primary } }));
+  const toggleLang = (l: Locale) => {
+    const on = langs.enabled.includes(l);
+    if (on && langs.enabled.length === 1) return; // al menos un idioma
+    const enabled = on ? langs.enabled.filter((x) => x !== l) : LOCALES.filter((x) => x === l || langs.enabled.includes(x));
+    setLangs(enabled, langs.primary);
+  };
   const info = draft.info;
   const set = (patch: Partial<BusinessInfo>) => update((d) => ({ ...d, info: { ...d.info, ...patch } }));
   const setDay = (i: number, h: DayHours) => set({ hours: info.hours.map((x, j) => (j === i ? h : x)) });
@@ -33,6 +43,30 @@ export function InfoPanel() {
             <span>{t("Aviso destacado")} <em className="ed-muted">{t("· promociones, novedades, horarios especiales")}</em></span>
             <input dir="auto" maxLength={120} value={info.announcement} onChange={(e) => set({ announcement: e.target.value })} placeholder={t("Ej. Happy hour de 17 a 19 hs")} />
           </label>
+        </div>
+
+        <div className="ed-card">
+          <h3 className="ed-card__title">{t("Idiomas del menú")}</h3>
+          <p className="ed-muted">{t("Elegí en qué idiomas se puede ver tu menú. Todo se traduce automáticamente al publicar.")}</p>
+          <div className="lang-grid">
+            {LOCALES.map((l) => (
+              <label key={l} className={`lang-chip${langs.enabled.includes(l) ? ' is-on' : ''}`}>
+                <input type="checkbox" checked={langs.enabled.includes(l)} onChange={() => toggleLang(l)} />
+                <span lang={l} dir={LOCALE_META[l].dir}>{LOCALE_META[l].native}</span>
+                {LOCALE_META[l].dir === 'rtl' && <em>RTL</em>}
+              </label>
+            ))}
+          </div>
+          <label className="field">
+            <span>{t("Idioma principal del negocio")}</span>
+            <select value={langs.primary} onChange={(e) => setLangs(langs.enabled, e.target.value as Locale)}>
+              {LOCALES.map((l) => (
+                <option key={l} value={l}>{LOCALE_META[l].native}</option>
+              ))}
+            </select>
+          </label>
+          <p className="ed-muted">{t("Es el idioma en el que escribís normalmente. Igual podés escribir cada producto en el idioma que quieras: se detecta solo.")}</p>
+          <p className="ed-muted">{t("Los visitantes nuevos ven el menú en {lang}; cada uno puede cambiarlo con el selector.", { lang: LOCALE_META[displayDefault(langs.enabled)].native })}</p>
         </div>
 
         <div className="ed-card">
@@ -73,7 +107,7 @@ export function InfoPanel() {
         <div className="ed-card">
           <h3 className="ed-card__title">{t("Reseñas de Google")}</h3>
           <label className="field">
-            <span>{t("Enlace para dejar una reseña")}</span>
+            <span>{t("Enlace de reseñas de Google")}</span>
             <input type="url" inputMode="url" value={info.reviewsUrl} onChange={(e) => set({ reviewsUrl: e.target.value.trim() })} placeholder="https://g.page/r/…/review" />
           </label>
           {info.reviewsUrl && !/^https?:\/\//i.test(info.reviewsUrl) && (

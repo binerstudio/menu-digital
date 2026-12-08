@@ -91,7 +91,7 @@ async function llmTranslateWith(model: string, env: AiEnv, texts: string[], from
     `Items are category names, product names, short product descriptions, size/option labels and short shop notices.`,
     context ? `The business is: ${context.slice(0, 300)}. Use this to understand the items (e.g. "patties" in a burger place are burger patties).` : '',
     `Translate food and product terms naturally, the way a local menu would write them.`,
-    `Keep brand names, proper nouns, numbers, prices, times and emojis unchanged. Do not add explanations.`,
+    `Keep brand names, proper nouns, numbers, prices, times and emojis unchanged. Keep placeholders in curly braces like {n} or {name} exactly as they are. Do not add explanations.`,
     `Answer ONLY with a JSON array of strings with exactly ${texts.length} items, in the same order.`,
   ].join(' ');
   const r = await env.AI.run(model, {
