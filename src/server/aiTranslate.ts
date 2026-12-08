@@ -21,28 +21,35 @@ const NAMES: Record<string, string> = {
   he: 'Hebrew', en: 'English', ru: 'Russian', es: 'Spanish', fr: 'French', ar: 'Modern Standard Arabic',
 };
 
+/**
+ * Cupo de llamadas a la IA por pedido. El plan gratis de Cloudflare permite 50 subpedidos
+ * por invocación; se reserva margen para las consultas a Supabase.
+ */
+export interface Budget { left: number }
+export const newBudget = (): Budget => ({ left: 40 });
+
 /** Traduce varios textos (tandas de 25, hasta 3 en paralelo). Devuelve '' en los que no se pudo. */
-export async function aiTranslateMany(env: AiEnv, texts: string[], from: string, to: string): Promise<string[]> {
+export async function aiTranslateMany(env: AiEnv, texts: string[], from: string, to: string, budget: Budget = newBudget()): Promise<string[]> {
   const chunks: string[][] = [];
   for (let i = 0; i < texts.length; i += 25) chunks.push(texts.slice(i, i + 25));
   const results: string[][] = new Array(chunks.length);
   for (let i = 0; i < chunks.length; i += 3) {
-    await Promise.all(chunks.slice(i, i + 3).map(async (chunk, k) => (results[i + k] = await translateChunk(env, chunk, from, to))));
+    await Promise.all(chunks.slice(i, i + 3).map(async (chunk, k) => (results[i + k] = await translateChunk(env, chunk, from, to, budget))));
   }
   return results.flat();
 }
 
-async function translateChunk(env: AiEnv, texts: string[], from: string, to: string): Promise<string[]> {
-  const out = (await llmTranslate(env, texts, from, to).catch((e) => ((lastAiError = `llm: ${String(e?.message ?? e)}`), null))) ?? (await mtTranslate(env, texts, from, to));
+async function translateChunk(env: AiEnv, texts: string[], from: string, to: string, budget: Budget): Promise<string[]> {
+  const out = (await llmTranslate(env, texts, from, to, budget).catch((e) => ((lastAiError = `llm: ${String(e?.message ?? e)}`), null))) ?? (await mtTranslate(env, texts, from, to, budget));
   // Control de calidad: textos vacíos o con letras de un alfabeto ajeno se reintentan.
   const bad = out.map((t, i) => (!t || wrongScript(texts[i], t, to) ? i : -1)).filter((i) => i >= 0);
   if (bad.length) {
-    const retry = (await llmTranslate(env, bad.map((i) => texts[i]), from, to).catch(() => null)) ?? [];
+    const retry = (await llmTranslate(env, bad.map((i) => texts[i]), from, to, budget).catch(() => null)) ?? [];
     for (const [k, i] of bad.entries()) {
       const candidate = retry[k];
       if (candidate && !wrongScript(texts[i], candidate, to)) out[i] = candidate;
       else {
-        const [mt] = await mtTranslate(env, [texts[i]], from, to);
+        const [mt] = await mtTranslate(env, [texts[i]], from, to, budget);
         out[i] = mt && !wrongScript(texts[i], mt, to) ? mt : '';
       }
     }
@@ -56,7 +63,9 @@ function wrongScript(source: string, output: string, to: string) {
   return Object.entries(SCRIPTS).some(([lang, re]) => lang !== to && re.test(output) && !re.test(source));
 }
 
-async function llmTranslate(env: AiEnv, texts: string[], from: string, to: string): Promise<string[] | null> {
+async function llmTranslate(env: AiEnv, texts: string[], from: string, to: string, budget: Budget): Promise<string[] | null> {
+  if (budget.left <= 0) return null;
+  budget.left--;
   const system = [
     `You are a professional translator for restaurant menus and shop catalogs.`,
     `Translate each item of the JSON array from ${NAMES[from]} to ${NAMES[to]}.`,
@@ -82,12 +91,14 @@ async function llmTranslate(env: AiEnv, texts: string[], from: string, to: strin
   return arr.map((x: string) => x.trim());
 }
 
-async function mtTranslate(env: AiEnv, texts: string[], from: string, to: string): Promise<string[]> {
+async function mtTranslate(env: AiEnv, texts: string[], from: string, to: string, budget: Budget): Promise<string[]> {
   const out: string[] = [];
   for (let i = 0; i < texts.length; i += 8) {
     out.push(
       ...(await Promise.all(
         texts.slice(i, i + 8).map(async (text) => {
+          if (budget.left <= 0) return '';
+          budget.left--;
           try {
             const r = await env.AI.run(MT_MODEL, { text, source_lang: from, target_lang: to });
             return (r.translated_text ?? '').trim();

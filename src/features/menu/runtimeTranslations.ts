@@ -66,12 +66,16 @@ export function fetchRuntimeTranslations(businessId: string, locale: Locale): Pr
   if (running) return running;
   const p = (async () => {
     try {
-      const res = await fetch(`/api/menu-i18n?b=${encodeURIComponent(businessId)}&l=${locale}`);
-      if (!res.ok) return;
-      const data = (await res.json()) as { translations: { id: string; src: string; text: string; from: Locale }[] };
       const m = bucket(businessId, locale);
-      for (const t of data.translations) m.set(t.id, { src: t.src, text: t.text, from: t.from });
-      persist(businessId, locale, m);
+      // Menús grandes llegan en tandas: se pide de nuevo mientras el servidor avise que hay más.
+      for (let round = 0; round < 5; round++) {
+        const res = await fetch(`/api/menu-i18n?b=${encodeURIComponent(businessId)}&l=${locale}&o=${round * 150}`);
+        if (!res.ok) return;
+        const data = (await res.json()) as { translations: { id: string; src: string; text: string; from: Locale }[]; more?: boolean };
+        for (const t of data.translations) m.set(t.id, { src: t.src, text: t.text, from: t.from });
+        persist(businessId, locale, m);
+        if (!data.more) break;
+      }
     } catch {
       /* sin conexión: queda el texto original */
     } finally {

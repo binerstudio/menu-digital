@@ -8,7 +8,7 @@
  * Requiere el binding de Workers AI llamado "AI" (definido en wrangler.jsonc).
  */
 import { PUBLIC_CONFIG } from '../../src/config/public';
-import { AI_LANGS, aiTranslateMany, type AiEnv } from '../../src/server/aiTranslate';
+import { AI_LANGS, aiTranslateMany, lastAiError, type AiEnv } from '../../src/server/aiTranslate';
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: AiEnv }) => {
   const auth = request.headers.get('authorization') ?? '';
@@ -28,6 +28,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: A
   if (!env.AI) return json({ error: 'ai_binding_missing' }, 500);
 
   const translations = await aiTranslateMany(env, texts as string[], from, to);
+  if (translations.every((t) => !t)) return json({ error: 'ai_failed', detail: lastAiError }, 502);
   return json({ translations });
 };
 

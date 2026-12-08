@@ -7,18 +7,19 @@
  *
  * - Solo traduce textos del menú publicado de ese negocio (lo lee él mismo de Supabase),
  *   así no puede usarse como traductor libre.
- * - Cada texto traducido se guarda en la caché de Cloudflare para no volver a gastar
- *   en él, y el navegador del visitante también lo guarda.
+ * - El navegador del visitante guarda lo recibido. Lo definitivo queda en la base de datos
+ *   cuando el dueño publica (ahí se traduce todo una sola vez).
  * - El texto original del dueño no se modifica.
  */
 import { PUBLIC_CONFIG } from '../../src/config/public';
 import { missingJobs, type Job } from '../../src/services/translation/fields';
-import { AI_LANGS, aiTranslateMany, lastAiError, sha256, type AiEnv } from '../../src/server/aiTranslate';
+import { AI_LANGS, aiTranslateMany, lastAiError, newBudget, type AiEnv } from '../../src/server/aiTranslate';
 import type { Locale, MenuContent } from '../../src/domain/types';
 
-const MAX_TEXTS = 400;
+/** Textos por pedido (≈ 6 llamadas a la IA, dentro del límite del plan gratis). */
+const MAX_TEXTS = 150;
 
-export const onRequestGet = async ({ request, env, waitUntil }: { request: Request; env: AiEnv; waitUntil: (p: Promise<unknown>) => void }) => {
+export const onRequestGet = async ({ request, env }: { request: Request; env: AiEnv }) => {
   const url = new URL(request.url);
   const b = url.searchParams.get('b') ?? '';
   const l = url.searchParams.get('l') ?? '';
@@ -36,48 +37,21 @@ export const onRequestGet = async ({ request, env, waitUntil }: { request: Reque
   const ver = (await verRes.json()) as { content: MenuContent }[];
   if (!biz[0] || !ver[0]) return json({ locale: l, translations: [] });
 
-  const jobs = missingJobs(ver[0].content, [l as Locale], biz[0].source_locale).slice(0, MAX_TEXTS);
-  const cache = typeof caches !== 'undefined' ? (caches as unknown as { default: Cache }).default : null;
-  const keyFor = async (j: Job) => new Request(`https://menu-i18n.internal/v2/${j.from}/${j.to}/${await sha256(j.field.source)}`);
-
+  const all = missingJobs(ver[0].content, [l as Locale], biz[0].source_locale);
+  // Por pedido se traduce una tanda; si quedan textos, el navegador vuelve a pedir.
+  const offset = Math.max(0, Math.min(5000, Number(url.searchParams.get('o')) || 0));
+  const jobs = all.slice(offset, offset + MAX_TEXTS);
+  const budget = newBudget();
   const results: { id: string; src: string; text: string; from: string }[] = [];
-  const misses: Job[] = [];
-  for (const j of jobs) {
-    let hit: string | null = null;
-    try {
-      const r = cache ? await cache.match(await keyFor(j)) : undefined;
-      if (r) hit = await r.text();
-    } catch {
-      /* sin caché */
-    }
-    if (hit) results.push({ id: j.field.id, src: j.field.source, text: hit, from: j.from });
-    else misses.push(j);
-  }
-
-  // Traducir lo que no estaba en caché, agrupado por idioma de origen.
   const byFrom = new Map<string, Job[]>();
-  for (const j of misses) byFrom.set(j.from, [...(byFrom.get(j.from) ?? []), j]);
+  for (const j of jobs) byFrom.set(j.from, [...(byFrom.get(j.from) ?? []), j]);
   for (const [from, group] of byFrom) {
-    const out = await aiTranslateMany(env, group.map((j) => j.field.source), from, l);
-    group.forEach((j, i) => {
-      const text = out[i];
-      if (!text) return;
-      results.push({ id: j.field.id, src: j.field.source, text, from });
-      if (cache)
-        waitUntil(
-          (async () => {
-            try {
-              await cache.put(await keyFor(j), new Response(text, { headers: { 'cache-control': 'public, max-age=31536000' } }));
-            } catch {
-              /* sin caché */
-            }
-          })(),
-        );
-    });
+    const out = await aiTranslateMany(env, group.map((j) => j.field.source), from, l, budget);
+    group.forEach((j, i) => out[i] && results.push({ id: j.field.id, src: j.field.source, text: out[i], from }));
   }
 
-  const stats = { pending: jobs.length, fromCache: jobs.length - misses.length, translated: results.length, error: lastAiError || undefined };
-  return json({ locale: l, translations: results, stats }, 200, { 'cache-control': 'no-store' });
+  const stats = { pending: all.length, translated: results.length, error: lastAiError || undefined };
+  return json({ locale: l, translations: results, more: all.length > offset + jobs.length, stats }, 200, { 'cache-control': 'no-store' });
 };
 
 function json(data: unknown, status = 200, extra: Record<string, string> = {}) {
