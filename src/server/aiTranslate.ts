@@ -18,15 +18,39 @@ const NAMES: Record<string, string> = {
   he: 'Hebrew', en: 'English', ru: 'Russian', es: 'Spanish', fr: 'French', ar: 'Modern Standard Arabic',
 };
 
-/** Traduce varios textos. Devuelve '' en los que no se pudo. */
+/** Traduce varios textos (tandas de 25, hasta 3 en paralelo). Devuelve '' en los que no se pudo. */
 export async function aiTranslateMany(env: AiEnv, texts: string[], from: string, to: string): Promise<string[]> {
-  const out: string[] = [];
-  for (let i = 0; i < texts.length; i += 25) {
-    const chunk = texts.slice(i, i + 25);
-    const llm = await llmTranslate(env, chunk, from, to).catch(() => null);
-    out.push(...(llm ?? (await mtTranslate(env, chunk, from, to))));
+  const chunks: string[][] = [];
+  for (let i = 0; i < texts.length; i += 25) chunks.push(texts.slice(i, i + 25));
+  const results: string[][] = new Array(chunks.length);
+  for (let i = 0; i < chunks.length; i += 3) {
+    await Promise.all(chunks.slice(i, i + 3).map(async (chunk, k) => (results[i + k] = await translateChunk(env, chunk, from, to))));
+  }
+  return results.flat();
+}
+
+async function translateChunk(env: AiEnv, texts: string[], from: string, to: string): Promise<string[]> {
+  const out = (await llmTranslate(env, texts, from, to).catch(() => null)) ?? (await mtTranslate(env, texts, from, to));
+  // Control de calidad: textos vacíos o con letras de un alfabeto ajeno se reintentan.
+  const bad = out.map((t, i) => (!t || wrongScript(texts[i], t, to) ? i : -1)).filter((i) => i >= 0);
+  if (bad.length) {
+    const retry = (await llmTranslate(env, bad.map((i) => texts[i]), from, to).catch(() => null)) ?? [];
+    for (const [k, i] of bad.entries()) {
+      const candidate = retry[k];
+      if (candidate && !wrongScript(texts[i], candidate, to)) out[i] = candidate;
+      else {
+        const [mt] = await mtTranslate(env, [texts[i]], from, to);
+        out[i] = mt && !wrongScript(texts[i], mt, to) ? mt : '';
+      }
+    }
   }
   return out;
+}
+
+const SCRIPTS: Record<string, RegExp> = { he: /[\u0590-\u05FF]/, ar: /[\u0600-\u06FF]/, ru: /[\u0400-\u04FF]/ };
+/** ¿La traducción tiene letras de un alfabeto que no es el del idioma destino ni estaba en el original? */
+function wrongScript(source: string, output: string, to: string) {
+  return Object.entries(SCRIPTS).some(([lang, re]) => lang !== to && re.test(output) && !re.test(source));
 }
 
 async function llmTranslate(env: AiEnv, texts: string[], from: string, to: string): Promise<string[] | null> {
