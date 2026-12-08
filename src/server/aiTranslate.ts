@@ -2,7 +2,7 @@
  * Traducción con Workers AI (IA de Cloudflare), usada por las Cloudflare Functions.
  * Mismo servicio y mismo cupo diario gratuito de Cloudflare; no requiere cuentas ni claves extra.
  *
- * 1) Modelo de lenguaje (Llama 3.3 70B): traduce sabiendo que son textos de un menú o catálogo,
+ * 1) Modelo de lenguaje (Llama 4 Scout; respaldo Llama 3.3 70B): traduce sabiendo que son textos de un menú o catálogo,
  *    respeta nombres propios y da resultados naturales en hebreo y árabe.
  * 2) Si falla, respaldo con m2m100 (traductor clásico) texto por texto.
  */
@@ -15,17 +15,11 @@ export let lastAiError = '';
 
 export const AI_LANGS = new Set(['he', 'en', 'ru', 'es', 'fr', 'ar']);
 
-export const LLM_MODELS: Record<string, string> = {
-  llama: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-  gemma: '@cf/google/gemma-3-12b-it',
-  mistral: '@cf/mistralai/mistral-small-3.1-24b-instruct',
-  llama4: '@cf/meta/llama-4-scout-17b-16e-instruct',
-};
-let LLM_MODEL = LLM_MODELS.llama;
-/** Solo para comparar modelos en pruebas. */
-export function useModel(key: string | null) {
-  if (key && LLM_MODELS[key]) LLM_MODEL = LLM_MODELS[key];
-}
+/**
+ * Modelos en orden de preferencia (elegidos comparando traducciones reales de los menús):
+ * Llama 4 Scout traduce mejor los 6 idiomas, sobre todo árabe y hebreo; Llama 3.3 queda de respaldo.
+ */
+const LLM_MODELS = ['@cf/meta/llama-4-scout-17b-16e-instruct', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
 const MT_MODEL = '@cf/meta/m2m100-1.2b';
 const NAMES: Record<string, string> = {
   he: 'Hebrew', en: 'English', ru: 'Russian', es: 'Spanish', fr: 'French', ar: 'Modern Standard Arabic',
@@ -81,6 +75,14 @@ function wrongScript(source: string, output: string, to: string) {
 }
 
 async function llmTranslate(env: AiEnv, texts: string[], from: string, to: string, budget: Budget, context: string): Promise<string[] | null> {
+  for (const model of LLM_MODELS) {
+    const r = await llmTranslateWith(model, env, texts, from, to, budget, context).catch((e) => ((lastAiError = `${model}: ${String(e?.message ?? e)}`), null));
+    if (r) return r;
+  }
+  return null;
+}
+
+async function llmTranslateWith(model: string, env: AiEnv, texts: string[], from: string, to: string, budget: Budget, context: string): Promise<string[] | null> {
   if (budget.left <= 0) return null;
   budget.left--;
   const system = [
@@ -92,7 +94,7 @@ async function llmTranslate(env: AiEnv, texts: string[], from: string, to: strin
     `Keep brand names, proper nouns, numbers, prices, times and emojis unchanged. Do not add explanations.`,
     `Answer ONLY with a JSON array of strings with exactly ${texts.length} items, in the same order.`,
   ].join(' ');
-  const r = await env.AI.run(LLM_MODEL, {
+  const r = await env.AI.run(model, {
     messages: [
       { role: 'system', content: system },
       { role: 'user', content: JSON.stringify(texts) },

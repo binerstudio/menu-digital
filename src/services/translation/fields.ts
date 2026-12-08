@@ -51,7 +51,7 @@ export function menuFields(m: MenuContent): Field[] {
  * anterior (de menor calidad) se consideran vencidas y se regeneran solas.
  * Las traducciones escritas a mano (sin `_lang`) no se tocan.
  */
-export const TRANSLATOR_VERSION = '2';
+export const TRANSLATOR_VERSION = '3';
 
 /** Traducción guardada y vigente (si el original cambió o es de un traductor viejo, no vale). */
 export function cachedTranslation(f: Field, to: Locale): string | undefined {
