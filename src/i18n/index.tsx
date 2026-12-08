@@ -13,7 +13,7 @@ const STRINGS = {
     copied: 'הקישור הועתק', ask: 'שאלה על המוצר', askMessage: 'שלום! אשמח לקבל מידע על', options: 'אפשרויות',
     related: 'אולי יעניין אותך גם', grid: 'תצוגת רשת', list: 'תצוגת רשימה', close: 'סגירה', info: 'מידע',
     contact: 'יצירת קשר', address: 'כתובת', backToTop: 'למעלה', sale: 'מבצע',
-    location: 'איך מגיעים', openInMaps: 'פתיחה ב־Google Maps', reviewTitle: 'השאירו לנו חוות דעת בגוגל', reviewButton: 'כתיבת ביקורת', stars: '5 כוכבים',
+    location: 'איך מגיעים', openInMaps: 'פתיחה ב־Google Maps', reviewTitle: 'עזרו לנו עם 5 כוכבים בגוגל!', reviewText: 'חוות הדעת שלכם עוזרת לנו להשתפר ולהגיע לעוד אנשים.', reviewButton: 'כתיבת ביקורת', studioQuestion: 'רוצים דף כזה גם לעסק שלכם?', studioDesc: 'עיצוב אתרים, תפריטים דיגיטליים וליווי אישי.', stars: '5 כוכבים',
   },
   en: {
     language: 'Language', back: 'Back to menu', soldOut: 'Sold out', other: 'More', all: 'All', photo: 'Photo', of: 'of',
@@ -25,7 +25,7 @@ const STRINGS = {
     copied: 'Link copied', ask: 'Ask about this', askMessage: 'Hi! I would like to know more about', options: 'Options',
     related: 'You may also like', grid: 'Grid view', list: 'List view', close: 'Close', info: 'Info',
     contact: 'Contact', address: 'Address', backToTop: 'Top', sale: 'Sale',
-    location: 'Find us', openInMaps: 'Open in Google Maps', reviewTitle: 'Leave us a review on Google', reviewButton: 'Write a review', stars: '5 stars',
+    location: 'Find us', openInMaps: 'Open in Google Maps', reviewTitle: 'Help us with 5 stars on Google!', reviewText: 'Your feedback helps us keep improving and helps more people find us.', reviewButton: 'Write a review', studioQuestion: 'Would you like a page like this?', studioDesc: 'Website design, digital menus and private consulting.', stars: '5 stars',
   },
   ru: {
     language: 'Язык', back: 'Назад к меню', soldOut: 'Нет в наличии', other: 'Ещё', all: 'Все', photo: 'Фото', of: 'из',
@@ -37,7 +37,7 @@ const STRINGS = {
     copied: 'Ссылка скопирована', ask: 'Спросить о товаре', askMessage: 'Здравствуйте! Хочу узнать подробнее о', options: 'Варианты',
     related: 'Вам может понравиться', grid: 'Плитка', list: 'Список', close: 'Закрыть', info: 'Информация',
     contact: 'Контакты', address: 'Адрес', backToTop: 'Наверх', sale: 'Скидка',
-    location: 'Как нас найти', openInMaps: 'Открыть в Google Maps', reviewTitle: 'Оставьте отзыв о нас в Google', reviewButton: 'Оставить отзыв', stars: '5 звёзд',
+    location: 'Как нас найти', openInMaps: 'Открыть в Google Maps', reviewTitle: 'Поддержите нас пятью звёздами в Google!', reviewText: 'Ваш отзыв помогает нам становиться лучше и находить новых гостей.', reviewButton: 'Оставить отзыв', studioQuestion: 'Хотите такую же страницу?', studioDesc: 'Дизайн сайтов, цифровые меню и персональные консультации.', stars: '5 звёзд',
   },
   es: {
     language: 'Idioma', back: 'Volver al menú', soldOut: 'Agotado', other: 'Más', all: 'Todo', photo: 'Foto', of: 'de',
@@ -49,7 +49,7 @@ const STRINGS = {
     copied: 'Enlace copiado', ask: 'Consultar', askMessage: '¡Hola! Quisiera más información sobre', options: 'Opciones',
     related: 'También te puede gustar', grid: 'Vista cuadrícula', list: 'Vista lista', close: 'Cerrar', info: 'Información',
     contact: 'Contacto', address: 'Dirección', backToTop: 'Arriba', sale: 'Oferta',
-    location: 'Dónde estamos', openInMaps: 'Abrir en Google Maps', reviewTitle: 'Dejanos tu opinión en Google', reviewButton: 'Dejar una reseña', stars: '5 estrellas',
+    location: 'Dónde estamos', openInMaps: 'Abrir en Google Maps', reviewTitle: '¡Ayudanos dándonos 5 estrellas en Google!', reviewText: 'Tu opinión nos ayuda a seguir mejorando y a que más personas nos conozcan.', reviewButton: 'Dejar una reseña', studioQuestion: '¿Te gustaría tener una página como esta?', studioDesc: 'Diseño de páginas web, menús digitales y asesoría privada.', stars: '5 estrellas',
   },
   fr: {
     language: 'Langue', back: 'Retour au menu', soldOut: 'Épuisé', other: 'Autres', all: 'Tout', photo: 'Photo', of: 'sur',
@@ -61,7 +61,7 @@ const STRINGS = {
     copied: 'Lien copié', ask: 'Se renseigner', askMessage: 'Bonjour ! J’aimerais avoir des informations sur', options: 'Options',
     related: 'Vous aimerez aussi', grid: 'Vue grille', list: 'Vue liste', close: 'Fermer', info: 'Infos',
     contact: 'Contact', address: 'Adresse', backToTop: 'Haut', sale: 'Promo',
-    location: 'Nous trouver', openInMaps: 'Ouvrir dans Google Maps', reviewTitle: 'Laissez-nous un avis sur Google', reviewButton: 'Laisser un avis', stars: '5 étoiles',
+    location: 'Nous trouver', openInMaps: 'Ouvrir dans Google Maps', reviewTitle: 'Aidez-nous avec 5 étoiles sur Google !', reviewText: 'Votre avis nous aide à progresser et à nous faire connaître.', reviewButton: 'Laisser un avis', studioQuestion: 'Vous aimeriez une page comme celle-ci ?', studioDesc: 'Création de sites web, menus digitaux et conseil personnalisé.', stars: '5 étoiles',
   },
   ar: {
     language: 'اللغة', back: 'العودة إلى القائمة', soldOut: 'نفد', other: 'المزيد', all: 'الكل', photo: 'صورة', of: 'من',
@@ -73,7 +73,7 @@ const STRINGS = {
     copied: 'تم نسخ الرابط', ask: 'استفسار', askMessage: 'مرحبًا! أود معرفة المزيد عن', options: 'الخيارات',
     related: 'قد يعجبك أيضًا', grid: 'عرض شبكي', list: 'عرض قائمة', close: 'إغلاق', info: 'معلومات',
     contact: 'تواصل', address: 'العنوان', backToTop: 'للأعلى', sale: 'تخفيض',
-    location: 'موقعنا', openInMaps: 'فتح في خرائط Google', reviewTitle: 'شاركنا رأيك على Google', reviewButton: 'اكتب تقييمًا', stars: '5 نجوم',
+    location: 'موقعنا', openInMaps: 'فتح في خرائط Google', reviewTitle: 'ساعدنا بخمس نجوم على غوغل!', reviewText: 'رأيك يساعدنا على التحسّن ويعرّف المزيد من الناس بنا.', reviewButton: 'اكتب تقييمًا', studioQuestion: 'هل تريد صفحة مثل هذه؟', studioDesc: 'تصميم مواقع إلكترونية، قوائم رقمية واستشارات خاصة.', stars: '5 نجوم',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

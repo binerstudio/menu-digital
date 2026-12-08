@@ -8,15 +8,9 @@
  * Requiere el binding de Workers AI llamado "AI" (definido en wrangler.jsonc).
  */
 import { PUBLIC_CONFIG } from '../../src/config/public';
+import { AI_LANGS, aiTranslateMany, type AiEnv } from '../../src/server/aiTranslate';
 
-interface Env {
-  AI: { run: (model: string, input: Record<string, unknown>) => Promise<{ translated_text?: string }> };
-}
-
-const LANGS = new Set(['he', 'en', 'ru', 'es', 'fr', 'ar']);
-const MODEL = '@cf/meta/m2m100-1.2b';
-
-export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
+export const onRequestPost = async ({ request, env }: { request: Request; env: AiEnv }) => {
   const auth = request.headers.get('authorization') ?? '';
   if (!(await validSession(auth))) return json({ error: 'unauthorized' }, 401);
 
@@ -29,26 +23,11 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const { texts, from, to } = body;
   if (!Array.isArray(texts) || texts.length > 40 || !texts.every((t) => typeof t === 'string' && t.length <= 600))
     return json({ error: 'bad_texts' }, 400);
-  if (typeof from !== 'string' || typeof to !== 'string' || !LANGS.has(from) || !LANGS.has(to))
+  if (typeof from !== 'string' || typeof to !== 'string' || !AI_LANGS.has(from) || !AI_LANGS.has(to))
     return json({ error: 'bad_lang' }, 400);
   if (!env.AI) return json({ error: 'ai_binding_missing' }, 500);
 
-  const translations: string[] = [];
-  for (let i = 0; i < texts.length; i += 8) {
-    const chunk = texts.slice(i, i + 8) as string[];
-    const out = await Promise.all(
-      chunk.map(async (text) => {
-        if (!text.trim()) return text;
-        try {
-          const r = await env.AI.run(MODEL, { text, source_lang: from, target_lang: to });
-          return (r.translated_text ?? '').trim() || text;
-        } catch {
-          return '';
-        }
-      }),
-    );
-    translations.push(...out);
-  }
+  const translations = await aiTranslateMany(env, texts as string[], from, to);
   return json({ translations });
 };
 

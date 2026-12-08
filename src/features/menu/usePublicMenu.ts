@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Business, Category, Locale, MenuContent, Product } from '@/domain/types';
 import { services } from '@/services';
+import { fetchRuntimeTranslations, needsRuntimeTranslations, withRuntimeTranslations } from './runtimeTranslations';
 
 /** Caché en memoria del menú publicado, para navegar sin recargas. */
 const cache = new Map<string, MenuContent | null>();
@@ -20,6 +21,7 @@ export interface MenuSection {
 export function usePublicMenu(business: Business, locale: Locale) {
   const [content, setContent] = useState<MenuContent | null | undefined>(cache.get(business.id));
   const [version, setVersion] = useState(0);
+  const [i18nTick, setI18nTick] = useState(0);
 
   useEffect(() => {
     const l = () => setVersion((v) => v + 1);
@@ -42,12 +44,25 @@ export function usePublicMenu(business: Business, locale: Locale) {
     };
   }, [business.id, version]);
 
+  // Si falta alguna traducción para el idioma elegido, se pide al traductor de respaldo.
+  useEffect(() => {
+    if (!content || !needsRuntimeTranslations(content, business, locale)) return;
+    let alive = true;
+    fetchRuntimeTranslations(business.id, locale).then(() => alive && setI18nTick((t) => t + 1));
+    return () => {
+      alive = false;
+    };
+  }, [content, business, locale]);
+
   return useMemo(() => {
     if (content === undefined) return { status: 'loading' as const };
     if (content === null) return { status: 'empty' as const };
-    const localized = services.translation.localize(content, business.sourceLocale, locale);
+    const withFallback = withRuntimeTranslations(content, business.id, locale);
+    const localized = services.translation.localize(withFallback, business.sourceLocale, locale);
     return { status: 'ready' as const, menu: localized, sections: buildSections(localized) };
-  }, [content, locale, business.sourceLocale]);
+    // i18nTick: se recalcula cuando llegan traducciones de respaldo
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [content, locale, business.sourceLocale, business.id, i18nTick]);
 }
 
 /** Agrupa por categoría. Sin categorías → una sola sección con todos los productos. */

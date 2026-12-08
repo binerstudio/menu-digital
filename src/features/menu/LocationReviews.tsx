@@ -16,20 +16,26 @@ export function directionsUrl(address: string) {
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address.trim())}`;
 }
 
-/** Ubicación + reseñas, al final de la página. Cada parte aparece solo si el dueño la completó. */
+/**
+ * Ubicación (si hay dirección) y, debajo, la invitación a dejar una reseña en Google.
+ * La sección de reseñas se muestra siempre; el botón aparece solo cuando el negocio
+ * configuró SU enlace, para no mandar al visitante a una página equivocada.
+ */
 export function LocationReviews({ info, businessName }: { info: BusinessInfo; businessName: string }) {
   const { t, locale } = useLocale();
   const hasMap = !!info.address.trim();
-  const hasReviews = /^https?:\/\//i.test(info.reviewsUrl?.trim() ?? '');
-  if (!hasMap && !hasReviews) return null;
+  const reviewsUrl = info.reviewsUrl?.trim() ?? '';
+  const hasReviewLink = /^https?:\/\//i.test(reviewsUrl);
   const open = mapsHref(info.mapsUrl, info.address);
 
   return (
     <section className="visit" aria-labelledby="visit-h">
-      <div className="block-head">
-        <h2 id="visit-h" className="block-title">{t('location')}</h2>
-      </div>
-      <div className={`visit__grid${hasMap && hasReviews ? '' : ' is-single'}`}>
+      {hasMap && (
+        <div className="block-head">
+          <h2 id="visit-h" className="block-title">{t('location')}</h2>
+        </div>
+      )}
+      <div className="visit__grid">
         {hasMap && (
           <div className="map-card">
             <a className="map-card__map" href={open} target="_blank" rel="noopener noreferrer" aria-label={`${t('openInMaps')}: ${info.address}`}>
@@ -55,21 +61,25 @@ export function LocationReviews({ info, businessName }: { info: BusinessInfo; bu
           </div>
         )}
 
-        {hasReviews && (
-          <div className="review-card">
-            <div className="review-card__stars" role="img" aria-label={t('stars')}>
-              {[0, 1, 2, 3, 4].map((i) => (
-                <svg key={i} viewBox="0 0 24 24" width="26" height="26" aria-hidden>
-                  <path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.85l-5.5 2.9 1.05-6.12L3.1 9.3l6.15-.9z" />
-                </svg>
-              ))}
-            </div>
-            <p className="review-card__title">{t('reviewTitle')}</p>
-            <a className="btn btn--primary review-card__btn" href={info.reviewsUrl.trim()} target="_blank" rel="noopener noreferrer">
+        <div className="review-card" aria-labelledby={hasMap ? undefined : 'visit-h'}>
+          <div className="review-card__stars" role="img" aria-label={t('stars')}>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <svg key={i} viewBox="0 0 24 24" width="24" height="24" aria-hidden>
+                <path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.85l-5.5 2.9 1.05-6.12L3.1 9.3l6.15-.9z" />
+              </svg>
+            ))}
+          </div>
+          <p className="review-card__title" id={hasMap ? undefined : 'visit-h'}>{t('reviewTitle')}</p>
+          <p className="review-card__text">{t('reviewText')}</p>
+          {hasReviewLink && (
+            <a className="btn btn--primary review-card__btn" href={reviewsUrl} target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden fill="currentColor">
+                <path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.85l-5.5 2.9 1.05-6.12L3.1 9.3l6.15-.9z" />
+              </svg>
               {t('reviewButton')}
             </a>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </section>
   );

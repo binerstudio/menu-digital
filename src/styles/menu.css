@@ -293,13 +293,10 @@
 
 /* ═════════ UBICACIÓN Y RESEÑAS ═════════ */
 .visit { padding-top: 24px; }
-.visit__grid { display: grid; gap: 14px; }
-@media (min-width: 860px) {
-  .visit__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; gap: 20px; }
-  .visit__grid.is-single { grid-template-columns: minmax(0, 560px); }
-}
+/* Mapa arriba y reseñas debajo, en una columna de ancho cómodo también en computadora. */
+.visit__grid { display: grid; gap: 14px; max-width: 600px; }
 .map-card { display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
-.map-card__map { position: relative; display: block; aspect-ratio: 1 / 1; max-height: 520px; background: var(--surface-2); }
+.map-card__map { position: relative; display: block; aspect-ratio: 1 / 1; background: var(--surface-2); }
 .map-card__map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
 .map-card__map::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
 .map-card__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
@@ -312,13 +309,19 @@
 .map-card__go:active { transform: scale(.97); }
 
 .review-card {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center;
-  padding: 30px 22px; border-radius: 22px; background: var(--tint); border: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  padding: 26px 22px 24px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line);
 }
-.review-card__stars { display: flex; gap: 4px; }
-.review-card__stars svg { fill: var(--brand); }
-.review-card__title { font-family: var(--fd); font-weight: var(--fd-weight); text-transform: var(--fd-case); letter-spacing: var(--fd-track); font-size: calc(27px * var(--fd-scale)); line-height: 1.15; text-wrap: balance; max-width: 18ch; }
-.review-card__btn { min-width: 200px; }
+.review-card__stars { display: flex; gap: 3px; margin-bottom: 4px; }
+.review-card__stars svg { fill: #F2B10A; filter: drop-shadow(0 1px 1px rgba(150, 100, 0, .25)); }
+.review-card__title {
+  font-family: var(--fd); font-weight: var(--fd-weight); text-transform: var(--fd-case); letter-spacing: var(--fd-track);
+  font-size: calc(25px * var(--fd-scale)); line-height: 1.15; text-wrap: balance; max-width: 20ch;
+}
+.review-card__text { font-size: 14px; line-height: 1.55; color: var(--muted); max-width: 36ch; text-wrap: pretty; }
+.review-card__btn { margin-top: 8px; min-width: 210px; height: 48px; }
+.review-card__btn svg { color: #F2B10A; }
+:root[lang='ar'] .review-card__title { line-height: 1.35; }
 
 /* ═════════ FIRMA ROSENSTUDIO ═════════ */
 .footer__studio { max-width: var(--wrap); margin: 0 auto; padding: 4px var(--pad) 30px; display: flex; justify-content: center; }
@@ -326,7 +329,7 @@
   width: 100%; max-width: 340px; padding: 24px 22px 20px; border-radius: 18px; text-align: center;
   border: 1px solid var(--line); background: var(--bg); font-family: var(--fb);
 }
-.studio__kicker { font-size: 10px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--faint); }
+.studio__kicker { font-family: 'Manrope', system-ui, sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--faint); }
 .studio__question { margin-top: 12px; font-family: var(--fd); font-weight: var(--fd-weight); letter-spacing: var(--fd-track); font-size: calc(21px * var(--fd-scale)); line-height: 1.2; color: var(--text); text-wrap: balance; }
 .studio__desc { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .studio__links { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -337,7 +340,4 @@
 }
 .studio__link svg { color: var(--accent-text); flex: none; }
 .studio__link:hover { background: var(--surface-2); }
-/* La firma conserva su tipografía latina aunque la página esté en hebreo o árabe. */
-:root[lang='he'] .studio, :root[lang='ar'] .studio { --fd: 'Cormorant Garamond', Georgia, serif; --fb: 'Manrope', system-ui, sans-serif; --fd-weight: 600; --fd-track: 0; --fd-scale: 1.1; }
-:root[lang='he'] .theme[data-type='modern'] .studio, :root[lang='ar'] .theme[data-type='modern'] .studio { --fd: 'Rubik', sans-serif; --fb: 'Rubik', sans-serif; --fd-scale: .9; }
-:root[lang='he'] .theme[data-type='bold'] .studio, :root[lang='ar'] .theme[data-type='bold'] .studio { --fd: 'Oswald', sans-serif; --fd-scale: .95; }
+.studio__name { font-family: 'Manrope', system-ui, sans-serif; margin-top: 14px; font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--faint); }
