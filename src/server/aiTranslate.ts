@@ -15,7 +15,17 @@ export let lastAiError = '';
 
 export const AI_LANGS = new Set(['he', 'en', 'ru', 'es', 'fr', 'ar']);
 
-const LLM_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+export const LLM_MODELS: Record<string, string> = {
+  llama: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+  gemma: '@cf/google/gemma-3-12b-it',
+  mistral: '@cf/mistralai/mistral-small-3.1-24b-instruct',
+  llama4: '@cf/meta/llama-4-scout-17b-16e-instruct',
+};
+let LLM_MODEL = LLM_MODELS.llama;
+/** Solo para comparar modelos en pruebas. */
+export function useModel(key: string | null) {
+  if (key && LLM_MODELS[key]) LLM_MODEL = LLM_MODELS[key];
+}
 const MT_MODEL = '@cf/meta/m2m100-1.2b';
 const NAMES: Record<string, string> = {
   he: 'Hebrew', en: 'English', ru: 'Russian', es: 'Spanish', fr: 'French', ar: 'Modern Standard Arabic',

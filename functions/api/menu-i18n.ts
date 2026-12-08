@@ -13,7 +13,7 @@
  */
 import { PUBLIC_CONFIG } from '../../src/config/public';
 import { missingJobs, type Job } from '../../src/services/translation/fields';
-import { AI_LANGS, aiTranslateMany, lastAiError, newBudget, type AiEnv } from '../../src/server/aiTranslate';
+import { AI_LANGS, aiTranslateMany, lastAiError, newBudget, useModel, type AiEnv } from '../../src/server/aiTranslate';
 import type { Locale, MenuContent } from '../../src/domain/types';
 
 /** Textos por pedido (≈ 6 llamadas a la IA, dentro del límite del plan gratis). */
@@ -39,6 +39,7 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: Ai
 
   const all = missingJobs(ver[0].content, [l as Locale], biz[0].source_locale);
   // Por pedido se traduce una tanda; si quedan textos, el navegador vuelve a pedir.
+  useModel(url.searchParams.get('model'));
   const offset = Math.max(0, Math.min(5000, Number(url.searchParams.get('o')) || 0));
   const jobs = all.slice(offset, offset + MAX_TEXTS);
   const budget = newBudget();
