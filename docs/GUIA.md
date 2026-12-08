@@ -148,11 +148,21 @@ El vendedor nunca ve ni puede consultar contraseñas: solo administra qué corre
 
 ### Traducción automática
 
-- Al tocar **Guardar y publicar**, el editor envía a `/api/translate` solo los textos nuevos o modificados
-  (nombres, descripciones, opciones, categorías, frase y aviso) y guarda el resultado junto con el texto original.
-- El menú público solo lee esas traducciones: las visitas no consumen nada.
-- El endpoint exige una sesión válida de dueño, así nadie de afuera puede gastar el cupo.
-- El binding `AI` está declarado en `wrangler.jsonc`. Workers AI tiene un cupo diario gratis que alcanza de sobra para menús.
+- **Idioma original detectado texto por texto** (`src/lib/detectLanguage.ts` + `src/services/translation/fields.ts`):
+  hebreo, árabe y ruso por su alfabeto; español, francés e inglés por acentos y palabras frecuentes.
+  Si un nombre es ambiguo ("Pizza Margarita"), se decide junto con su descripción. Un texto con
+  letras latinas nunca se toma como hebreo, árabe o ruso.
+- **Al publicar** (Editor → *Guardar y publicar*): todo lo nuevo o modificado se traduce a los 6 idiomas
+  con `/api/translate` y se guarda en la base, al lado del original (`translations`, `_src`, `_lang`, `_tv`).
+  El texto original del dueño nunca se reemplaza. Los visitantes leen esas traducciones al instante.
+- **Respaldo para visitantes** (`/api/menu-i18n`): si al menú publicado le falta alguna traducción, se traduce
+  al vuelo (solo textos de ese menú) y el navegador la guarda. Lo definitivo queda en la base al publicar.
+- **Modelo**: Workers AI (IA de Cloudflare), Llama 4 Scout con respaldo Llama 3.3 70B y m2m100. Recibe el nombre
+  y la frase del negocio como contexto y se controla que no aparezcan letras de otros alfabetos.
+  Cupo gratuito diario de Cloudflare; si se agotara, ese día no se traduce lo nuevo (no se cobra).
+- Si se mejora el traductor, subir `TRANSLATOR_VERSION` en `fields.ts`: las traducciones automáticas
+  anteriores se regeneran solas (las escritas a mano no se tocan).
+- El nombre del negocio y la dirección no se traducen (nombres propios; la dirección original ubica el mapa).
 
 ## 6. Cambiar de proveedor en el futuro
 
