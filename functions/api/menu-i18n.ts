@@ -13,7 +13,7 @@
  */
 import { PUBLIC_CONFIG } from '../../src/config/public';
 import { missingJobs, type Job } from '../../src/services/translation/fields';
-import { AI_LANGS, aiTranslateMany, sha256, type AiEnv } from '../../src/server/aiTranslate';
+import { AI_LANGS, aiTranslateMany, lastAiError, sha256, type AiEnv } from '../../src/server/aiTranslate';
 import type { Locale, MenuContent } from '../../src/domain/types';
 
 const MAX_TEXTS = 400;
@@ -76,7 +76,8 @@ export const onRequestGet = async ({ request, env, waitUntil }: { request: Reque
     });
   }
 
-  return json({ locale: l, translations: results }, 200, { 'cache-control': 'public, max-age=60' });
+  const stats = { pending: jobs.length, fromCache: jobs.length - misses.length, translated: results.length, error: lastAiError || undefined };
+  return json({ locale: l, translations: results, stats }, 200, { 'cache-control': 'no-store' });
 };
 
 function json(data: unknown, status = 200, extra: Record<string, string> = {}) {

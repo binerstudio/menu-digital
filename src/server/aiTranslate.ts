@@ -10,6 +10,9 @@ export interface AiEnv {
   AI: { run: (model: string, input: Record<string, unknown>) => Promise<{ translated_text?: string; response?: unknown }> };
 }
 
+/** Último error de la IA (para diagnóstico en las respuestas). */
+export let lastAiError = '';
+
 export const AI_LANGS = new Set(['he', 'en', 'ru', 'es', 'fr', 'ar']);
 
 const LLM_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
@@ -30,7 +33,7 @@ export async function aiTranslateMany(env: AiEnv, texts: string[], from: string,
 }
 
 async function translateChunk(env: AiEnv, texts: string[], from: string, to: string): Promise<string[]> {
-  const out = (await llmTranslate(env, texts, from, to).catch(() => null)) ?? (await mtTranslate(env, texts, from, to));
+  const out = (await llmTranslate(env, texts, from, to).catch((e) => ((lastAiError = `llm: ${String(e?.message ?? e)}`), null))) ?? (await mtTranslate(env, texts, from, to));
   // Control de calidad: textos vacíos o con letras de un alfabeto ajeno se reintentan.
   const bad = out.map((t, i) => (!t || wrongScript(texts[i], t, to) ? i : -1)).filter((i) => i >= 0);
   if (bad.length) {
@@ -88,7 +91,8 @@ async function mtTranslate(env: AiEnv, texts: string[], from: string, to: string
           try {
             const r = await env.AI.run(MT_MODEL, { text, source_lang: from, target_lang: to });
             return (r.translated_text ?? '').trim();
-          } catch {
+          } catch (e) {
+            lastAiError = `mt: ${String((e as Error)?.message ?? e)}`;
             return '';
           }
         }),
