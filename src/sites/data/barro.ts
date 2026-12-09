@@ -1,0 +1,177 @@
+import type { SiteRecord } from '../types';
+import { u } from './photos';
+
+/** Demo 3 · Plantilla editorial: estudio de cerámica, clases y encargos. */
+export const barro: SiteRecord = {
+  id: 'site_barro',
+  slug: 'barro',
+  content: {
+    template: 'editorial',
+    brand: {
+      name: 'Barro',
+      tagline: 'Estudio de cerámica',
+      description: 'Clases de torno, piezas de autor y vajilla a medida, hechas a mano en un taller de Jaffa.',
+      colors: { primary: '#B4532A', secondary: '#2F3B30', background: '#F1EBE1', text: '#1D1A16' },
+    },
+    contact: {
+      phone: '+972 3-555-0164',
+      whatsapp: '+972 50-555-0164',
+      whatsappMessage: 'Hola Barro, quisiera hacer una consulta.',
+      email: 'taller@barro.studio',
+      instagram: 'barro.jaffa',
+      facebook: 'barro.jaffa',
+      address: 'Yefet 34, Jaffa, Tel Aviv',
+      city: 'Jaffa',
+      reviewsUrl: 'https://www.google.com/maps/search/?api=1&query=Yefet%2034%2C%20Jaffa',
+      rating: 4.8,
+      reviewCount: 316,
+    },
+    hours: [
+      { open: '10:00', close: '20:00' }, { open: '10:00', close: '20:00' }, { open: '10:00', close: '20:00' },
+      { open: '10:00', close: '21:00' }, { open: '10:00', close: '20:00' }, { open: '09:00', close: '15:00' }, null,
+    ],
+    catalog: { enabled: false, label: 'Ver catálogo' },
+    seo: { title: 'Barro · Estudio de cerámica en Jaffa', description: 'Clases de torno, piezas de autor y vajilla a medida hechas a mano en Jaffa.' },
+    sections: [
+      {
+        id: 'portada', type: 'hero',
+        eyebrow: 'Edición primavera · Jaffa',
+        title: 'Barro, fuego y tiempo',
+        subtitle: 'Un taller de cerámica donde se aprende con las manos: clases de torno, piezas de autor y vajilla hecha a medida para casas y restaurantes.',
+        images: [
+          { src: u('1493106641515-6b5631de4bb9'), alt: 'Manos dando forma al barro en el torno' },
+          { src: u('1590422749897-47036da0b0ff'), alt: 'Tazas de cerámica apiladas' },
+          { src: u('1565193566173-7a0ee3dbe261'), alt: 'Jarrones de cerámica oscura' },
+        ],
+        primaryCta: 'Reservar una clase',
+        secondaryCta: { label: 'Leer la historia', target: 'historia' },
+      },
+      {
+        id: 'historia', type: 'about', nav: 'Historia',
+        eyebrow: 'Nuestra historia',
+        title: 'Empezó con un horno usado y una mesa larga',
+        paragraphs: [
+          'En 2014, Rut y Tomás alquilaron un antiguo depósito de la calle Yefet para tener un lugar donde trabajar el barro. Los vecinos empezaron a asomarse, después a pedir clases, y la mesa larga nunca más estuvo vacía.',
+          'Hoy Barro es un taller abierto: damos clases para todas las edades, producimos colecciones pequeñas y diseñamos vajilla para algunos de los restaurantes más queridos de Tel Aviv.',
+          'Cada pieza pasa por al menos doce pares de manos, dos cocciones y una espera que no se puede apurar.',
+        ],
+        quote: 'La cerámica te enseña paciencia: el barro decide cuándo está listo.',
+        signature: 'Rut Golan, ceramista y fundadora',
+        images: [
+          { src: u('1612196808214-b8e1d6145a8c'), alt: 'Jarrón blanco en una mesa de madera' },
+          { src: u('1631125915902-d8abe9225ff2'), alt: 'Jarrones de la colección Arena' },
+        ],
+        highlights: ['Taller abierto desde 2014', 'Esmaltes propios', 'Hornos a 1.250 °C'],
+      },
+      {
+        id: 'numeros', type: 'stats',
+        items: [
+          { value: 2400, label: 'alumnos pasaron por el torno' },
+          { value: 6, label: 'personas por clase, como máximo' },
+          { value: 1250, suffix: ' °C', label: 'en nuestros hornos' },
+          { value: 38, label: 'restaurantes con nuestra vajilla' },
+        ],
+      },
+      {
+        id: 'clases', type: 'services', nav: 'Clases y encargos',
+        eyebrow: 'Clases y encargos',
+        title: 'Qué podés hacer en Barro',
+        intro: 'Todas las clases incluyen materiales, cocción y esmaltado. Te llevás tus piezas en tres semanas.',
+        cta: 'Consultar',
+        items: [
+          { id: 's1', name: 'Torno para principiantes', detail: '4 encuentros · 2 h', price: '₪ 680', description: 'Centrado, levantado y torneado de cuencos y tazas desde cero.', image: { src: u('1493106641515-6b5631de4bb9'), alt: 'Torno' } },
+          { id: 's2', name: 'Taller de fin de semana', detail: 'Sábado · 3 h', price: '₪ 260', description: 'Una mañana para probar modelado a mano y llevarte dos piezas.', image: { src: u('1610701596061-2ecf227e85b2'), alt: 'Piezas sobre la mesa' } },
+          { id: 's3', name: 'Esmaltes y color', detail: '3 encuentros · 2 h', price: '₪ 520', description: 'Mezcla de esmaltes propios, pruebas de color y técnicas de inmersión.', image: { src: u('1605883705077-8d3d3cebe78c'), alt: 'Platos esmaltados de colores' } },
+          { id: 's4', name: 'Vajilla a medida', detail: 'Desde 24 piezas', price: 'Presupuesto', description: 'Diseñamos y producimos vajilla para tu casa o tu restaurante.', image: { src: u('1578749556568-bc2c40e68b61'), alt: 'Pila de platos' } },
+          { id: 's5', name: 'Encuentros para equipos', detail: 'Hasta 16 personas', price: 'Desde ₪ 190 p/p', description: 'Actividad para empresas con vino, música y piezas para llevar.', image: { src: u('1618221195710-dd6b41faaea6'), alt: 'Mesa larga' } },
+        ],
+      },
+      {
+        id: 'diferencia', type: 'features',
+        eyebrow: 'Por qué Barro',
+        title: 'Hecho despacio, a propósito',
+        items: [
+          { icon: 'hand', title: 'Todo a mano', text: 'Ni moldes ni producción en serie: cada pieza es única.' },
+          { icon: 'drop', title: 'Esmaltes propios', text: 'Fórmulas desarrolladas en el taller, sin plomo y aptas para uso diario.' },
+          { icon: 'users', title: 'Grupos de seis', text: 'Clases chicas para que cada alumno tenga su torno.' },
+          { icon: 'flame', title: 'Doble cocción', text: 'Bizcocho y esmalte a alta temperatura para piezas resistentes.' },
+        ],
+      },
+      {
+        id: 'galeria', type: 'gallery', nav: 'Galería',
+        eyebrow: 'Galería',
+        title: 'Piezas, taller y espacios',
+        items: [
+          { src: u('1565193566173-7a0ee3dbe261'), alt: 'Jarrones oscuros', category: 'Piezas', caption: 'Colección Carbón' },
+          { src: u('1493106641515-6b5631de4bb9'), alt: 'Torno', category: 'Taller', caption: 'Clase del jueves' },
+          { src: u('1610701596007-11502861dcfa'), alt: 'Tazas', category: 'Piezas', caption: 'Tazas Arena' },
+          { src: u('1618221195710-dd6b41faaea6'), alt: 'Comedor', category: 'Espacios', caption: 'Vajilla en Café Nur' },
+          { src: u('1581783342308-f792dbdd27c5'), alt: 'Jarrón con rama', category: 'Piezas', caption: 'Florero Rama' },
+          { src: u('1578749556568-bc2c40e68b61'), alt: 'Platos apilados', category: 'Taller', caption: 'Recién salidos del horno' },
+          { src: u('1513519245088-0e12902e5a38'), alt: 'Estantes', category: 'Espacios', caption: 'La tienda del taller' },
+          { src: u('1605883705077-8d3d3cebe78c'), alt: 'Platos de colores', category: 'Piezas', caption: 'Platos Mediterráneo' },
+          { src: u('1603204077779-bed963ea7d0e'), alt: 'Rincón con maceta', category: 'Espacios', caption: 'Macetas para interiores' },
+          { src: u('1590422749897-47036da0b0ff'), alt: 'Tazas apiladas', category: 'Taller', caption: 'Secado al aire' },
+        ],
+      },
+      {
+        id: 'proceso', type: 'process', nav: 'Proceso',
+        eyebrow: 'Del barro a tu mesa',
+        title: 'Cómo nace una pieza',
+        items: [
+          { title: 'Amasado', text: 'Preparamos el barro para quitarle el aire y darle la humedad justa.', image: { src: u('1631125915902-d8abe9225ff2'), alt: 'Barro' } },
+          { title: 'Torneado', text: 'La pieza toma forma en el torno o a mano, según el diseño.', image: { src: u('1493106641515-6b5631de4bb9'), alt: 'Torneado' } },
+          { title: 'Primera cocción', text: 'Bizcochado a 950 °C para endurecer la pieza.', image: { src: u('1590422749897-47036da0b0ff'), alt: 'Secado' } },
+          { title: 'Esmalte y fuego', text: 'Esmaltamos y cocinamos a 1.250 °C. Después, a tu mesa.', image: { src: u('1605883705077-8d3d3cebe78c'), alt: 'Piezas esmaltadas' } },
+        ],
+      },
+      {
+        id: 'equipo', type: 'team', nav: 'Equipo',
+        eyebrow: 'Las manos',
+        title: 'Quiénes enseñan',
+        items: [
+          { name: 'Rut Golan', role: 'Fundadora · Torno', bio: 'Estudió cerámica en Kioto. Enseña torno desde hace diez años.', image: { src: u('1494790108377-be9c29b29330'), alt: 'Rut Golan' } },
+          { name: 'Tomás Weiss', role: 'Cofundador · Hornos', bio: 'Químico de esmaltes. Responsable de cada cocción del taller.', image: { src: u('1539571696357-5a69c17a67c6'), alt: 'Tomás Weiss' } },
+          { name: 'Hila Amar', role: 'Modelado a mano', bio: 'Escultora. Da los talleres de fin de semana y las clases para chicos.', image: { src: u('1534528741775-53994a69daeb'), alt: 'Hila Amar' } },
+          { name: 'Gal Mor', role: 'Vajilla a medida', bio: 'Trabaja con chefs para diseñar platos que acompañen cada cocina.', image: { src: u('1507003211169-0a1dd7228f2d'), alt: 'Gal Mor' } },
+        ],
+      },
+      {
+        id: 'cartas', type: 'testimonials',
+        eyebrow: 'Cartas de alumnos',
+        title: 'Lo que nos escriben',
+        items: [
+          { quote: 'Vine a una clase de prueba y me quedé un año. Los jueves en Barro son lo mejor de mi semana.', name: 'Michal T.', detail: 'Torno para principiantes', rating: 5 },
+          { quote: 'Diseñaron toda la vajilla de nuestro restaurante. Los clientes preguntan por los platos.', name: 'Chef Avi N.', detail: 'Vajilla a medida', rating: 5 },
+          { quote: 'Hicimos el taller con todo el equipo de la oficina. Nos reímos muchísimo y nos llevamos tazas hermosas.', name: 'Paula S.', detail: 'Encuentros para equipos', rating: 5 },
+          { quote: 'Rut tiene una paciencia infinita. Nunca pensé que yo podía hacer un cuenco.', name: 'Ben K.', detail: 'Taller de fin de semana', rating: 5 },
+        ],
+      },
+      { id: 'resenas', type: 'reviews', title: 'Tu opinión cuenta', text: 'Si pasaste por el taller, dejanos unas palabras en Google: así más personas se animan a probar.', button: 'Dejanos tu reseña' },
+      {
+        id: 'preguntas', type: 'faq', nav: 'Preguntas',
+        eyebrow: 'Preguntas',
+        title: 'Lo que todos preguntan',
+        items: [
+          { q: '¿Necesito experiencia?', a: 'No. La mayoría de nuestros alumnos nunca había tocado barro. Empezamos desde cero.' },
+          { q: '¿Cuándo me llevo mis piezas?', a: 'Entre dos y tres semanas después de la clase, cuando terminan las dos cocciones.' },
+          { q: '¿Puedo venir con chicos?', a: 'Sí, hay clases para chicos desde los 7 años los viernes por la mañana.' },
+          { q: '¿Las piezas sirven para comer?', a: 'Sí. Usamos esmaltes sin plomo, aptos para alimentos y lavavajillas.' },
+          { q: '¿Hacen gift cards?', a: 'Sí, para cualquier clase o taller, con validez de seis meses.' },
+        ],
+      },
+      { id: 'donde', type: 'location', nav: 'Dónde', eyebrow: 'Dónde', title: 'Vení al taller', text: 'En el corazón de Jaffa, a dos cuadras del mercado de pulgas. La puerta verde.' },
+      {
+        id: 'escribinos', type: 'contact', nav: 'Escribinos',
+        eyebrow: 'Escribinos',
+        title: 'Contanos qué querés hacer',
+        text: 'Completá la frase y te respondemos por WhatsApp con fechas y disponibilidad.',
+        button: 'Enviar por WhatsApp',
+        questions: [
+          { label: 'Me interesa:', options: ['Torno para principiantes', 'Taller de fin de semana', 'Esmaltes y color', 'Vajilla a medida', 'Encuentros para equipos'] },
+          { label: 'Para:', options: ['1 persona', '2 personas', 'Un grupo'] },
+        ],
+      },
+    ],
+  },
+};

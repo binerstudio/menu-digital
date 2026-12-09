@@ -26,7 +26,16 @@ await mkdir(dist, { recursive: true });
 await cp(path.join(root, 'public'), dist, { recursive: true });
 
 const options = {
-  entryPoints: [path.join(root, 'src/main.tsx')],
+  entryPoints: [
+    path.join(root, 'src/main.tsx'),
+    // Estilos de cada plantilla de página web: archivos aparte que se cargan solo al abrir un sitio.
+    path.join(root, 'src/sites/templates/cinematic/cinematic.css'),
+    path.join(root, 'src/sites/templates/futurist/futurist.css'),
+    path.join(root, 'src/sites/templates/editorial/editorial.css'),
+  ],
+  // El código de las páginas web se descarga aparte: el menú no carga nada de eso.
+  splitting: true,
+  chunkNames: 'chunks/[name]-[hash]',
   bundle: true,
   outdir: path.join(dist, 'assets'),
   entryNames: serve ? '[name]' : '[name]-[hash]',
@@ -46,13 +55,29 @@ const options = {
 };
 
 async function writeHtml(metafile) {
-  const outputs = Object.keys(metafile.outputs).map((p) => '/' + path.relative(dist, path.resolve(root, p)).split(path.sep).join('/'));
-  const js = outputs.find((o) => o.endsWith('.js'));
-  const css = outputs.find((o) => o.endsWith('.css'));
+  const url = (p) => '/' + path.relative(dist, path.resolve(root, p)).split(path.sep).join('/');
+  const entries = Object.entries(metafile.outputs);
+  const [jsKey, jsOut] = entries.find(([, o]) => o.entryPoint?.endsWith('src/main.tsx'));
+  const js = url(jsKey);
+  const css = jsOut.cssBundle ? url(jsOut.cssBundle) : null;
+  // Hojas de estilo de las plantillas de páginas web, por nombre (cinematic, futurist, editorial).
+  const siteCss = {};
+  for (const [k, o] of entries) {
+    const m = o.entryPoint?.match(/src\/sites\/templates\/([a-z]+)\/[a-z]+\.css$/);
+    if (m) siteCss[m[1]] = url(k);
+  }
+  // Trozos compartidos que el menú importa directamente: se precargan para no sumar demora.
+  const preload = jsOut.imports
+    .filter((i) => i.kind === 'import-statement')
+    .map((i) => `<link rel="modulepreload" href="${url(i.path)}">`)
+    .join('\n    ');
   let html = await readFile(path.join(root, 'public/index.html'), 'utf8');
   html = html
-    .replace('<!--APP_CSS-->', css ? `<link rel="stylesheet" href="${css}">` : '')
-    .replace('<!--APP_JS-->', `<script type="module" src="${js}"></script>`);
+    .replace('<!--APP_CSS-->', (css ? `<link rel="stylesheet" href="${css}">` : '') + (preload ? `\n    ${preload}` : ''))
+    .replace(
+      '<!--APP_JS-->',
+      `<script id="site-assets" type="application/json">${JSON.stringify(siteCss)}</script>\n    <script type="module" src="${js}"></script>`,
+    );
   await writeFile(path.join(dist, 'index.html'), html);
 }
 

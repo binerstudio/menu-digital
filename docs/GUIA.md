@@ -213,3 +213,29 @@ Sin variables de entorno, la app arranca en modo demostración con los negocios 
 **Qué ve el cliente.** Toca el botón → responde las preguntas → revisa el mensaje → "Continuar por WhatsApp" abre WhatsApp con el mensaje listo (producto, precio, opción y total incluidos, en el idioma del visitante). El cliente es quien decide enviarlo; nada se envía solo.
 
 **Para programadores.** Tipos en `src/domain/types.ts` (`ACTION_TYPES`, `ActionsConfig`, `ProductActions`); plantillas en `src/features/actions/templates.ts`; textos fijos en 6 idiomas en `src/i18n/actions.ts`; armado del mensaje en `src/features/actions/text.ts`; interfaz en `src/features/actions/ActionUI.tsx`. Para sumar una acción nueva: agregar el tipo a `ACTION_TYPES`, su plantilla en `TEMPLATES`, sus textos en `ACTION_TEXT` y un ícono en `ICONS`.
+
+## 10. Páginas web institucionales (/w/<negocio>)
+
+Tres plantillas independientes de los menús, con rutas propias:
+
+| Ruta de demo | Plantilla | Negocio ficticio |
+|---|---|---|
+| `/w/aurea` | Cinemática / Luxury (`cinematic`) | Aurea · Spa & Estética |
+| `/w/pulso` | Futurista / Experimental (`futurist`) | Pulso · Performance Lab |
+| `/w/barro` | Editorial / Interactiva (`editorial`) | Barro · Estudio de cerámica |
+
+**Cómo está armado.**
+- `src/sites/types.ts`: un único modelo de datos (`SiteContent`) para las tres plantillas: marca (nombre, logo, colores, tipografías), contacto (teléfono, WhatsApp, email, redes, dirección, enlace de reseñas), horarios, catálogo y la lista de secciones con su orden y visibilidad (`visible: false` la oculta; `nav` la muestra en el menú). Cambiar de plantilla = cambiar `template`, sin perder datos.
+- `src/sites/data/*.ts`: contenido de las demos.
+- `src/sites/repository.ts`: acceso a los datos. Hoy lee las demos del código; el futuro panel solo necesita una versión con Supabase (por ejemplo una tabla `site_versions` con borrador/publicado, como los menús). **Ese cambio de base de datos se consulta antes de hacerlo.**
+- `src/sites/templates/<plantilla>/`: componente y estilos de cada plantilla, totalmente separados.
+- `src/sites/shared/`: motor de animaciones sin librerías (revelados, parallax, progreso de scroll, contadores, transiciones), ayudas (WhatsApp, mapa, horarios) e íconos.
+- El código y los estilos de las páginas web se descargan aparte (solo al abrir `/w/...`): los menús no cargan nada nuevo.
+
+**Conexión con los menús.** Cada sitio tiene `businessId` (el mismo id del negocio en la plataforma) y `catalog: { enabled, label, menuSlug | url }`. Con `enabled: true` aparece el botón (por ejemplo "Ver catálogo", "View menu", "Our products") en la página, el menú y el pie, y lleva al menú existente `/m/<menuSlug>` con una transición. En la demo de Aurea está activado y apunta al menú de Botánica solo como ejemplo. No se duplica ningún catálogo ni se tocaron las rutas de los menús.
+
+**Contacto.** Los formularios de las páginas arman el mensaje y abren WhatsApp: el cliente lo revisa y lo envía él.
+
+**Accesibilidad y movimiento.** Todas respetan "reducir movimiento" del sistema (se muestran sin animaciones), tienen enlace "Saltar al contenido", foco visible y textos alternativos.
+
+**Agregar una plantilla nueva.** Crear `src/sites/templates/<id>/` (componente + CSS), sumarla en `SiteTemplateId`, en `registry.ts` y como entrada CSS en `scripts/build.mjs`.

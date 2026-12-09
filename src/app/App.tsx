@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { Business, Locale } from '@/domain/types';
 import { displayDefault } from '@/domain/types';
 import { resolveTenant, type TenantResolution } from '@/tenancy/resolveTenant';
@@ -11,7 +11,23 @@ import { ProductPage } from '@/features/product/ProductPage';
 import { EditorApp } from '@/features/editor/EditorApp';
 import { NotFoundPage } from './NotFoundPage';
 
+// Páginas web institucionales (/w/<slug>): código aparte, se descarga solo al abrir una.
+const SiteRoot = lazy(() => import('@/sites/SiteRoot'));
+
 export function App() {
+  const { pathname } = useLocation();
+  if (pathname.startsWith('/w/')) {
+    return (
+      <Suspense fallback={<div className="boot" aria-busy="true" style={{ background: '#0b0b0b' }} />}>
+        <SiteRoot pathname={pathname} />
+      </Suspense>
+    );
+  }
+  return <MenuApp />;
+}
+
+/** Menús digitales (sin cambios). */
+function MenuApp() {
   const { pathname } = useLocation();
   // En modo /m/<slug> solo hay que resolver de nuevo si cambia el slug.
   const tenantKey = pathname.match(/^\/m\/[^/]+/)?.[0] ?? '';
