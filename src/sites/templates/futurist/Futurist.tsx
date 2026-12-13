@@ -297,6 +297,7 @@ function Dock({ site, go }: { site: SiteContent; go: Go }) {
 
 /* ───────── Encabezados con texto que se "decodifica" ───────── */
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>#*+';
+const CYRILLIC = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЭЮЯ0123456789/<>#*+';
 const HEBREW = 'אבגדהוזחטיכלמנסעפצקרשת0123456789/#*+';
 function Scramble({ text, className, as: Tag = 'h2' }: { text: string; className?: string; as?: 'h1' | 'h2' | 'h3' }) {
   const [ref, inView] = useInView<HTMLHeadingElement>();
@@ -304,7 +305,7 @@ function Scramble({ text, className, as: Tag = 'h2' }: { text: string; className
   const { locale } = useSiteUi();
   useEffect(() => {
     if (!inView || reducedMotion() || locale === 'ar') return setOut(text);
-    const GL = locale === 'he' ? HEBREW : GLYPHS;
+    const GL = locale === 'he' ? HEBREW : locale === 'ru' ? CYRILLIC : GLYPHS;
     let frame = 0;
     let raf = 0;
     const total = 26;

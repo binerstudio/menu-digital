@@ -74,6 +74,9 @@ export function brandVars(c: SiteContent): CSSProperties {
     ['--fdl' as string]: f.display,
     ['--fbl' as string]: f.body,
     ['--fm' as string]: f.mono ?? 'ui-monospace, monospace',
+    // Ruso: tipografías con cirílico solo si la pareja elegida no las tiene.
+    ['--fdr' as string]: f.ru?.display ? `${f.ru.display.split(',')[0]}, ${f.display}` : undefined,
+    ['--fbr' as string]: f.ru?.body ? `${f.ru.body.split(',')[0]}, ${f.body}` : undefined,
     ['--ts' as string]: SCALE[d.scale ?? 'm'],
     ['--space' as string]: SPACE[d.spacing ?? 'normal'],
     ['--rad' as string]: d.radius ? RADIUS[d.radius] : undefined,
@@ -146,6 +149,12 @@ function PublicSite({ record }: { record: SiteRecord }) {
   useEffect(() => {
     if (!langs.enabled.includes(locale)) setLocaleState(siteDefaultLocale(langs.enabled));
   }, [langs.enabled, locale]);
+
+  // Ruso: se descargan las tipografías con cirílico solo cuando hacen falta.
+  const ruFonts = fontPair(content).ru?.url;
+  useEffect(() => {
+    if (locale === 'ru' && ruFonts) ensureLink(ruFonts, 'site-fonts-ru');
+  }, [locale, ruFonts]);
 
   const setLocale = (l: Locale) => {
     setLocaleState(l);

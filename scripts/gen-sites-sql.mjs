@@ -102,7 +102,7 @@ begin
     'contact', jsonb_build_object('phone', '', 'whatsapp', '', 'address', ''),
     'hours', '[null,null,null,null,null,null,null]'::jsonb,
     'catalog', jsonb_build_object('enabled', false, 'label', 'Ver catálogo'),
-    'languages', jsonb_build_object('enabled', '["he","es","en","fr","ar"]'::jsonb, 'primary', 'es'),
+    'languages', jsonb_build_object('enabled', '["he","es","en","ru","fr","ar"]'::jsonb, 'primary', 'es'),
     'sections', jsonb_build_array(jsonb_build_object('id', 'inicio', 'type', 'hero', 'title', p_slug, 'subtitle', '', 'images', '[]'::jsonb))
   )))
   on conflict (business_id, status) do nothing;

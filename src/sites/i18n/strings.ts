@@ -153,7 +153,25 @@ const ar: Record<Key, string> = {
   printed: 'طُبع على الشاشة.', online: 'متصل', stats: 'بالأرقام', translating: 'جارٍ الترجمة…', hello: 'مرحبًا {name}،',
 };
 
-const DICT: Partial<Record<Locale, Record<Key, string>>> = { es, en, he, fr, ar };
+const ru: Record<Key, string> = {
+  skip: 'Перейти к содержанию', menu: 'Меню', openMenu: 'Открыть меню', closeMenu: 'Закрыть меню', close: 'Закрыть', prev: 'Назад', next: 'Далее',
+  sections: 'Разделы', chapters: 'Главы', index: 'Оглавление', closeIndex: 'Закрыть оглавление', summary: 'Содержание', language: 'Язык',
+  admin: 'Управление', catalogKicker: 'Онлайн-каталог', catalogTitle: 'Всё, что мы предлагаем, в одном месте',
+  catalogText: 'Смотрите всё, что мы предлагаем, с ценами и фото.', catalog: 'Каталог', directions: 'Как добраться',
+  waNote: 'Откроется WhatsApp с готовым сообщением: вы проверяете его и отправляете сами.', writeWhatsapp: 'Написать в WhatsApp',
+  followUs: 'Мы в соцсетях', visitUs: 'Приходите к нам', contact: 'Контакты', colophon: 'Выходные данные', backTop: 'Наверх', backCover: 'Вернуться к обложке',
+  design: 'Дизайн', today: 'сегодня', todayHours: 'Сегодня: {h}', closed: 'Закрыто', hours: 'Часы работы',
+  openNow: 'Сейчас открыто · до {t}', closedOpens: 'Закрыто · откроется {when} в {t}', whenToday: 'сегодня', whenTomorrow: 'завтра', whenDay: 'в {day}',
+  reviewsCount: 'Отзывов: {n}', outOf5: '/ 5 в Google', reviewsOnGoogle: 'Отзывов в Google: {n}', reviewsStamp: 'Отзывы в Google',
+  interest: 'Меня интересует: {x}', interestPlan: 'Меня интересует тариф «{x}»', consult: 'Узнать подробнее', choose: 'Выбрать: {x}',
+  all: 'Все', filter: 'Фильтр', photo: 'Фото {n}', heroPhotos: 'Фото на обложке', testimonial: 'Отзыв {n}', enlarge: 'Увеличить: {x}',
+  viewer: 'Просмотр фото', fig: 'Рис.', dragHint: 'Галерея: листайте, чтобы увидеть больше', drag: 'Листайте', flip: 'Перевернуть',
+  flipHint: 'Нажмите на карточку, чтобы увидеть профиль.', flipBack: 'Нажмите, чтобы вернуться', profile: 'Профиль', back: 'Назад', restart: 'Начать заново',
+  nextLetter: 'Следующее письмо', letterHint: 'Смахните письмо или нажмите кнопку', letterNo: 'Письмо № {n}', issue: '№', page: 'с.',
+  printed: 'Напечатано на экране.', online: 'Онлайн', stats: 'В цифрах', translating: 'Переводим…', hello: 'Здравствуйте, {name}!',
+};
+
+const DICT: Partial<Record<Locale, Record<Key, string>>> = { es, en, he, fr, ar, ru };
 export type SiteStringKey = Key;
 
 export function siteT(locale: Locale) {

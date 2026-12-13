@@ -67,7 +67,7 @@ export function DesignPanel({ c, up }: { c: SiteContent; up: Up }) {
   const pairs = FONT_PAIRS[c.template];
   return (
     <>
-      <Card title={t('Tipografía')} icon="type" hint={t('Combinaciones pensadas para esta plantilla. En hebreo y árabe se usan tipografías propias de cada idioma.')}>
+      <Card title={t('Tipografía')} icon="type" hint={t('Combinaciones pensadas para esta plantilla. En hebreo, árabe y ruso se usan tipografías con las letras de cada idioma.')}>
         <Choice
           label={t('Combinación')}
           value={d.font ?? pairs[0].id}

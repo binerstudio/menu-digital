@@ -32,6 +32,7 @@ html.ws-html body { overflow-x: hidden; }
 /* ───────── Idiomas: tipografías de hebreo y árabe, sin espaciado entre letras en árabe ───────── */
 .ws[lang='he'] { --fd: 'Frank Ruhl Libre', var(--fdl); --fb: 'Heebo', var(--fbl); }
 .ws[lang='ar'] { --fd: 'Amiri', var(--fdl); --fb: 'IBM Plex Sans Arabic', var(--fbl); }
+.ws[lang='ru'] { --fd: var(--fdr, var(--fdl)); --fb: var(--fbr, var(--fbl)); }
 .ws[lang='ar'] * { letter-spacing: 0 !important; }
 .ws[lang='he'] em, .ws[lang='ar'] em, .ws[lang='he'] i, .ws[lang='ar'] i { font-style: normal; }
 /* Flechas que apuntan "hacia adelante": en RTL se dan vuelta */

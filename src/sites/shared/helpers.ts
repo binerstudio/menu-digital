@@ -68,6 +68,8 @@ export function weekRows(hours: DayHours[], locale: Locale = 'es') {
   return long.map((name, day) => ({ day, name, short: short[day], h: hours[day] ?? null, today: day === t }));
 }
 
+/** En ruso, "в" + día pide otra forma (в среду, в пятницу…). Empieza en domingo, como dayNames. */
+const RU_ON_DAY = ['воскресенье', 'понедельник', 'вторник', 'среду', 'четверг', 'пятницу', 'субботу'];
 type T = (k: 'openNow' | 'closedOpens' | 'whenToday' | 'whenTomorrow' | 'whenDay' | 'closed', v?: Record<string, string | number>) => string;
 export function openLabel(hours: DayHours[], t: T, locale: Locale = 'es'): { open: boolean; text: string } | null {
   const s = openStatus(hours);
@@ -75,7 +77,7 @@ export function openLabel(hours: DayHours[], t: T, locale: Locale = 'es'): { ope
   if (s.open) return { open: true, text: t('openNow', { t: s.closesAt ?? '' }) };
   const today = todayIndex();
   if (s.opensAt == null || s.opensDay == null) return { open: false, text: t('closed') };
-  const when = s.opensDay === today ? t('whenToday') : s.opensDay === (today + 1) % 7 ? t('whenTomorrow') : t('whenDay', { day: dayNames(locale)[s.opensDay] });
+  const when = s.opensDay === today ? t('whenToday') : s.opensDay === (today + 1) % 7 ? t('whenTomorrow') : t('whenDay', { day: locale === 'ru' ? RU_ON_DAY[s.opensDay] : dayNames(locale)[s.opensDay] });
   return { open: false, text: t('closedOpens', { when, t: s.opensAt }) };
 }
 

@@ -23,27 +23,34 @@ export interface FontPair {
   display: string;
   body: string;
   mono?: string;
+  /** Ruso: reemplazo con letras cirílicas para las tipografías que no las tienen (se descarga solo si se elige ruso). */
+  ru?: { url: string; display?: string; body?: string };
 }
 
 const G = 'https://fonts.googleapis.com/css2?family=';
 const MONO = 'family=JetBrains+Mono:wght@400;600';
+const RU = {
+  ptSans: { url: `${G}PT+Sans:wght@400;700&display=swap`, body: "'PT Sans', system-ui, sans-serif" },
+  playfair: { url: `${G}Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap`, display: "'Playfair Display', Georgia, serif" },
+  manrope: { url: `${G}Manrope:wght@400;500;600&display=swap`, body: "'Manrope', system-ui, sans-serif" },
+};
 
-/** Parejas tipográficas por plantilla (la primera es la original). Hebreo y árabe usan sus propias fuentes. */
+/** Parejas tipográficas por plantilla (la primera es la original). Hebreo y árabe usan sus propias fuentes; ruso, `ru` cuando la pareja no tiene cirílico. */
 export const FONT_PAIRS: Record<SiteTemplateId, FontPair[]> = {
   cinematic: [
     { id: 'cormorant', name: 'Cormorant · Jost', url: `${G}Cormorant:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500&display=swap`, display: "'Cormorant', Georgia, serif", body: "'Jost', system-ui, sans-serif" },
-    { id: 'playfair', name: 'Playfair · Lato', url: `${G}Playfair+Display:ital,wght@0,400;0,500;1,400&family=Lato:wght@300;400;700&display=swap`, display: "'Playfair Display', Georgia, serif", body: "'Lato', system-ui, sans-serif" },
-    { id: 'bodoni', name: 'Bodoni · Montserrat', url: `${G}Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500&display=swap`, display: "'Bodoni Moda', Georgia, serif", body: "'Montserrat', system-ui, sans-serif" },
+    { id: 'playfair', name: 'Playfair · Lato', url: `${G}Playfair+Display:ital,wght@0,400;0,500;1,400&family=Lato:wght@300;400;700&display=swap`, display: "'Playfair Display', Georgia, serif", body: "'Lato', system-ui, sans-serif", ru: RU.ptSans },
+    { id: 'bodoni', name: 'Bodoni · Montserrat', url: `${G}Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500&display=swap`, display: "'Bodoni Moda', Georgia, serif", body: "'Montserrat', system-ui, sans-serif", ru: RU.playfair },
   ],
   futurist: [
-    { id: 'unbounded', name: 'Unbounded · Space Grotesk', url: `${G}Unbounded:wght@400;600;800&family=Space+Grotesk:wght@400;500;600&${MONO}&display=swap`, display: "'Unbounded', system-ui, sans-serif", body: "'Space Grotesk', system-ui, sans-serif", mono: "'JetBrains Mono', ui-monospace, monospace" },
-    { id: 'syne', name: 'Syne · Inter', url: `${G}Syne:wght@600;700;800&family=Inter:wght@400;500;600&${MONO}&display=swap`, display: "'Syne', system-ui, sans-serif", body: "'Inter', system-ui, sans-serif", mono: "'JetBrains Mono', ui-monospace, monospace" },
-    { id: 'michroma', name: 'Michroma · Space Grotesk', url: `${G}Michroma&family=Space+Grotesk:wght@400;500;600&${MONO}&display=swap`, display: "'Michroma', system-ui, sans-serif", body: "'Space Grotesk', system-ui, sans-serif", mono: "'JetBrains Mono', ui-monospace, monospace" },
+    { id: 'unbounded', name: 'Unbounded · Space Grotesk', url: `${G}Unbounded:wght@400;600;800&family=Space+Grotesk:wght@400;500;600&${MONO}&display=swap`, display: "'Unbounded', system-ui, sans-serif", body: "'Space Grotesk', system-ui, sans-serif", mono: "'JetBrains Mono', ui-monospace, monospace", ru: RU.manrope },
+    { id: 'syne', name: 'Syne · Inter', url: `${G}Syne:wght@600;700;800&family=Inter:wght@400;500;600&${MONO}&display=swap`, display: "'Syne', system-ui, sans-serif", body: "'Inter', system-ui, sans-serif", mono: "'JetBrains Mono', ui-monospace, monospace", ru: { url: `${G}Unbounded:wght@600;700;800&display=swap`, display: "'Unbounded', system-ui, sans-serif" } },
+    { id: 'michroma', name: 'Michroma · Space Grotesk', url: `${G}Michroma&family=Space+Grotesk:wght@400;500;600&${MONO}&display=swap`, display: "'Michroma', system-ui, sans-serif", body: "'Space Grotesk', system-ui, sans-serif", mono: "'JetBrains Mono', ui-monospace, monospace", ru: { url: `${G}Russo+One&family=Manrope:wght@400;500;600&display=swap`, display: "'Russo One', system-ui, sans-serif", body: RU.manrope.body } },
   ],
   editorial: [
-    { id: 'fraunces', name: 'Fraunces · Inter Tight', url: `${G}Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Inter+Tight:wght@400;500;600&display=swap`, display: "'Fraunces', Georgia, serif", body: "'Inter Tight', system-ui, sans-serif" },
-    { id: 'dmserif', name: 'DM Serif · DM Sans', url: `${G}DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap`, display: "'DM Serif Display', Georgia, serif", body: "'DM Sans', system-ui, sans-serif" },
-    { id: 'instrument', name: 'Instrument Serif · Sans', url: `${G}Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap`, display: "'Instrument Serif', Georgia, serif", body: "'Instrument Sans', system-ui, sans-serif" },
+    { id: 'fraunces', name: 'Fraunces · Inter Tight', url: `${G}Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Inter+Tight:wght@400;500;600&display=swap`, display: "'Fraunces', Georgia, serif", body: "'Inter Tight', system-ui, sans-serif", ru: { url: `${G}Literata:ital,opsz,wght@0,7..72,300..700;1,7..72,300..600&display=swap`, display: "'Literata', Georgia, serif" } },
+    { id: 'dmserif', name: 'DM Serif · DM Sans', url: `${G}DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap`, display: "'DM Serif Display', Georgia, serif", body: "'DM Sans', system-ui, sans-serif", ru: { url: `${G}Playfair+Display:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&display=swap`, display: RU.playfair.display, body: RU.manrope.body } },
+    { id: 'instrument', name: 'Instrument Serif · Sans', url: `${G}Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap`, display: "'Instrument Serif', Georgia, serif", body: "'Instrument Sans', system-ui, sans-serif", ru: { url: `${G}Cormorant:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600&display=swap`, display: "'Cormorant', Georgia, serif", body: "'Inter Tight', system-ui, sans-serif" } },
   ],
 };
 

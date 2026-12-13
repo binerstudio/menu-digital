@@ -35,7 +35,7 @@ export const aurea: SiteRecord = {
     // Ejemplo de conexión con un menú/catálogo existente: en la demo lleva al catálogo de Botánica.
     header: { showNav: true, showLanguages: true, cta: { label: 'Reservar', action: 'whatsapp', visible: true } },
     footer: { showHours: true, text: 'Rituales de autor desde 2014.', links: [] },
-    languages: { enabled: ['he', 'es', 'en', 'fr', 'ar'], primary: 'es' },
+    languages: { enabled: ['he', 'es', 'en', 'ru', 'fr', 'ar'], primary: 'es' },
     design: {},
     catalog: { enabled: true, label: 'Ver productos', menuSlug: 'botanica' },
     seo: { title: 'Aurea · Spa & Estética en Tel Aviv', description: 'Rituales de spa, faciales de autor y medicina estética en Rothschild 88, Tel Aviv.' },

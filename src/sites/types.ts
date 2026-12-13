@@ -13,7 +13,7 @@ import type { DayHours, Locale, TranslationCache } from '../domain/types';
 export type SiteTemplateId = 'cinematic' | 'futurist' | 'editorial';
 
 /** Idiomas de las páginas web (hebreo primero: idioma por defecto del visitante nuevo). */
-export const SITE_LOCALES: Locale[] = ['he', 'es', 'en', 'fr', 'ar'];
+export const SITE_LOCALES: Locale[] = ['he', 'es', 'en', 'ru', 'fr', 'ar'];
 
 /** Todo lo que tiene textos traducibles guarda sus traducciones al lado (igual que los menús). */
 interface Tr {
