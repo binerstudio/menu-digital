@@ -1,17 +1,16 @@
-/** Paneles generales: identidad, diseño, encabezado, contacto, pie, catálogo e idiomas. */
+/** Partes de las pestañas Local, Acciones y Diseño, y la pantalla de traducciones. */
 import { useMemo, useState } from 'react';
 import type { DayHours, Locale } from '@/domain/types';
 import { LOCALE_META } from '@/i18n';
-import { SortableList, move } from '@/features/editor/SortableList';
 import { useEdLocale } from '@/features/editor/i18n';
 import { Icon } from '../shared/Icon';
-import type { SiteContent, SiteDesign, SiteSection } from '../types';
-import { SITE_LOCALES, siteLanguages } from '../types';
+import type { SiteContent, SiteDesign } from '../types';
+import { SITE_LOCALES, siteDefaultLocale, siteLanguages } from '../types';
 import { FONT_PAIRS } from '../registry';
 import { siteFields, siteTranslation } from '../i18n/fields';
 import { dayNames } from '../i18n/strings';
 import { ButtonEditor, Card, Choice, Color, ImageField, Items, Select, Text, Toggle, contrast } from './ui';
-import { SECTION_ICON, SECTION_NAME } from './sections';
+import { SECTION_NAME } from './sections';
 import { useAT } from './i18n';
 import { useSiteEditor } from './store';
 
@@ -21,31 +20,38 @@ export function sectionOptions(c: SiteContent) {
   return c.sections.map((s) => ({ id: s.id, label: s.nav || s.title || SECTION_NAME[s.type] }));
 }
 
-/* ───────── Identidad ───────── */
-export function BrandPanel({ c, up }: { c: SiteContent; up: Up }) {
+/* ───────── Identidad (pestaña Local) ───────── */
+export function IdentityCards({ c, up }: { c: SiteContent; up: Up }) {
+  const t = useAT();
+  return (
+    <>
+      <Card title={t('Presentación')}>
+        <Text label={t('Nombre del negocio')} value={c.brand.name} onChange={(v) => up((d) => { d.brand.name = v; })} maxLength={40} hint={t('El nombre no se traduce.')} />
+        <Text label={t('Frase corta')} value={c.brand.tagline} onChange={(v) => up((d) => { d.brand.tagline = v; })} maxLength={60} />
+        <Text label={t('Descripción general')} value={c.brand.description} onChange={(v) => up((d) => { d.brand.description = v; })} multiline rows={3} hint={t('Aparece en el pie de página y en Google.')} />
+      </Card>
+      <Card title={t('Logo')} hint={t('Si no subís un logo, se usa el nombre escrito con la tipografía de la plantilla.')}>
+        <ImageField label={t('Logo (PNG con fondo transparente recomendado)')} value={c.brand.logo ? { src: c.brand.logo, alt: c.brand.name, storageKey: c.brand.logoKey } : undefined} onChange={(v) => up((d) => { d.brand.logo = v?.src; d.brand.logoKey = v?.storageKey; })} />
+      </Card>
+    </>
+  );
+}
+
+/* ───────── Colores (pestaña Diseño) ───────── */
+export function ColorsCard({ c, up }: { c: SiteContent; up: Up }) {
   const t = useAT();
   const col = c.brand.colors;
   const low = contrast(col.text ?? '#111111', col.background ?? '#ffffff') < 4.5;
   return (
-    <>
-      <Card title={t('Nombre y descripción')} icon="sparkle">
-        <Text label={t('Nombre del negocio')} value={c.brand.name} onChange={(v) => up((d) => { d.brand.name = v; })} maxLength={40} hint={t('El nombre no se traduce.')} />
-        <Text label={t('Rubro o frase corta')} value={c.brand.tagline} onChange={(v) => up((d) => { d.brand.tagline = v; })} maxLength={60} />
-        <Text label={t('Descripción general')} value={c.brand.description} onChange={(v) => up((d) => { d.brand.description = v; })} multiline rows={3} hint={t('Aparece en el pie de página y en Google.')} />
-      </Card>
-      <Card title={t('Logo')} icon="image" hint={t('Si no subís un logo, se usa el nombre escrito con la tipografía de la plantilla.')}>
-        <ImageField label={t('Logo (PNG con fondo transparente recomendado)')} value={c.brand.logo ? { src: c.brand.logo, alt: c.brand.name, storageKey: c.brand.logoKey } : undefined} onChange={(v) => up((d) => { d.brand.logo = v?.src; d.brand.logoKey = v?.storageKey; })} />
-      </Card>
-      <Card title={t('Colores')} icon="palette">
-        <Color label={t('Color principal (botones y detalles)')} value={col.primary} onChange={(v) => up((d) => { d.brand.colors.primary = v; })} />
-        <Color label={t('Color secundario')} value={col.secondary} onChange={(v) => up((d) => { d.brand.colors.secondary = v; })} />
-        <Color label={t('Fondo')} value={col.background ?? '#ffffff'} onChange={(v) => up((d) => { d.brand.colors.background = v; })} />
-        <Color label={t('Texto')} value={col.text ?? '#111111'} onChange={(v) => up((d) => { d.brand.colors.text = v; })} />
-        {low && <p className="note note--warn">{t('El texto y el fondo tienen poco contraste: puede costar leer la página.')}</p>}
-        <Toggle label={t('Color propio para los botones')} checked={!!col.button} onChange={(v) => up((d) => { d.brand.colors.button = v ? d.brand.colors.primary : undefined; })} />
-        {col.button && <Color label={t('Color de los botones')} value={col.button} onChange={(v) => up((d) => { d.brand.colors.button = v; })} />}
-      </Card>
-    </>
+    <Card title={t('Colores')}>
+      <Color label={t('Color principal (botones y detalles)')} value={col.primary} onChange={(v) => up((d) => { d.brand.colors.primary = v; })} />
+      <Color label={t('Color secundario')} value={col.secondary} onChange={(v) => up((d) => { d.brand.colors.secondary = v; })} />
+      <Color label={t('Fondo')} value={col.background ?? '#ffffff'} onChange={(v) => up((d) => { d.brand.colors.background = v; })} />
+      <Color label={t('Texto')} value={col.text ?? '#111111'} onChange={(v) => up((d) => { d.brand.colors.text = v; })} />
+      {low && <p className="note note--warn">{t('El texto y el fondo tienen poco contraste: puede costar leer la página.')}</p>}
+      <Toggle label={t('Color propio para los botones')} checked={!!col.button} onChange={(v) => up((d) => { d.brand.colors.button = v ? d.brand.colors.primary : undefined; })} />
+      {col.button && <Color label={t('Color de los botones')} value={col.button} onChange={(v) => up((d) => { d.brand.colors.button = v; })} />}
+    </Card>
   );
 }
 
@@ -67,7 +73,7 @@ export function DesignPanel({ c, up }: { c: SiteContent; up: Up }) {
   const pairs = FONT_PAIRS[c.template];
   return (
     <>
-      <Card title={t('Tipografía')} icon="type" hint={t('Combinaciones pensadas para esta plantilla. En hebreo, árabe y ruso se usan tipografías con las letras de cada idioma.')}>
+      <Card title={t('Tipografía')} hint={t('Combinaciones pensadas para esta plantilla. En hebreo, árabe y ruso se usan tipografías con las letras de cada idioma.')}>
         <Choice
           label={t('Combinación')}
           value={d.font ?? pairs[0].id}
@@ -76,7 +82,7 @@ export function DesignPanel({ c, up }: { c: SiteContent; up: Up }) {
         />
         <Choice label={t('Tamaño de los textos')} value={d.scale ?? 'm'} onChange={(v) => setD({ scale: v })} options={[{ value: 's', label: t('Chico') }, { value: 'm', label: t('Normal') }, { value: 'l', label: t('Grande') }]} />
       </Card>
-      <Card title={t('Formas')} icon="layout">
+      <Card title={t('Formas')}>
         <Choice label={t('Botones')} value={d.buttons ?? 'pill'} onChange={(v) => setD({ buttons: v })} options={[
           { value: 'pill', label: t('Redondos'), preview: <i className="sa-shape" style={{ borderRadius: 99 }} /> },
           { value: 'rounded', label: t('Suaves'), preview: <i className="sa-shape" style={{ borderRadius: 6 }} /> },
@@ -89,7 +95,7 @@ export function DesignPanel({ c, up }: { c: SiteContent; up: Up }) {
           { value: 'compact', label: t('Compacto') }, { value: 'normal', label: t('Normal') }, { value: 'airy', label: t('Amplio') },
         ]} />
       </Card>
-      <Card title={t('Animaciones y efectos')} icon="sparkle">
+      <Card title={t('Animaciones y efectos')}>
         <Toggle label={t('Animaciones activadas')} checked={d.motion !== 'off'} onChange={(v) => setD({ motion: v ? 'full' : 'off' })} hint={t('Si las apagás, la página se muestra sin movimiento. Los visitantes que piden “reducir movimiento” en su teléfono ya la ven así.')} />
         {d.motion !== 'off' && EFFECTS[c.template].map((e) => (
           <Toggle key={e.key} label={t(e.label)} checked={d.effects?.[e.key] !== false} onChange={(v) => setD({ effects: { ...(d.effects ?? {}), [e.key]: v } })} />
@@ -99,36 +105,18 @@ export function DesignPanel({ c, up }: { c: SiteContent; up: Up }) {
   );
 }
 
-/* ───────── Encabezado y menú ───────── */
-export function HeaderPanel({ c, up }: { c: SiteContent; up: Up }) {
+/* ───────── Acciones: botón del encabezado, menú y catálogo ───────── */
+export function ActionsCards({ c, up, slug }: { c: SiteContent; up: Up; slug: string }) {
   const t = useAT();
   const h = c.header ?? {};
-  const items = c.sections;
   return (
     <>
-      <Card title={t('Encabezado')} icon="layout">
-        <Toggle label={t('Mostrar el menú de navegación')} checked={h.showNav !== false} onChange={(v) => up((d) => { d.header = { ...(d.header ?? {}), showNav: v }; })} />
-        <Toggle label={t('Mostrar el selector de idioma')} checked={h.showLanguages !== false} onChange={(v) => up((d) => { d.header = { ...(d.header ?? {}), showLanguages: v }; })} />
+      <Card title={t('Encabezado')}>
         <ButtonEditor label={t('Botón del encabezado')} value={h.cta} onChange={(v) => up((d) => { d.header = { ...(d.header ?? {}), cta: v }; })} sections={sectionOptions(c)} />
+        <Toggle label={t('Mostrar el menú de la página')} checked={h.showNav !== false} onChange={(v) => up((d) => { d.header = { ...(d.header ?? {}), showNav: v }; })} />
+        <Toggle label={t('Mostrar el selector de idioma')} checked={h.showLanguages !== false} onChange={(v) => up((d) => { d.header = { ...(d.header ?? {}), showLanguages: v }; })} />
       </Card>
-      <Card title={t('Orden de la página y enlaces del menú')} icon="list" hint={t('Arrastrá para cambiar el orden de las secciones (también cambia en el menú). Escribí el nombre del enlace o dejalo vacío para que no aparezca en el menú.')}>
-        <SortableList
-          items={items}
-          className="sa-navlist"
-          onReorder={(a, b) => up((d) => { d.sections = move(d.sections, a, b); })}
-          renderItem={(s: SiteSection, handle) => (
-            <div className={`sa-navrow${s.visible === false ? ' is-off' : ''}`}>
-              {handle}
-              <Icon n={SECTION_ICON[s.type]} size={16} />
-              <span className="sa-navrow__name">{s.title || t(SECTION_NAME[s.type])}</span>
-              <input dir="auto" value={s.nav ?? ''} placeholder={t('(no aparece en el menú)')} aria-label={t('Nombre en el menú')} onChange={(e) => up((d) => { const x = d.sections.find((y) => y.id === s.id); if (x) x.nav = e.target.value || undefined; })} />
-              <label className="switch" title={t('Sección visible')}>
-                <input type="checkbox" checked={s.visible !== false} onChange={(e) => up((d) => { const x = d.sections.find((y) => y.id === s.id); if (x) x.visible = e.target.checked; })} />
-              </label>
-            </div>
-          )}
-        />
-      </Card>
+      <CatalogPanel c={c} up={up} slug={slug} />
     </>
   );
 }
@@ -141,14 +129,14 @@ export function ContactPanel({ c, up }: { c: SiteContent; up: Up }) {
   const waOk = k.whatsapp.replace(/\D/g, '').length >= 9;
   return (
     <>
-      <Card title={t('WhatsApp y teléfono')} icon="whatsapp" hint={t('Todos los botones de WhatsApp de la página usan este número y se actualizan solos.')}>
+      <Card title={t('WhatsApp y teléfono')} hint={t('Todos los botones de WhatsApp de la página usan este número y se actualizan solos.')}>
         <Text label={t('WhatsApp (con código de país)')} value={k.whatsapp} onChange={(v) => set({ whatsapp: v })} type="tel" dir="ltr" placeholder="+972 50 000 0000" />
         {!waOk && <p className="form__error">{t('Sin un número de WhatsApp válido, los botones de WhatsApp no se muestran.')}</p>}
         <Text label={t('Primera línea del mensaje de WhatsApp')} value={k.whatsappMessage} onChange={(v) => set({ whatsappMessage: v })} hint={t('Se traduce al idioma del visitante.')} />
         <Text label={t('Teléfono')} value={k.phone} onChange={(v) => set({ phone: v })} type="tel" dir="ltr" />
         <Text label={t('Email')} value={k.email} onChange={(v) => set({ email: v })} type="email" dir="ltr" />
       </Card>
-      <Card title={t('Redes sociales')} icon="instagram">
+      <Card title={t('Redes sociales')}>
         <Text label="Instagram" value={k.instagram} onChange={(v) => set({ instagram: v.replace(/^@/, '') })} dir="ltr" placeholder={t('usuario (sin @)')} />
         <Text label="Facebook" value={k.facebook} onChange={(v) => set({ facebook: v })} dir="ltr" placeholder={t('usuario o página')} />
         <Text label="TikTok" value={k.tiktok} onChange={(v) => set({ tiktok: v.replace(/^@/, '') })} dir="ltr" placeholder={t('usuario (sin @)')} />
@@ -168,12 +156,12 @@ export function ContactPanel({ c, up }: { c: SiteContent; up: Up }) {
           )}
         />
       </Card>
-      <Card title={t('Dirección y mapa')} icon="pin">
+      <Card title={t('Dirección y mapa')}>
         <Text label={t('Dirección')} value={k.address} onChange={(v) => set({ address: v })} />
         <Text label={t('Ciudad')} value={k.city} onChange={(v) => set({ city: v })} />
         <Text label={t('Ubicación en Google Maps (opcional)')} value={k.mapQuery} onChange={(v) => set({ mapQuery: v })} dir="ltr" hint={t('Pegá el enlace de Google Maps o escribí cómo buscar el lugar. Si lo dejás vacío se usa la dirección.')} />
       </Card>
-      <Card title={t('Reseñas de Google')} icon="star">
+      <Card title={t('Reseñas de Google')}>
         <Text label={t('Enlace de reseñas de Google')} value={k.reviewsUrl} onChange={(v) => set({ reviewsUrl: v })} dir="ltr" placeholder="https://g.page/r/…/review" hint={t('Sin enlace, el botón “Dejanos tu reseña” no aparece.')} />
         <div className="sa-grid2">
           <label className="field"><span>{t('Puntaje (opcional)')}</span><input type="number" step="0.1" min="1" max="5" dir="ltr" value={k.rating ?? ''} onChange={(e) => set({ rating: e.target.value ? Math.min(5, Math.max(1, Number(e.target.value))) : undefined })} /></label>
@@ -191,7 +179,7 @@ function HoursCard({ c, up }: { c: SiteContent; up: Up }) {
   const names = dayNames(locale);
   const setDay = (i: number, v: DayHours) => up((d) => { const h = [...d.hours]; h[i] = v; d.hours = h; });
   return (
-    <Card title={t('Horarios de atención')} icon="clock" hint={t('Se muestran con el aviso “Abierto ahora / Cerrado” y los nombres de los días en el idioma del visitante.')}>
+    <Card title={t('Horarios de atención')} hint={t('Se muestran con el aviso “Abierto ahora / Cerrado” y los nombres de los días en el idioma del visitante.')}>
       <div className="sa-hours">
         {names.map((n, i) => {
           const h = c.hours[i] ?? null;
@@ -217,20 +205,16 @@ function HoursCard({ c, up }: { c: SiteContent; up: Up }) {
 }
 
 /* ───────── Pie de página ───────── */
-export function FooterPanel({ c, up, go }: { c: SiteContent; up: Up; go: (p: string) => void }) {
+export function FooterPanel({ c, up }: { c: SiteContent; up: Up }) {
   const t = useAT();
   const f = c.footer ?? {};
   return (
     <>
-      <Card title={t('Pie de página')} icon="footer" hint={t('El nombre, el logo, la descripción, la dirección, el teléfono, el email y las redes se toman de “Identidad” y “Contacto”, así no hay que cargarlos dos veces.')}>
-        <div className="sa-inline-links">
-          <button type="button" className="ed-btn ed-btn--ghost ed-btn--sm" onClick={() => go('brand')}><Icon n="sparkle" size={15} /> {t('Editar identidad')}</button>
-          <button type="button" className="ed-btn ed-btn--ghost ed-btn--sm" onClick={() => go('contact')}><Icon n="phone" size={15} /> {t('Editar contacto')}</button>
-        </div>
+      <Card title={t('Pie de página')} hint={t('El nombre, la descripción, el contacto y las redes se toman de esta misma pestaña.')}>
         <Text label={t('Texto adicional')} value={f.text} onChange={(v) => up((d) => { d.footer = { ...(d.footer ?? {}), text: v }; })} multiline rows={2} />
         <Toggle label={t('Mostrar el horario de hoy')} checked={f.showHours !== false} onChange={(v) => up((d) => { d.footer = { ...(d.footer ?? {}), showHours: v }; })} />
       </Card>
-      <Card title={t('Enlaces del pie')} icon="link">
+      <Card title={t('Enlaces del pie')}>
         <Items
           items={f.links ?? []}
           onChange={(v) => up((d) => { d.footer = { ...(d.footer ?? {}), links: v }; })}
@@ -246,7 +230,6 @@ export function FooterPanel({ c, up, go }: { c: SiteContent; up: Up; go: (p: str
           )}
         />
       </Card>
-      <p className="ed-muted sa-note"><Icon n="lock" size={13} /> {t('El acceso al panel queda siempre en el pie, en forma discreta.')}</p>
     </>
   );
 }
@@ -258,7 +241,7 @@ export function CatalogPanel({ c, up, slug }: { c: SiteContent; up: Up; slug: st
   const set = (p: Partial<SiteContent['catalog']>) => up((d) => { d.catalog = { ...d.catalog, ...p }; });
   const [mode, setMode] = useState<'own' | 'other' | 'url'>(k.url ? 'url' : k.menuSlug && k.menuSlug !== slug ? 'other' : 'own');
   return (
-    <Card title={t('Botón de catálogo / menú digital')} icon="grid" hint={t('Lleva al menú o catálogo digital del negocio. Si está desactivado, no aparece en la página.')}>
+    <Card title={t('Botón de catálogo / menú digital')} hint={t('Lleva al menú o catálogo digital del negocio. Si está desactivado, no aparece en la página.')}>
       <Toggle label={t('Mostrar el botón de catálogo')} checked={k.enabled} onChange={(v) => set({ enabled: v, menuSlug: k.menuSlug || (k.url ? undefined : slug) })} />
       {k.enabled && (
         <>
@@ -283,15 +266,11 @@ export function CatalogPanel({ c, up, slug }: { c: SiteContent; up: Up; slug: st
   );
 }
 
-/* ───────── Idiomas y traducciones ───────── */
-export function LanguagesPanel({ c, up }: { c: SiteContent; up: Up }) {
+/* ───────── Idiomas (pestaña Local, igual que en los menús) ───────── */
+export function LanguagesCard({ c, up, onReview }: { c: SiteContent; up: Up; onReview: () => void }) {
   const t = useAT();
   const st = useSiteEditor();
   const langs = siteLanguages(c);
-  const [tab, setTab] = useState<Locale>(langs.enabled.find((l) => l !== langs.primary) ?? 'he');
-  const [q, setQ] = useState('');
-  const fields = useMemo(() => siteFields(structuredClone(c)), [c]);
-  const shown = fields.filter((f) => !q.trim() || f.source.toLowerCase().includes(q.toLowerCase()));
   const toggle = (l: Locale) => up((d) => {
     const cur = siteLanguages(d).enabled;
     const next = cur.includes(l) ? cur.filter((x) => x !== l) : SITE_LOCALES.filter((x) => cur.includes(x) || x === l);
@@ -299,30 +278,45 @@ export function LanguagesPanel({ c, up }: { c: SiteContent; up: Up }) {
     d.languages = { enabled: next, primary: next.includes(langs.primary) ? langs.primary : next[0] };
   });
   return (
+    <Card title={t('Idiomas de la página')} hint={t('Elegí en qué idiomas se puede ver tu página. Todo se traduce automáticamente al publicar.')}>
+      <div className="lang-grid">
+        {SITE_LOCALES.map((l) => (
+          <button key={l} type="button" className={`lang-chip${langs.enabled.includes(l) ? ' is-on' : ''}`} aria-pressed={langs.enabled.includes(l)} onClick={() => toggle(l)}>
+            {LOCALE_META[l].native}{LOCALE_META[l].dir === 'rtl' && <small>RTL</small>}
+          </button>
+        ))}
+      </div>
+      <Select label={t('Idioma principal del negocio')} value={langs.primary} options={langs.enabled.map((l) => ({ value: l, label: LOCALE_META[l].native }))} onChange={(v) => up((d) => { d.languages = { enabled: langs.enabled, primary: v as Locale }; })} />
+      <p className="ed-muted">{t('Es el idioma en el que escribís normalmente. Igual podés escribir cada texto en el idioma que quieras: se detecta solo.')}</p>
+      <p className="ed-muted">{t('Los visitantes ven la página en {lang} al entrar; cada uno puede cambiarlo con el selector.', { lang: LOCALE_META[siteDefaultLocale(langs.enabled)].native })}</p>
+      <button type="button" className="ed-btn ed-btn--ghost" onClick={onReview}>
+        {t('Revisar y corregir traducciones')}{st.pending > 0 ? ` · ${t('{n} pendientes', { n: st.pending })}` : ''}
+      </button>
+    </Card>
+  );
+}
+
+export function TranslationsCards({ c, up }: { c: SiteContent; up: Up }) {
+  const t = useAT();
+  const st = useSiteEditor();
+  const langs = siteLanguages(c);
+  const [tab, setTab] = useState<Locale>(langs.enabled.find((l) => l !== langs.primary) ?? 'he');
+  const [q, setQ] = useState('');
+  const fields = useMemo(() => siteFields(structuredClone(c)), [c]);
+  const shown = fields.filter((f) => !q.trim() || f.source.toLowerCase().includes(q.toLowerCase()));
+  return (
     <>
-      <Card title={t('Idiomas de la página')} icon="globe" hint={t('Los visitantes nuevos ven la página en hebreo (si está activo) y pueden cambiar de idioma arriba.')}>
-        <div className="lang-grid">
-          {SITE_LOCALES.map((l) => (
-            <button key={l} type="button" className={`lang-chip${langs.enabled.includes(l) ? ' is-on' : ''}`} aria-pressed={langs.enabled.includes(l)} onClick={() => toggle(l)}>
-              {LOCALE_META[l].native}{LOCALE_META[l].dir === 'rtl' && <small>RTL</small>}
-            </button>
-          ))}
-        </div>
-        <Select label={t('Idioma en el que escribís normalmente')} value={langs.primary} options={langs.enabled.map((l) => ({ value: l, label: LOCALE_META[l].native }))} onChange={(v) => up((d) => { d.languages = { enabled: langs.enabled, primary: v as Locale }; })} />
-        <p className="ed-muted">{t('Igual podés escribir cada texto en el idioma que quieras: se detecta solo y se traduce a los demás.')}</p>
-      </Card>
-      <Card title={t('Traducción automática')} icon="sparkle">
+      <Card title={t('Traducción automática')}>
         <p className={`sa-trstatus${st.pending ? '' : ' is-ok'}`}>
           {st.translating ? <><i className="spinner" /> {t('Traduciendo…')}</> : st.pending ? t('{n} textos esperando traducción', { n: st.pending }) : <><Icon n="check" size={16} /> {t('Todo traducido')}</>}
         </p>
         {st.translateError && <p className="form__error">{t('No se pudo traducir ahora. Se vuelve a intentar al publicar.')}</p>}
         <button type="button" className="ed-btn ed-btn--ghost" onClick={() => st.translateNow()} disabled={st.translating || !st.pending}>{t('Traducir ahora')}</button>
-        <p className="ed-muted">{t('Cada texto nuevo o modificado se traduce solo unos segundos después de escribirlo, y al publicar se completa todo.')}</p>
       </Card>
-      <Card title={t('Revisar y corregir traducciones')} icon="type" hint={t('Si corregís una traducción a mano, queda fija: no se vuelve a generar sola salvo que toques “Volver a automática”.')}>
-        <div className="sa-trtabs" role="tablist">
+      <Card title={t('Revisar y corregir traducciones')} hint={t('Si corregís una traducción a mano, queda fija: no se vuelve a generar sola salvo que toques “Volver a automática”.')}>
+        <div className="segmented sa-trtabs" role="tablist">
           {langs.enabled.map((l) => (
-            <button key={l} type="button" role="tab" aria-selected={tab === l} className={tab === l ? 'is-on' : ''} onClick={() => setTab(l)}>{LOCALE_META[l].native}</button>
+            <button key={l} type="button" role="tab" aria-selected={tab === l} className={tab === l ? 'is-active' : ''} onClick={() => setTab(l)}>{LOCALE_META[l].native}</button>
           ))}
         </div>
         <input className="sa-search" placeholder={t('Buscar texto…')} value={q} onChange={(e) => setQ(e.target.value)} />

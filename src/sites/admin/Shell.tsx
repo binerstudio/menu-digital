@@ -1,54 +1,58 @@
 /**
- * Panel de la página web: barra superior (estado, ver página, descartar, publicar),
- * índice de lo que se puede editar (generales + cada sección), el formulario y la
- * vista previa en vivo de la página real con el borrador.
+ * Panel de la página web, armado igual que el panel de los menús:
+ * barra superior (nombre, idioma, ver página, salir), pestañas
+ * (Secciones · Local · Acciones · Diseño), formulario de cada sección en su propia
+ * pantalla y la barra de abajo "Guardar y publicar". En pantallas anchas se suma la
+ * vista previa en vivo al costado; en el celular se abre con el botón "Vista previa".
  */
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Locale, Session } from '@/domain/types';
 import { LOCALE_META } from '@/i18n';
+import { Link, goBack, navigate, useBase } from '@/app/router';
 import { EdLangSwitch, useEdLocale } from '@/features/editor/i18n';
 import { ConfirmDialog } from '@/features/editor/ConfirmDialog';
+import { SortableList, move } from '@/features/editor/SortableList';
 import { services } from '@/services';
+import { IconBack, IconChevron, IconEye, IconLogout, IconPlus, IconTrash } from '@/ui/icons';
 import { Icon } from '../shared/Icon';
-import { SITE_TEMPLATES, siteLanguages, siteDefaultLocale, type SiteSection, type SiteSectionType } from '../types';
+import { siteLanguages, siteDefaultLocale, type SiteSection, type SiteSectionType } from '../types';
 import { useSiteEditor } from './store';
 import { useAT } from './i18n';
-import { BrandPanel, CatalogPanel, ContactPanel, DesignPanel, FooterPanel, HeaderPanel, LanguagesPanel, sectionOptions } from './panels';
+import { ActionsCards, ColorsCard, ContactPanel, DesignPanel, FooterPanel, IdentityCards, LanguagesCard, TranslationsCards, sectionOptions } from './panels';
 import { SECTION_HELP, SECTION_ICON, SECTION_NAME, SectionEditor, newSection } from './sections';
-import { Toggle, Text } from './ui';
+import { Card, Text, Toggle } from './ui';
 
-type IconName = Parameters<typeof Icon>[0]['n'];
-const GENERAL: { id: string; label: string; icon: IconName; help: string }[] = [
-  { id: 'brand', label: 'Identidad y colores', icon: 'sparkle', help: 'Nombre, logo, descripción y colores de tu marca.' },
-  { id: 'design', label: 'Diseño', icon: 'palette', help: 'Tipografía, formas, espacios y animaciones, dentro de lo que permite la plantilla.' },
-  { id: 'header', label: 'Encabezado y menú', icon: 'layout', help: 'Botón superior, enlaces del menú y orden de las secciones.' },
-  { id: 'contact', label: 'Contacto y horarios', icon: 'phone', help: 'WhatsApp, teléfono, redes, dirección, mapa, reseñas y horarios.' },
-  { id: 'footer', label: 'Pie de página', icon: 'footer', help: 'Texto y enlaces del final de la página.' },
-  { id: 'catalog', label: 'Catálogo', icon: 'grid', help: 'Botón que lleva a tu menú o catálogo digital.' },
-  { id: 'languages', label: 'Idiomas y traducciones', icon: 'globe', help: 'Idiomas activos, traducción automática y correcciones.' },
-];
 const ADDABLE: SiteSectionType[] = ['about', 'services', 'features', 'process', 'gallery', 'team', 'testimonials', 'faq', 'stats', 'pricing', 'reviews', 'location', 'contact'];
 
-export function SiteEditorShell({ session }: { session: Session }) {
+type Route = { tab: 'sections' | 'local' | 'actions' | 'design' } | { page: 'section'; id: string } | { page: 'add' } | { page: 'translations' };
+function parse(subpath: string): Route {
+  const m = subpath.match(/^\/sections\/(.+)$/);
+  if (m) return { page: 'section', id: decodeURIComponent(m[1]) };
+  if (subpath.startsWith('/add')) return { page: 'add' };
+  if (subpath.startsWith('/translations')) return { page: 'translations' };
+  if (subpath.startsWith('/local')) return { tab: 'local' };
+  if (subpath.startsWith('/actions')) return { tab: 'actions' };
+  if (subpath.startsWith('/design')) return { tab: 'design' };
+  return { tab: 'sections' };
+}
+
+export function SiteEditorShell({ session, subpath }: { session: Session; subpath: string }) {
   const t = useAT();
   const st = useSiteEditor();
-  const c = st.draft;
-  const [panel, setPanel] = useState('brand');
-  const [mobilePreview, setMobilePreview] = useState(false);
-  const [confirm, setConfirm] = useState<null | 'discard' | { del: SiteSection }>(null);
-  const mainRef = useRef<HTMLElement>(null);
+  const base = useBase();
+  const admin = `${base}/admin`;
+  const route = parse(subpath);
+  const [preview, setPreview] = useState(false);
   const previewRef = useRef<PreviewHandle>(null);
-  const go = (p: string) => {
-    setPanel(p);
-    mainRef.current?.scrollTo({ top: 0 });
-    window.scrollTo({ top: 0 });
-    if (p.startsWith('sec:')) previewRef.current?.scrollTo(p.slice(4));
-  };
-  const up = st.update;
-  const sec = panel.startsWith('sec:') ? c.sections.find((s) => s.id === panel.slice(4)) : undefined;
-  const gen = GENERAL.find((g) => g.id === panel);
 
-  // Avisar si se intenta cerrar con cambios guardándose.
+  // Al abrir una sección, la vista previa va a esa parte de la página.
+  const openId = 'page' in route && route.page === 'section' ? route.id : null;
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+    if (openId) previewRef.current?.scrollTo(openId);
+  }, [subpath, openId]);
+
+  // Avisar si se intenta cerrar mientras se guarda.
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
       if (st.saveState === 'saving' || st.translating || st.publishing) e.preventDefault();
@@ -57,157 +61,356 @@ export function SiteEditorShell({ session }: { session: Session }) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [st.saveState, st.translating, st.publishing]);
 
-  const status =
-    st.saveState === 'error' ? { cls: 'is-err', text: t('No se pudo guardar') }
-    : st.saveState === 'saving' ? { cls: 'is-busy', text: t('Guardando borrador…') }
-    : st.justPublished ? { cls: 'is-ok', text: t('¡Publicado! Ya se ve en la página.') }
-    : st.dirty ? { cls: 'is-warn', text: t('Cambios sin publicar') }
-    : { cls: 'is-ok', text: t('Todo publicado') };
+  const tab = 'tab' in route ? route.tab : null;
+  const tabs: [NonNullable<typeof tab>, string, string][] = [
+    ['sections', admin, t('Secciones')],
+    ['local', `${admin}/local`, t('Local')],
+    ['actions', `${admin}/actions`, t('Acciones')],
+    ['design', `${admin}/design`, t('Diseño')],
+  ];
 
   return (
-    <div className={`ed sa sa--${c.template}`}>
-      <header className="sa-top">
-        <div className="sa-top__brand">
-          <span className="sa-top__kicker">{t('Panel')} · {t(SITE_TEMPLATES[c.template].name)}</span>
-          <strong>{c.brand.name}</strong>
-        </div>
-        <p className={`sa-status ${status.cls}`} role="status" aria-live="polite"><i />{status.text}{st.translating && <span className="sa-status__tr"> · {t('traduciendo…')}</span>}</p>
-        <div className="sa-top__actions">
-          <a className="ed-btn ed-btn--ghost ed-btn--sm" href={`/w/${st.record.slug}`} target="_blank" rel="noopener noreferrer"><Icon n="external" size={15} /> <span className="sa-hide-sm">{t('Ver página')}</span></a>
-          {st.dirty && st.published && (
-            <button type="button" className="ed-btn ed-btn--ghost ed-btn--sm" onClick={() => setConfirm('discard')}><Icon n="undo" size={15} /> <span className="sa-hide-sm">{t('Descartar cambios')}</span></button>
-          )}
-          <button type="button" className="ed-btn ed-btn--primary ed-btn--sm sa-publish" onClick={() => st.publish()} disabled={st.publishing || (!st.dirty && !st.pending)}>
-            {st.publishing ? <><i className="spinner" /> {t('Publicando…')}</> : <><Icon n="check" size={15} /> {t('Publicar')}</>}
-          </button>
-          <EdLangSwitch />
-          <button type="button" className="ed-icon-btn" onClick={() => services.auth.signOut()} title={t('Cerrar sesión')} aria-label={t('Cerrar sesión')}><Icon n="logout" size={17} /></button>
-        </div>
-      </header>
-      {(st.publishError || st.saveError || !st.inDatabase) && (
-        <div className="sa-alerts">
-          {!st.inDatabase && <p className="note note--warn">{t('Esta página todavía no está creada en la base de datos, así que los cambios no se pueden guardar. RosenStudio tiene que crearla con supabase/sites.sql.')}</p>}
-          {st.saveError && <p className="note note--warn">{t('No se pudo guardar el borrador. Revisá tu conexión; los cambios siguen en esta pantalla.')} <small>({st.saveError})</small></p>}
-          {st.publishError && <p className="note note--warn">{t('No se pudo publicar.')} <small>({st.publishError})</small></p>}
-        </div>
-      )}
-      <div className="sa-layout">
-        <nav className="sa-nav" aria-label={t('Qué querés editar')}>
-          <p className="sa-nav__h">{t('General')}</p>
-          {GENERAL.map((g) => (
-            <button key={g.id} type="button" className={panel === g.id ? 'is-on' : ''} onClick={() => go(g.id)} aria-current={panel === g.id}>
-              <Icon n={g.icon} size={17} /><span>{t(g.label)}</span>
-              {g.id === 'languages' && st.pending > 0 && <em className="sa-count">{st.pending}</em>}
+    <div className="ed sa">
+      <div className="sa-edit">
+        <header className="ed-top">
+          <div className="ed-top__title">
+            <span className="ed-top__eyebrow">{t('Editor')}</span>
+            <strong dir="auto">{st.draft.brand.name}</strong>
+          </div>
+          <div className="ed-top__actions">
+            <EdLangSwitch />
+            <a href={`/w/${st.record.slug}`} target="_blank" rel="noopener noreferrer" className="ed-icon-btn" aria-label={t('Ver página publicada')} title={t('Ver página publicada')}>
+              <IconEye size={19} />
+            </a>
+            <button type="button" className="ed-icon-btn" aria-label={t('Cerrar sesión')} title={`${t('Cerrar sesión')} (${session.email})`} onClick={() => services.auth.signOut()}>
+              <IconLogout size={19} />
             </button>
-          ))}
-          <p className="sa-nav__h">{t('Secciones de la página')}</p>
-          {c.sections.map((s) => (
-            <button key={s.id} type="button" className={`${panel === `sec:${s.id}` ? 'is-on' : ''}${s.visible === false ? ' is-hidden' : ''}`} onClick={() => go(`sec:${s.id}`)} aria-current={panel === `sec:${s.id}`}>
-              <Icon n={SECTION_ICON[s.type]} size={17} />
-              <span dir="auto">{s.nav || s.title || t(SECTION_NAME[s.type])}</span>
-              <i className="sa-dot" title={s.visible === false ? t('Oculta') : t('Visible')} />
-            </button>
-          ))}
-          <button type="button" className={`sa-nav__add${panel === 'add' ? ' is-on' : ''}`} onClick={() => go('add')}><Icon n="plus" size={17} /><span>{t('Agregar sección')}</span></button>
-        </nav>
+          </div>
+        </header>
 
-        <main ref={mainRef} className="sa-main">
-          {gen && <PanelHead icon={gen.icon} title={t(gen.label)} help={t(gen.help)} />}
-          {panel === 'brand' && <BrandPanel c={c} up={up} />}
-          {panel === 'design' && <DesignPanel c={c} up={up} />}
-          {panel === 'header' && <HeaderPanel c={c} up={up} />}
-          {panel === 'contact' && <ContactPanel c={c} up={up} />}
-          {panel === 'footer' && <FooterPanel c={c} up={up} go={go} />}
-          {panel === 'catalog' && <CatalogPanel c={c} up={up} slug={st.record.slug} />}
-          {panel === 'languages' && <LanguagesPanel c={c} up={up} />}
-          {sec && (
-            <>
-              <PanelHead icon={SECTION_ICON[sec.type]} title={sec.title || t(SECTION_NAME[sec.type])} help={t(SECTION_HELP[sec.type])} kicker={t(SECTION_NAME[sec.type])} />
-              <div className="ed-card sa-card sa-secbar">
-                <Toggle label={t('Sección visible en la página')} checked={sec.visible !== false} onChange={(v) => up((d) => { const x = d.sections.find((y) => y.id === sec.id); if (x) x.visible = v; })} />
-                <Text label={t('Nombre en el menú (vacío = no aparece)')} value={sec.nav} onChange={(v) => up((d) => { const x = d.sections.find((y) => y.id === sec.id); if (x) x.nav = v || undefined; })} maxLength={30} />
-              </div>
-              <SectionEditor
-                key={sec.id}
-                s={sec}
-                site={c}
-                sections={sectionOptions(c)}
-                set={(p) => up((d) => { const k = d.sections.findIndex((y) => y.id === sec.id); if (k >= 0) d.sections[k] = { ...d.sections[k], ...p } as SiteSection; })}
-              />
-              {sec.type !== 'hero' && (
-                <button type="button" className="ed-btn ed-btn--ghost sa-danger sa-delsec" onClick={() => setConfirm({ del: sec })}><Icon n="trash" size={16} /> {t('Eliminar esta sección')}</button>
-              )}
-            </>
-          )}
-          {panel === 'add' && (
-            <>
-              <PanelHead icon="plus" title={t('Agregar sección')} help={t('Elegí qué querés sumar. Se agrega al final con un texto de ejemplo que podés cambiar; después la podés mover desde “Encabezado y menú”.')} />
-              <div className="sa-addgrid">
-                {ADDABLE.map((type) => (
-                  <button key={type} type="button" className="sa-addcard" onClick={() => { const s = newSection(type); up((d) => { const k = d.sections.findIndex((x) => x.type === 'contact'); d.sections.splice(k >= 0 && type !== 'contact' ? k : d.sections.length, 0, s); }); go(`sec:${s.id}`); }}>
-                    <Icon n={SECTION_ICON[type]} size={22} />
-                    <strong>{t(SECTION_NAME[type])}</strong>
-                    <span>{t(SECTION_HELP[type])}</span>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-          <p className="sa-account">{t('Sesión:')} {session.email}</p>
-        </main>
+        {services.auth.mode === 'demo' && <p className="ed-demo">{t('Modo demostración: sin base de datos conectada, los cambios se pierden al recargar la página.')}</p>}
+        {!st.inDatabase && services.auth.mode !== 'demo' && <p className="ed-demo">{t('Esta página todavía no está creada en la base de datos, así que los cambios no se pueden guardar.')}</p>}
+        {st.saveError && <p className="ed-demo">{t('No se pudo guardar el borrador. Revisá tu conexión; los cambios siguen en esta pantalla.')}</p>}
 
-        <aside className={`sa-preview${mobilePreview ? ' is-open' : ''}`} aria-label={t('Vista previa')}>
-          <Preview ref={previewRef} onClose={() => setMobilePreview(false)} />
-        </aside>
+        {tab ? (
+          <>
+            <nav className="ed-tabs" aria-label={t('Secciones')}>
+              {tabs.map(([id, to, label]) => (
+                <Link key={id} to={to} className={tab === id ? 'is-active' : ''} aria-current={tab === id}>{label}</Link>
+              ))}
+            </nav>
+            <main className="ed-main">
+              {tab === 'sections' && <SectionsPanel admin={admin} />}
+              {tab === 'local' && <LocalPanel admin={admin} />}
+              {tab === 'actions' && <ActionsPanel />}
+              {tab === 'design' && <DesignTab />}
+            </main>
+          </>
+        ) : 'page' in route && route.page === 'section' ? (
+          <SectionPage key={route.id} id={route.id} admin={admin} />
+        ) : 'page' in route && route.page === 'add' ? (
+          <AddPage admin={admin} />
+        ) : (
+          <TranslationsPage admin={admin} />
+        )}
+
+        <PublishBar onPreview={() => setPreview(true)} />
       </div>
 
-      <button type="button" className="sa-fab" onClick={() => setMobilePreview(true)}><Icon n="eye" size={18} /> {t('Vista previa')}</button>
-
-      <ConfirmDialog
-        open={confirm === 'discard'}
-        title={t('¿Descartar los cambios sin publicar?')}
-        message={t('La página vuelve a quedar como está publicada ahora.')}
-        confirmLabel={t('Descartar')}
-        cancelLabel={t('Cancelar')}
-        onConfirm={() => { st.discard(); setConfirm(null); }}
-        onCancel={() => setConfirm(null)}
-      />
-      <ConfirmDialog
-        open={!!confirm && typeof confirm === 'object'}
-        title={t('¿Eliminar esta sección?')}
-        message={confirm && typeof confirm === 'object' ? `“${confirm.del.title || t(SECTION_NAME[confirm.del.type])}” · ${t('Si solo querés ocultarla, usá “Sección visible”.')}` : ''}
-        confirmLabel={t('Eliminar')}
-        cancelLabel={t('Cancelar')}
-        onConfirm={() => { if (confirm && typeof confirm === 'object') { const id = confirm.del.id; up((d) => { d.sections = d.sections.filter((x) => x.id !== id); }); go('header'); } setConfirm(null); }}
-        onCancel={() => setConfirm(null)}
-      />
+      <aside className={`sa-preview${preview ? ' is-open' : ''}`} aria-label={t('Vista previa')}>
+        <Preview ref={previewRef} onClose={() => setPreview(false)} />
+      </aside>
     </div>
   );
 }
 
-function PanelHead({ icon, title, help, kicker }: { icon: IconName; title: string; help: string; kicker?: string }) {
+/* ───────── Barra de abajo: igual que en los menús ───────── */
+function PublishBar({ onPreview }: { onPreview: () => void }) {
+  const t = useAT();
+  const st = useSiteEditor();
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const status = st.publishing
+    ? t('Publicando…')
+    : st.justPublished && !st.dirty
+      ? t('Publicado ✓')
+      : st.dirty
+        ? st.saveState === 'saving' ? t('Guardando borrador…') : st.saveState === 'error' ? t('Error al guardar') : t('Cambios sin publicar')
+        : st.publishedAt ? t('Todo publicado') : t('Sin publicar');
   return (
-    <div className="sa-head">
-      <span className="sa-head__icon"><Icon n={icon} size={22} /></span>
-      <div>
-        {kicker && <p className="sa-head__kicker">{kicker}</p>}
-        <h2 dir="auto">{title}</h2>
-        <p className="ed-muted">{help}</p>
+    <div className={`ed-publish${st.dirty ? ' has-changes' : ''}`}>
+      <span className="ed-publish__status" aria-live="polite">
+        <i className="ed-publish__dot" />
+        <span>
+          {status}
+          {st.publishError ? <small className="ed-publish__err">{t('No se pudo publicar.')}</small>
+            : st.pending > 0 && !st.publishing && <small>{t('Se traducirán {n} textos al publicar', { n: st.pending })}</small>}
+        </span>
+      </span>
+      <div className="ed-publish__actions">
+        <button type="button" className="ed-btn ed-btn--ghost sa-pvbtn" onClick={onPreview}>
+          <IconEye size={17} /> <span className="sa-hide-sm">{t('Vista previa')}</span>
+        </button>
+        {st.dirty && st.published && !st.publishing && (
+          confirmDiscard ? (
+            <button type="button" className="ed-btn ed-btn--ghost" onClick={() => { st.discard(); setConfirmDiscard(false); }}>{t('¿Descartar?')}</button>
+          ) : (
+            <button type="button" className="ed-btn ed-btn--ghost" onClick={() => { setConfirmDiscard(true); setTimeout(() => setConfirmDiscard(false), 3000); }}>{t('Descartar')}</button>
+          )
+        )}
+        <button type="button" className="ed-btn ed-btn--primary" disabled={(!st.dirty && st.pending === 0) || st.publishing} onClick={() => st.publish()}>
+          {t('Guardar y publicar')}
+        </button>
       </div>
     </div>
+  );
+}
+
+/* ───────── Secciones: lista como la de productos ───────── */
+function thumbOf(s: SiteSection) {
+  return JSON.stringify(s).match(/"src":"([^"]+)"/)?.[1];
+}
+
+function SectionsPanel({ admin }: { admin: string }) {
+  const t = useAT();
+  const st = useSiteEditor();
+  const [toDelete, setToDelete] = useState<SiteSection | null>(null);
+  const setVisible = (id: string, v: boolean) => st.update((d) => { const x = d.sections.find((y) => y.id === id); if (x) x.visible = v; });
+  const name = (s: SiteSection) => s.title || t(SECTION_NAME[s.type]);
+  return (
+    <section className="ed-panel">
+      <div className="ed-panel__head">
+        <div>
+          <h2>{t('Secciones')}</h2>
+          <p className="ed-muted">{t('Las partes de tu página, en orden. Arrastrá para ordenar · el interruptor la muestra u oculta.')}</p>
+        </div>
+        <button type="button" className="ed-btn ed-btn--primary" onClick={() => navigate(`${admin}/add`)}>
+          <IconPlus size={18} /> {t('Agregar')}
+        </button>
+      </div>
+      <SortableList
+        items={st.draft.sections}
+        onReorder={(a, b) => st.update((d) => { d.sections = move(d.sections, a, b); })}
+        renderItem={(s: SiteSection, handle: ReactNode) => {
+          const src = thumbOf(s);
+          return (
+            <div className={`ed-row${s.visible === false ? ' is-soldout' : ''}`}>
+              {handle}
+              <button type="button" className="ed-row__main" onClick={() => navigate(`${admin}/sections/${encodeURIComponent(s.id)}`)}>
+                {src ? <img src={src} alt="" className="ed-row__thumb sa-thumb" loading="lazy" /> : <span className="ed-row__thumb sa-thumb sa-thumb--icon"><Icon n={SECTION_ICON[s.type]} size={22} /></span>}
+                <span className="ed-row__text">
+                  <strong dir="auto">{name(s)}</strong>
+                  <span className="ed-muted">{t(SECTION_NAME[s.type])}{s.nav ? ` · ${t('en el menú')}` : ''}</span>
+                </span>
+                <IconChevron size={18} className="ed-row__chev flip-rtl" />
+              </button>
+              {s.type !== 'hero' && (
+                <button type="button" className="trash-btn" aria-label={`${t('Eliminar')} ${name(s)}`} title={t('Eliminar')} onClick={() => setToDelete(s)}>
+                  <IconTrash size={18} />
+                </button>
+              )}
+              <label className="switch" title={t('Visible')}>
+                <input type="checkbox" checked={s.visible !== false} onChange={(e) => setVisible(s.id, e.target.checked)} />
+                <span className="switch__label">{t('Visible')}</span>
+              </label>
+            </div>
+          );
+        }}
+      />
+      <DeleteSection section={toDelete} onDone={() => setToDelete(null)} />
+    </section>
+  );
+}
+
+function DeleteSection({ section, onDone, after }: { section: SiteSection | null; onDone: () => void; after?: () => void }) {
+  const t = useAT();
+  const st = useSiteEditor();
+  return (
+    <ConfirmDialog
+      open={!!section}
+      title={t('¿Eliminar esta sección?')}
+      message={t('Se va a borrar «{name}». Si solo querés ocultarla, usá el interruptor “Visible”. Hasta que publiques, el cambio queda solo en el borrador.', { name: section ? section.title || t(SECTION_NAME[section.type]) : '' })}
+      confirmLabel={t('Sí, eliminar')}
+      cancelLabel={t('Cancelar')}
+      onCancel={onDone}
+      onConfirm={() => {
+        const id = section?.id;
+        st.update((d) => { d.sections = d.sections.filter((x) => x.id !== id); });
+        onDone();
+        after?.();
+      }}
+    />
+  );
+}
+
+/* ───────── Pantalla de una sección (como el formulario de producto) ───────── */
+function SectionPage({ id, admin }: { id: string; admin: string }) {
+  const t = useAT();
+  const st = useSiteEditor();
+  const s = st.draft.sections.find((x) => x.id === id);
+  const [del, setDel] = useState(false);
+  if (!s) return <main className="ed-main ed-form-page"><div className="ed-empty">{t('Esta sección ya no existe.')}</div></main>;
+  const edit = (fn: (x: SiteSection) => void) => st.update((d) => { const x = d.sections.find((y) => y.id === id); if (x) fn(x); });
+  return (
+    <main className="ed-main ed-form-page">
+      <div className="ed-form-head">
+        <button type="button" className="ed-icon-btn" onClick={() => goBack(admin)} aria-label={t('Volver')}>
+          <IconBack size={20} className="flip-rtl" />
+        </button>
+        <div className="sa-formtitle">
+          <h2 dir="auto">{s.title || t(SECTION_NAME[s.type])}</h2>
+          <p className="ed-muted">{t(SECTION_NAME[s.type])} · {t(SECTION_HELP[s.type])}</p>
+        </div>
+      </div>
+      <div className="sa-form">
+        <Card title={t('En la página')}>
+          <Toggle label={t('Visible')} checked={s.visible !== false} onChange={(v) => edit((x) => { x.visible = v; })} />
+          <Text label={t('Nombre en el menú de la página')} hint={t('Si lo dejás vacío, no aparece en el menú.')} value={s.nav} onChange={(v) => edit((x) => { x.nav = v || undefined; })} maxLength={30} />
+        </Card>
+        <SectionEditor s={s} site={st.draft} sections={sectionOptions(st.draft)} set={(p) => st.update((d) => { const k = d.sections.findIndex((y) => y.id === id); if (k >= 0) d.sections[k] = { ...d.sections[k], ...p } as SiteSection; })} />
+        <div className="ed-form-actions">
+          <button type="button" className="ed-btn ed-btn--primary ed-btn--block" onClick={() => goBack(admin)}>{t('Listo')}</button>
+          {s.type !== 'hero' && (
+            <button type="button" className="ed-btn ed-btn--ghost ed-btn--block" onClick={() => setDel(true)}>
+              <IconTrash size={17} /> {t('Eliminar sección')}
+            </button>
+          )}
+        </div>
+        <p className="ed-muted ed-foot">{t('Los cambios se guardan solos en el borrador. Aparecen en la página, ya traducidos, cuando tocás “Guardar y publicar”.')}</p>
+      </div>
+      <DeleteSection section={del ? s : null} onDone={() => setDel(false)} after={() => navigate(admin, { replace: true })} />
+    </main>
+  );
+}
+
+/* ───────── Agregar sección ───────── */
+function AddPage({ admin }: { admin: string }) {
+  const t = useAT();
+  const st = useSiteEditor();
+  const add = (type: SiteSectionType) => {
+    const s = newSection(type, t);
+    st.update((d) => { const k = d.sections.findIndex((x) => x.type === 'contact'); d.sections.splice(k >= 0 && type !== 'contact' ? k : d.sections.length, 0, s); });
+    navigate(`${admin}/sections/${encodeURIComponent(s.id)}`, { replace: true });
+  };
+  return (
+    <main className="ed-main ed-form-page">
+      <div className="ed-form-head">
+        <button type="button" className="ed-icon-btn" onClick={() => goBack(admin)} aria-label={t('Volver')}>
+          <IconBack size={20} className="flip-rtl" />
+        </button>
+        <div className="sa-formtitle">
+          <h2>{t('Agregar sección')}</h2>
+          <p className="ed-muted">{t('Se agrega con un texto de ejemplo que después cambiás.')}</p>
+        </div>
+      </div>
+      <ul className="sortable">
+        {ADDABLE.map((type) => (
+          <li key={type} className="sortable__item">
+            <div className="ed-row">
+              <button type="button" className="ed-row__main" onClick={() => add(type)}>
+                <span className="ed-row__thumb sa-thumb sa-thumb--icon"><Icon n={SECTION_ICON[type]} size={22} /></span>
+                <span className="ed-row__text">
+                  <strong>{t(SECTION_NAME[type])}</strong>
+                  <span className="ed-muted sa-wrap">{t(SECTION_HELP[type])}</span>
+                </span>
+                <IconPlus size={18} className="ed-row__chev" />
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}
+
+/* ───────── Local: como la pestaña Local de los menús ───────── */
+function LocalPanel({ admin }: { admin: string }) {
+  const t = useAT();
+  const st = useSiteEditor();
+  return (
+    <section className="ed-panel">
+      <div className="ed-panel__head">
+        <div>
+          <h2>{t('Información del local')}</h2>
+          <p className="ed-muted">{t('Lo que completes aparece en la página. Lo que dejes vacío no se muestra.')}</p>
+        </div>
+      </div>
+      <div className="sa-form">
+        <IdentityCards c={st.draft} up={st.update} />
+        <LanguagesCard c={st.draft} up={st.update} onReview={() => navigate(`${admin}/translations`)} />
+        <ContactPanel c={st.draft} up={st.update} />
+        <FooterPanel c={st.draft} up={st.update} />
+      </div>
+    </section>
+  );
+}
+
+function ActionsPanel() {
+  const t = useAT();
+  const st = useSiteEditor();
+  return (
+    <section className="ed-panel">
+      <div className="ed-panel__head">
+        <div>
+          <h2>{t('Acciones')}</h2>
+          <p className="ed-muted">{t('Los botones generales de la página. Los botones de cada sección se editan dentro de esa sección.')}</p>
+        </div>
+      </div>
+      <div className="sa-form">
+        <ActionsCards c={st.draft} up={st.update} slug={st.record.slug} />
+      </div>
+    </section>
+  );
+}
+
+function DesignTab() {
+  const t = useAT();
+  const st = useSiteEditor();
+  return (
+    <section className="ed-panel">
+      <div className="ed-panel__head">
+        <div>
+          <h2>{t('Diseño')}</h2>
+          <p className="ed-muted">{t('Colores, letras y movimiento, dentro de lo que permite la plantilla.')}</p>
+        </div>
+      </div>
+      <div className="sa-form">
+        <ColorsCard c={st.draft} up={st.update} />
+        <DesignPanel c={st.draft} up={st.update} />
+      </div>
+    </section>
+  );
+}
+
+function TranslationsPage({ admin }: { admin: string }) {
+  const t = useAT();
+  const st = useSiteEditor();
+  return (
+    <main className="ed-main ed-form-page">
+      <div className="ed-form-head">
+        <button type="button" className="ed-icon-btn" onClick={() => goBack(`${admin}/local`)} aria-label={t('Volver')}>
+          <IconBack size={20} className="flip-rtl" />
+        </button>
+        <div className="sa-formtitle">
+          <h2>{t('Traducciones')}</h2>
+          <p className="ed-muted">{t('Todo se traduce solo. Acá podés revisar y corregir.')}</p>
+        </div>
+      </div>
+      <div className="sa-form">
+        <TranslationsCards c={st.draft} up={st.update} />
+      </div>
+    </main>
   );
 }
 
 /* ───────── Vista previa en vivo ───────── */
 interface PreviewHandle { scrollTo: (id: string) => void }
 
-
 const Preview = forwardRef<PreviewHandle, { onClose: () => void }>(function Preview({ onClose }, ref) {
   const t = useAT();
   const { locale: panelLocale } = useEdLocale();
   const st = useSiteEditor();
   const langs = siteLanguages(st.draft);
-  const [device, setDevice] = useState<'mobile' | 'desktop'>(() => (window.innerWidth < 900 ? 'mobile' : 'desktop'));
+  const [device, setDevice] = useState<'mobile' | 'desktop'>(() => (window.innerWidth < 1600 ? 'mobile' : 'desktop'));
   const [lang, setLang] = useState<Locale>(() => (langs.enabled.includes(panelLocale) ? panelLocale : siteDefaultLocale(langs.enabled)));
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -249,9 +452,9 @@ const Preview = forwardRef<PreviewHandle, { onClose: () => void }>(function Prev
     <div className="sa-pv">
       <div className="sa-pv__bar">
         <strong>{t('Vista previa')}</strong>
-        <div className="sa-pv__seg" role="group" aria-label={t('Dispositivo')}>
-          <button type="button" className={device === 'mobile' ? 'is-on' : ''} onClick={() => setDevice('mobile')}>{t('Celular')}</button>
-          <button type="button" className={device === 'desktop' ? 'is-on' : ''} onClick={() => setDevice('desktop')}>{t('Computadora')}</button>
+        <div className="segmented sa-pv__seg" role="group" aria-label={t('Dispositivo')}>
+          <button type="button" className={device === 'mobile' ? 'is-active' : ''} onClick={() => setDevice('mobile')}>{t('Celular')}</button>
+          <button type="button" className={device === 'desktop' ? 'is-active' : ''} onClick={() => setDevice('desktop')}>{t('Computadora')}</button>
         </div>
         <select value={lang} onChange={(e) => setLang(e.target.value as Locale)} aria-label={t('Idioma de la vista previa')}>
           {langs.enabled.map((l) => <option key={l} value={l}>{LOCALE_META[l].native}</option>)}

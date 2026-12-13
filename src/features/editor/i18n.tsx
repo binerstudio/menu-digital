@@ -55,13 +55,14 @@ async function fillAuto(l: Locale): Promise<boolean> {
  */
 const KEY = 'editor.locale';
 
-function initial(): Locale {
+function initial(storageKey: string, fallback?: Locale): Locale {
   try {
-    const saved = localStorage.getItem(KEY);
+    const saved = localStorage.getItem(storageKey);
     if (isLocale(saved)) return saved;
   } catch {
     /* nada */
   }
+  if (fallback) return fallback;
   const nav = (navigator.language || 'es').slice(0, 2);
   return isLocale(nav) ? nav : 'es';
 }
@@ -72,8 +73,9 @@ interface Ctx {
 }
 const EdLocaleContext = createContext<Ctx>({ locale: 'es', setLocale: () => {} });
 
-export function EditorLocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLoc] = useState<Locale>(initial);
+/** storageKey/fallback: el panel de las páginas web guarda su propio idioma y empieza en hebreo. Los menús usan los valores de siempre. */
+export function EditorLocaleProvider({ children, storageKey = KEY, fallback }: { children: ReactNode; storageKey?: string; fallback?: Locale }) {
+  const [locale, setLoc] = useState<Locale>(() => initial(storageKey, fallback));
   const [, setTick] = useState(0);
   useEffect(() => applyDocumentLocale(locale), [locale]);
   // Francés/árabe: traducir los textos del panel la primera vez (y cuando haya textos nuevos).
@@ -102,7 +104,7 @@ export function EditorLocaleProvider({ children }: { children: ReactNode }) {
   const setLocale = (l: Locale) => {
     setLoc(l);
     try {
-      localStorage.setItem(KEY, l);
+      localStorage.setItem(storageKey, l);
     } catch {
       /* nada */
     }

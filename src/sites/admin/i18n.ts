@@ -1,8 +1,8 @@
 /**
- * Idioma del panel de las páginas web: el mismo idioma que eligió el dueño para su panel
- * (preferencia compartida con el panel de los menús). Los textos se escriben en español;
- * los que ya existen en el diccionario del panel se reutilizan y el resto se traduce una vez
- * con la misma IA (solo con sesión iniciada) y se guarda en el dispositivo.
+ * Idioma del panel de las páginas web: empieza en hebreo y el dueño lo cambia con el selector.
+ * Los textos se escriben en español; el hebreo es fijo (diccionario de los menús + dict-he.ts)
+ * y los demás idiomas reutilizan el diccionario de los menús y traducen el resto una vez
+ * con la misma IA (solo con sesión iniciada), guardándolo en el dispositivo.
  */
 import { useEffect, useState } from 'react';
 import type { Locale } from '@/domain/types';
@@ -10,6 +10,7 @@ import { config } from '@/config/env';
 import { useEdLocale } from '@/features/editor/i18n';
 import { ED_DICT } from '@/features/editor/i18n-dict';
 import { getAccessToken } from '@/services/supabase/client';
+import { SITE_HE } from './dict-he';
 
 const seen = new Set<string>();
 const mem: Partial<Record<Locale, Record<string, string>>> = {};
@@ -28,10 +29,15 @@ function load(l: Locale) {
   return mem[l]!;
 }
 
+/** Traducción fija: la del panel de los menús o, en hebreo, la propia de este panel. */
+function fixed(locale: Locale, k: string) {
+  return (ED_DICT[k] as Record<string, string> | undefined)?.[locale] ?? (locale === 'he' ? SITE_HE[k] : undefined);
+}
+
 export function at(locale: Locale, es: string, vars?: Record<string, string | number>) {
   const k = norm(es);
   seen.add(k);
-  let out = locale === 'es' ? k : (ED_DICT[k] as Record<string, string> | undefined)?.[locale] ?? load(locale)[k] ?? k;
+  let out = locale === 'es' ? k : fixed(locale, k) ?? load(locale)[k] ?? k;
   if (vars) for (const [n, v] of Object.entries(vars)) out = out.replace(`{${n}}`, String(v));
   return out;
 }
@@ -62,7 +68,7 @@ export function useATFill() {
       const token = await getAccessToken();
       if (!token) return;
       const have = load(locale);
-      const missing = [...seen].filter((k) => !have[k] && !(ED_DICT[k] as Record<string, string> | undefined)?.[locale]);
+      const missing = [...seen].filter((k) => !have[k] && !fixed(locale, k));
       if (!missing.length) return;
       running = true;
       try {

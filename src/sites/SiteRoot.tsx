@@ -6,7 +6,7 @@
  */
 import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { Locale } from '@/domain/types';
-import { LOCALE_META, readLocalePref, writeLocalePref } from '@/i18n';
+import { LOCALE_META, isLocale } from '@/i18n';
 import { config } from '@/config/env';
 import { navigate } from '@/app/router';
 import { siteRepository, DEMO_SITES } from './repository';
@@ -115,15 +115,34 @@ export default function SiteRoot({ pathname }: { pathname: string }) {
   return <PublicSite record={state.site} />;
 }
 
+/** Idioma elegido por el visitante durante esta visita (no se comparte con los menús). */
+const visitKey = (slug: string) => `site.locale.${slug}`;
+function readVisitLocale(slug: string): Locale | null {
+  try {
+    const v = sessionStorage.getItem(visitKey(slug));
+    return isLocale(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+function writeVisitLocale(slug: string, l: Locale) {
+  try {
+    sessionStorage.setItem(visitKey(slug), l);
+  } catch {
+    /* sin almacenamiento: vale hasta recargar */
+  }
+}
+
 /** Página pública con idioma, traducciones y vista previa del panel. */
 function PublicSite({ record }: { record: SiteRecord }) {
   const preview = useMemo(() => new URLSearchParams(location.search).get('preview') === '1' && window.parent !== window, []);
   const [content, setContent] = useState<SiteContent>(record.content);
   const langs = siteLanguages(content);
   const [locale, setLocaleState] = useState<Locale>(() => {
+    // Al entrar, siempre hebreo (o el primer idioma activo). Otro idioma solo si el visitante
+    // lo elige en el selector (vale mientras dure su visita) o si el enlace trae ?lang=.
     const q = new URLSearchParams(location.search).get('lang') as Locale | null;
-    const pref = readLocalePref();
-    const pick = q ?? pref;
+    const pick = q ?? readVisitLocale(record.slug);
     return pick && langs.enabled.includes(pick) ? pick : siteDefaultLocale(langs.enabled);
   });
   const [runtimeTick, setRuntimeTick] = useState(0);
@@ -158,7 +177,7 @@ function PublicSite({ record }: { record: SiteRecord }) {
 
   const setLocale = (l: Locale) => {
     setLocaleState(l);
-    if (!preview) writeLocalePref(l);
+    if (!preview) writeVisitLocale(record.slug, l);
   };
 
   // Traducciones guardadas + las de respaldo de este navegador → contenido en el idioma elegido.

@@ -42,7 +42,7 @@ export default function SiteAdmin({ record, subpath }: { record: SiteRecord; sub
   }, []);
   return (
     <BaseContext.Provider value={`/w/${record.slug}`}>
-      <EditorLocaleProvider>
+      <EditorLocaleProvider storageKey="site-editor.locale" fallback="he">
         <AdminRoutes record={record} subpath={subpath} />
       </EditorLocaleProvider>
     </BaseContext.Provider>
@@ -88,7 +88,7 @@ function AdminRoutes({ record, subpath }: { record: SiteRecord; subpath: string 
   }
   return (
     <SiteEditorProvider record={record}>
-      <SiteEditorShell session={session} />
+      <SiteEditorShell session={session} subpath={subpath} />
     </SiteEditorProvider>
   );
 }

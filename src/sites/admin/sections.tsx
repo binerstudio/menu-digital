@@ -29,32 +29,32 @@ export const SECTION_HELP: Record<SiteSectionType, string> = {
   gallery: 'Fotos del lugar, productos o trabajos. Las destacadas aparecen primero.',
   team: 'Las personas que atienden, con foto y una breve descripción.',
   testimonials: 'Opiniones de clientes.',
-  reviews: 'Invitación a dejar una reseña en Google (el enlace se configura en Contacto).',
+  reviews: 'Invitación a dejar una reseña en Google (el enlace se carga en la pestaña Local).',
   faq: 'Respuestas a las dudas más comunes.',
   pricing: 'Planes o paquetes con su precio.',
-  location: 'Mapa, dirección y horarios (se completan en Contacto y horarios).',
+  location: 'Mapa, dirección y horarios (se completan en la pestaña Local).',
   contact: 'Formulario rápido que arma el mensaje de WhatsApp.',
 };
 
 /** Secciones nuevas: con un contenido de ejemplo que el dueño reemplaza (se traduce solo). */
-export function newSection(type: SiteSectionType): SiteSection {
+export function newSection(type: SiteSectionType, tr: (es: string) => string = (x) => x): SiteSection {
   const id = `${type}-${Date.now().toString(36)}`;
-  const base = { id, visible: true, nav: SECTION_NAME[type] };
+  const base = { id, visible: true, nav: tr(SECTION_NAME[type]) };
   switch (type) {
-    case 'about': return { ...base, type, eyebrow: 'Sobre nosotros', title: 'Nuestra historia', paragraphs: ['Contá acá quiénes son, cómo empezaron y qué los hace especiales.'], images: [] };
-    case 'stats': return { ...base, type, nav: undefined, items: [{ id: `${id}-1`, value: 10, label: 'años de experiencia' }, { id: `${id}-2`, value: 500, suffix: '+', label: 'clientes felices' }] };
-    case 'services': return { ...base, type, eyebrow: 'Servicios', title: 'Lo que hacemos', cta: 'Consultar', items: [{ id: `${id}-1`, name: 'Nuevo servicio', description: 'Describí el servicio en una o dos frases.', active: true }] };
-    case 'features': return { ...base, type, eyebrow: 'Por qué elegirnos', title: 'Lo que nos diferencia', items: [{ id: `${id}-1`, icon: 'sparkle', title: 'Atención personalizada', text: 'Cada cliente recibe una propuesta a su medida.' }] };
-    case 'process': return { ...base, type, eyebrow: 'Paso a paso', title: 'Cómo trabajamos', items: [{ id: `${id}-1`, title: 'Contacto', text: 'Nos escribís por WhatsApp.' }, { id: `${id}-2`, title: 'Propuesta', text: 'Te enviamos opciones y precios.' }] };
-    case 'gallery': return { ...base, type, eyebrow: 'Galería', title: 'Nuestro trabajo', items: [] };
-    case 'team': return { ...base, type, eyebrow: 'Equipo', title: 'Quiénes somos', items: [] };
-    case 'testimonials': return { ...base, type, eyebrow: 'Opiniones', title: 'Lo que dicen nuestros clientes', items: [{ id: `${id}-1`, quote: 'Excelente atención, muy recomendable.', name: 'Cliente', rating: 5 }] };
-    case 'reviews': return { ...base, type, nav: undefined, title: '¿Ya nos visitaste?', text: 'Tu opinión nos ayuda a mejorar.', button: 'Dejanos tu reseña' };
-    case 'faq': return { ...base, type, eyebrow: 'Preguntas', title: 'Preguntas frecuentes', items: [{ id: `${id}-1`, q: '¿Cómo reservo?', a: 'Escribinos por WhatsApp y te respondemos enseguida.' }] };
-    case 'pricing': return { ...base, type, eyebrow: 'Planes', title: 'Elegí tu plan', plans: [{ id: `${id}-1`, name: 'Básico', price: '₪ 100', period: '/ mes', features: ['Beneficio 1', 'Beneficio 2'] }] };
-    case 'location': return { ...base, type, eyebrow: 'Dónde estamos', title: 'Visitanos', text: '' };
-    case 'contact': return { ...base, type, eyebrow: 'Contacto', title: 'Escribinos', text: 'Te respondemos por WhatsApp.', button: 'Enviar por WhatsApp', questions: [] };
-    default: return { ...base, type: 'hero', title: 'Título', subtitle: '', images: [] };
+    case 'about': return { ...base, type, eyebrow: tr('Sobre nosotros'), title: tr('Nuestra historia'), paragraphs: [tr('Contá acá quiénes son, cómo empezaron y qué los hace especiales.')], images: [] };
+    case 'stats': return { ...base, type, nav: undefined, items: [{ id: `${id}-1`, value: 10, label: tr('años de experiencia') }, { id: `${id}-2`, value: 500, suffix: '+', label: tr('clientes felices') }] };
+    case 'services': return { ...base, type, eyebrow: tr('Servicios'), title: tr('Lo que hacemos'), cta: tr('Consultar'), items: [{ id: `${id}-1`, name: tr('Nuevo servicio'), description: tr('Describí el servicio en una o dos frases.'), active: true }] };
+    case 'features': return { ...base, type, eyebrow: tr('Por qué elegirnos'), title: tr('Lo que nos diferencia'), items: [{ id: `${id}-1`, icon: 'sparkle', title: tr('Atención personalizada'), text: tr('Cada cliente recibe una propuesta a su medida.') }] };
+    case 'process': return { ...base, type, eyebrow: tr('Paso a paso'), title: tr('Cómo trabajamos'), items: [{ id: `${id}-1`, title: tr('Contacto'), text: tr('Nos escribís por WhatsApp.') }, { id: `${id}-2`, title: tr('Propuesta'), text: tr('Te enviamos opciones y precios.') }] };
+    case 'gallery': return { ...base, type, eyebrow: tr('Galería'), title: tr('Nuestro trabajo'), items: [] };
+    case 'team': return { ...base, type, eyebrow: tr('Equipo'), title: tr('Quiénes somos'), items: [] };
+    case 'testimonials': return { ...base, type, eyebrow: tr('Opiniones'), title: tr('Lo que dicen nuestros clientes'), items: [{ id: `${id}-1`, quote: tr('Excelente atención, muy recomendable.'), name: tr('Cliente'), rating: 5 }] };
+    case 'reviews': return { ...base, type, nav: undefined, title: tr('¿Ya nos visitaste?'), text: tr('Tu opinión nos ayuda a mejorar.'), button: tr('Dejanos tu reseña') };
+    case 'faq': return { ...base, type, eyebrow: tr('Preguntas'), title: tr('Preguntas frecuentes'), items: [{ id: `${id}-1`, q: tr('¿Cómo reservo?'), a: tr('Escribinos por WhatsApp y te respondemos enseguida.') }] };
+    case 'pricing': return { ...base, type, eyebrow: tr('Planes'), title: tr('Elegí tu plan'), plans: [{ id: `${id}-1`, name: tr('Básico'), price: '₪ 100', period: tr('/ mes'), features: [tr('Beneficio 1'), tr('Beneficio 2')] }] };
+    case 'location': return { ...base, type, eyebrow: tr('Dónde estamos'), title: tr('Visitanos'), text: '' };
+    case 'contact': return { ...base, type, eyebrow: tr('Contacto'), title: tr('Escribinos'), text: tr('Te respondemos por WhatsApp.'), button: tr('Enviar por WhatsApp'), questions: [] };
+    default: return { ...base, type: 'hero', title: tr('Título'), subtitle: '', images: [] };
   }
 }
 
@@ -63,7 +63,7 @@ function Common({ s, set, sections, title = true, intro = true }: { s: SiteSecti
   const t = useAT();
   void sections;
   return (
-    <Card title={t('Títulos')} icon="type">
+    <Card title={t('Títulos')}>
       <Text label={t('Antetítulo (texto chico arriba del título)')} value={s.eyebrow} onChange={(v) => set({ eyebrow: v })} maxLength={60} />
       {title && <Text label={t('Título')} value={s.title} onChange={(v) => set({ title: v })} maxLength={120} />}
       {intro && <Text label={t('Texto de introducción')} value={s.intro} onChange={(v) => set({ intro: v })} multiline rows={2} />}
@@ -79,14 +79,14 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
       case 'hero':
         return (
           <>
-            <Card title={t('Textos de la portada')} icon="type">
+            <Card title={t('Textos de la portada')}>
               <Text label={t('Antetítulo')} value={s.eyebrow} onChange={(v) => set({ eyebrow: v })} maxLength={60} />
               <Text label={t('Título principal')} value={s.title} onChange={(v) => set({ title: v })} maxLength={80} hint={tpl === 'futurist' ? t('La primera palabra va arriba y el resto abajo, con las palabras que rotan en el medio.') : undefined} />
               <Text label={t('Descripción')} value={s.subtitle} onChange={(v) => set({ subtitle: v })} multiline rows={3} />
               {tpl === 'futurist' && <Strings label={t('Palabras que rotan')} value={s.words ?? []} onChange={(v) => set({ words: v })} addLabel={t('Agregar palabra')} />}
               {tpl === 'futurist' && <Strings label={t('Etiquetas que giran alrededor de la foto')} value={s.badges ?? []} onChange={(v) => set({ badges: v })} addLabel={t('Agregar etiqueta')} />}
             </Card>
-            <Card title={t('Fotos y video')} icon="image">
+            <Card title={t('Fotos y video')}>
               <Images
                 label={tpl === 'cinematic' ? t('Fotos de fondo (se van alternando)') : tpl === 'futurist' ? t('Fotos de la tarjeta 3D (se alternan)') : t('Fotos del collage (las 3 primeras)')}
                 value={s.images}
@@ -97,7 +97,7 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
                 <Text label={t('Video de portada (opcional)')} value={s.video} onChange={(v) => set({ video: v.trim() || undefined })} dir="ltr" placeholder="https://…/video.mp4" hint={t('Enlace directo a un archivo .mp4 o .webm. Si hay video, reemplaza a las fotos (la primera foto se usa mientras carga).')} />
               )}
             </Card>
-            <Card title={t('Botones')} icon="link">
+            <Card title={t('Botones')}>
               <ButtonEditor label={t('Botón principal')} value={s.primary} onChange={(v) => set({ primary: v })} sections={sections} />
               <ButtonEditor label={t('Botón secundario')} value={s.secondary} onChange={(v) => set({ secondary: v })} sections={sections} />
             </Card>
@@ -107,20 +107,20 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
         return (
           <>
             <Common s={s} set={set} sections={sections} intro={false} />
-            <Card title={t('Texto')} icon="list">
+            <Card title={t('Texto')}>
               <Strings label={t('Párrafos')} value={s.paragraphs} onChange={(v) => set({ paragraphs: v })} addLabel={t('Agregar párrafo')} multiline />
               <Text label={t('Frase destacada')} value={s.quote} onChange={(v) => set({ quote: v })} multiline rows={2} hint={tpl === 'cinematic' ? t('Se ilumina palabra por palabra al bajar.') : undefined} />
               <Text label={t('Firma de la frase')} value={s.signature} onChange={(v) => set({ signature: v })} />
               <Strings label={t('Datos destacados')} value={s.highlights ?? []} onChange={(v) => set({ highlights: v })} addLabel={t('Agregar dato')} />
             </Card>
-            <Card title={t('Fotos')} icon="image">
+            <Card title={t('Fotos')}>
               <Images label={t('Fotos (2 recomendadas)')} value={s.images} onChange={(v) => set({ images: v })} max={3} />
             </Card>
           </>
         );
       case 'stats':
         return (
-          <Card title={t('Números')} icon="chart" hint={t('Se animan contando desde cero cuando aparecen en pantalla.')}>
+          <Card title={t('Números')} hint={t('Se animan contando desde cero cuando aparecen en pantalla.')}>
             <Items<StatItem>
               items={s.items}
               onChange={(v) => set({ items: v })}
@@ -146,7 +146,7 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
         return (
           <>
             <Common s={s} set={set} sections={sections} />
-            <Card title={t('Servicios')} icon="sparkle" hint={t('Arrastrá para cambiar el orden. Los desactivados no se muestran.')}>
+            <Card title={t('Servicios')} hint={t('Arrastrá para cambiar el orden. Los desactivados no se muestran.')}>
               <Text label={t('Texto del botón de cada servicio (abre WhatsApp)')} value={s.cta} onChange={(v) => set({ cta: v })} maxLength={40} />
               <Items<ServiceItem>
                 items={s.items}
@@ -178,7 +178,7 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
         return (
           <>
             <Common s={s} set={set} sections={sections} />
-            <Card title={t('Características')} icon="star">
+            <Card title={t('Características')}>
               <Items<FeatureItem>
                 items={s.items}
                 onChange={(v) => set({ items: v })}
@@ -201,7 +201,7 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
         return (
           <>
             <Common s={s} set={set} sections={sections} intro={false} />
-            <Card title={t('Pasos')} icon="list">
+            <Card title={t('Pasos')}>
               <Items<ProcessItem>
                 items={s.items}
                 onChange={(v) => set({ items: v })}
@@ -225,7 +225,7 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
         return (
           <>
             <Common s={s} set={set} sections={sections} intro={false} />
-            <Card title={t('Fotos')} icon="image" hint={t('Marcá con ★ las destacadas: aparecen primero. Arrastrá para ordenar.')}>
+            <Card title={t('Fotos')} hint={t('Marcá con ★ las destacadas: aparecen primero. Arrastrá para ordenar.')}>
               <Items<GalleryItem>
                 items={s.items}
                 onChange={(v) => set({ items: v })}
@@ -251,7 +251,7 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
         return (
           <>
             <Common s={s} set={set} sections={sections} intro={false} />
-            <Card title={t('Personas')} icon="users">
+            <Card title={t('Personas')}>
               <Items<TeamMember>
                 items={s.items}
                 onChange={(v) => set({ items: v })}
@@ -276,7 +276,7 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
         return (
           <>
             <Common s={s} set={set} sections={sections} intro={false} />
-            <Card title={t('Testimonios')} icon="quote">
+            <Card title={t('Testimonios')}>
               <Items<Testimonial>
                 items={s.items}
                 onChange={(v) => set({ items: v })}
@@ -299,7 +299,7 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
         );
       case 'reviews':
         return (
-          <Card title={t('Reseñas de Google')} icon="star" hint={t('El botón aparece solo si cargaste el enlace de reseñas en “Contacto y horarios”.')}>
+          <Card title={t('Reseñas de Google')} hint={t('El botón aparece solo si cargaste el enlace de reseñas en la pestaña “Local”.')}>
             <Text label={t('Título')} value={s.title} onChange={(v) => set({ title: v })} />
             <Text label={t('Texto')} value={s.text} onChange={(v) => set({ text: v })} multiline rows={2} />
             <Text label={t('Texto del botón')} value={s.button} onChange={(v) => set({ button: v })} maxLength={40} />
@@ -309,7 +309,7 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
         return (
           <>
             <Common s={s} set={set} sections={sections} intro={false} />
-            <Card title={t('Preguntas')} icon="help">
+            <Card title={t('Preguntas')}>
               <Items<FaqItem>
                 items={s.items}
                 onChange={(v) => set({ items: v })}
@@ -330,7 +330,7 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
         return (
           <>
             <Common s={s} set={set} sections={sections} intro={false} />
-            <Card title={t('Planes')} icon="gift">
+            <Card title={t('Planes')}>
               <Items<PricingPlan>
                 items={s.plans}
                 onChange={(v) => set({ plans: v })}
@@ -361,7 +361,7 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
         return (
           <>
             <Common s={s} set={set} sections={sections} intro={false} />
-            <Card title={t('Texto')} icon="pin" hint={t('La dirección, el mapa y los horarios se cargan en “Contacto y horarios” y se actualizan solos acá.')}>
+            <Card title={t('Texto')} hint={t('La dirección, el mapa y los horarios se cargan en la pestaña “Local” y se actualizan solos acá.')}>
               <Text label={t('Indicaciones para llegar')} value={s.text} onChange={(v) => set({ text: v })} multiline rows={2} />
             </Card>
           </>
@@ -370,7 +370,7 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
         return (
           <>
             <Common s={s} set={set} sections={sections} intro={false} />
-            <Card title={t('Formulario de WhatsApp')} icon="whatsapp" hint={t('El visitante elige opciones y se abre WhatsApp con el mensaje armado. Él lo revisa y lo envía.')}>
+            <Card title={t('Formulario de WhatsApp')} hint={t('El visitante elige opciones y se abre WhatsApp con el mensaje armado. Él lo revisa y lo envía.')}>
               <Text label={t('Texto')} value={s.text} onChange={(v) => set({ text: v })} multiline rows={2} />
               <Text label={t('Texto del botón')} value={s.button} onChange={(v) => set({ button: v })} maxLength={40} />
               <Items<ContactQuestion>

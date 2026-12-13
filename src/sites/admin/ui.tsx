@@ -9,10 +9,10 @@ import { useAT } from './i18n';
 import { IMAGE_ERRORS, uploadSiteImage } from './images';
 import { useSiteEditor } from './store';
 
-export function Card({ title, hint, children, icon }: { title?: string; hint?: string; children: ReactNode; icon?: Parameters<typeof Icon>[0]['n'] }) {
+export function Card({ title, hint, children }: { title?: string; hint?: string; children: ReactNode; icon?: Parameters<typeof Icon>[0]['n'] }) {
   return (
     <div className="ed-card sa-card">
-      {title && <h3 className="ed-card__title">{icon && <Icon n={icon} size={17} />}{title}</h3>}
+      {title && <h3 className="ed-card__title">{title}</h3>}
       {hint && <p className="ed-muted sa-hint">{hint}</p>}
       {children}
     </div>
@@ -299,8 +299,8 @@ export function ButtonEditor({ label, value, onChange, sections, allowHide = tru
           {b.action === 'url' && <Text label={t('Dirección (https://…)')} value={b.target} onChange={(v) => set({ target: v })} dir="ltr" placeholder="https://" />}
           {b.action === 'phone' && <Text label={t('Teléfono (vacío = el del negocio)')} value={b.target} onChange={(v) => set({ target: v })} dir="ltr" type="tel" />}
           {b.action === 'email' && <Text label={t('Email (vacío = el del negocio)')} value={b.target} onChange={(v) => set({ target: v })} dir="ltr" type="email" />}
-          {b.action === 'catalog' && <p className="ed-muted">{t('Usa el destino configurado en “Catálogo”. Si el catálogo está desactivado, el botón no se muestra.')}</p>}
-          {b.action === 'whatsapp' && <p className="ed-muted">{t('Abre WhatsApp con el número y el mensaje de “Contacto”.')}</p>}
+          {b.action === 'catalog' && <p className="ed-muted">{t('Usa el destino configurado en la pestaña “Acciones”. Si el catálogo está desactivado, el botón no se muestra.')}</p>}
+          {b.action === 'whatsapp' && <p className="ed-muted">{t('Abre WhatsApp con el número y el mensaje de la pestaña “Local”.')}</p>}
         </div>
       )}
     </div>
