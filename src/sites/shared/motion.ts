@@ -6,7 +6,9 @@
  */
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
-export const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const reducedMotion = () =>
+  typeof window !== 'undefined' &&
+  (document.documentElement.dataset.wsMotion === 'off' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 export const finePointer = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
 /** Agrega la clase `in` a los elementos [data-r] cuando entran en pantalla (una sola vez). */
@@ -150,7 +152,7 @@ export function useInView<T extends HTMLElement>(once = true, margin = '0px 0px 
 }
 
 /** Número que cuenta hasta `target` cuando `run` pasa a true. */
-export function useCountUp(target: number, run: boolean, decimals = 0, ms = 1600) {
+export function useCountUp(target: number, run: boolean, decimals = 0, ms = 1600, locale = 'es-AR') {
   const [v, setV] = useState(0);
   useEffect(() => {
     if (!run) return;
@@ -165,7 +167,7 @@ export function useCountUp(target: number, run: boolean, decimals = 0, ms = 1600
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [target, run, ms]);
-  return v.toLocaleString('es-AR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  return v.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
 /**

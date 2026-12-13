@@ -14,9 +14,12 @@ import {
   playTransition, reducedMotion, useActiveSection, useCountUp, useInView, useReveal, useScrollProgress, useScrollState,
 } from '../../shared/motion';
 import {
-  catalogHref, directionsHref, img, instagramHref, mapEmbed, mapQuery, navItems, openLabel, pad2, roman, scrollToId,
+  catalogHref, img, instagramHref, mapEmbed, mapLink, mapQuery, navItems, navVisible, openLabel, pad2, roman, scrollToId,
   srcSet, telHref, visibleSections, waHref, weekRows,
 } from '../../shared/helpers';
+import { SiteBtn } from '../../shared/SiteBtn';
+import { AdminLink, LangSwitch, useSiteUi } from '../../SiteUi';
+import { numberLocale } from '../../i18n/strings';
 
 type Go = (id: string) => void;
 const v = (o: Record<string, string | number>) => o as CSSProperties;
@@ -26,10 +29,11 @@ export default function Cinematic({ site }: TemplateProps) {
   const sections = visibleSections(site);
   const nav = navItems(site);
   const [menu, setMenu] = useState(false);
+  const { t } = useSiteUi();
   const introKey = `ws-intro-${site.brand.name}`;
   const [intro, setIntro] = useState(() => {
     try {
-      return !reducedMotion() && !sessionStorage.getItem(introKey);
+      return site.design?.effects?.intro !== false && !reducedMotion() && !sessionStorage.getItem(introKey);
     } catch {
       return false;
     }
@@ -57,7 +61,7 @@ export default function Cinematic({ site }: TemplateProps) {
 
   return (
     <div ref={root} className="cine">
-      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); scrollToId('main'); }}>Saltar al contenido</a>
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); scrollToId('main'); }}>{t('skip')}</a>
       {intro && (
         <Intro
           name={site.brand.name}
@@ -71,9 +75,9 @@ export default function Cinematic({ site }: TemplateProps) {
         />
       )}
       <div className="c-progress" aria-hidden="true" />
-      <Header site={site} onMenu={() => setMenu(true)} />
+      <Header site={site} onMenu={() => setMenu(true)} go={go} toCatalog={toCatalog} />
       <MenuOverlay site={site} open={menu} onClose={() => setMenu(false)} go={go} toCatalog={toCatalog} />
-      <ChapterRail items={nav} go={go} />
+      {navVisible(site) && <ChapterRail items={nav} go={go} />}
       <main id="main">
         {sections.map((s) => (
           <SectionView key={s.id} s={s} site={site} go={go} ready={ready} toCatalog={toCatalog} />
@@ -129,7 +133,7 @@ function Intro({ name, tagline, onDone }: { name: string; tagline: string; onDon
       <div className="c-intro__panel c-intro__panel--top" />
       <div className="c-intro__panel c-intro__panel--bottom" />
       <div className="c-intro__brand">
-        <span className="c-intro__name">
+        <span className="c-intro__name" dir="auto">
           {[...name].map((ch, i) => <span key={i} style={v({ '--i': i })}>{ch}</span>)}
         </span>
         <i className="c-intro__line" />
@@ -144,21 +148,24 @@ function Logo({ site }: { site: SiteContent }) {
   return site.brand.logo ? <img src={site.brand.logo} alt={site.brand.name} className="c-logo__img" /> : <span className="c-logo__text">{site.brand.name}</span>;
 }
 
-function Header({ site, onMenu }: { site: SiteContent; onMenu: () => void }) {
+function Header({ site, onMenu, go, toCatalog }: { site: SiteContent; onMenu: () => void; go: Go; toCatalog: Ctx['toCatalog'] }) {
   const { scrolled, down } = useScrollState(60);
-  const wa = waHref(site);
+  const { t } = useSiteUi();
   return (
     <header className={`c-header${scrolled ? ' is-solid' : ''}${scrolled && down ? ' is-hidden' : ''}`}>
-      <button type="button" className="c-burger" onClick={onMenu} aria-label="Abrir menú" aria-haspopup="dialog">
-        <span><i /><i /></span>
-        <em>Menú</em>
-      </button>
+      {navVisible(site) ? (
+        <button type="button" className="c-burger" onClick={onMenu} aria-label={t('openMenu')} aria-haspopup="dialog">
+          <span><i /><i /></span>
+          <em>{t('menu')}</em>
+        </button>
+      ) : <span />}
       <a href="#inicio" className="c-logo" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }); }} aria-label={`${site.brand.name}, inicio`}>
         <Logo site={site} />
       </a>
-      {wa ? (
-        <a className="c-btn c-btn--ghost c-header__cta" href={wa} target="_blank" rel="noopener noreferrer">Reservar</a>
-      ) : <span />}
+      <div className="c-header__end">
+        <LangSwitch className="c-lang" />
+        <SiteBtn site={site} b={site.header?.cta} go={go} toCatalog={toCatalog} className="c-btn c-btn--ghost c-header__cta" />
+      </div>
     </header>
   );
 }
@@ -182,7 +189,8 @@ function MenuOverlay({ site, open, onClose, go, toCatalog }: { site: SiteContent
   const nav = navItems(site);
   const [hover, setHover] = useState(nav[0]?.id ?? '');
   const ref = useRef<HTMLDivElement>(null);
-  const status = openLabel(site.hours);
+  const { t, locale } = useSiteUi();
+  const status = openLabel(site.hours, t, locale);
   const cat = catalogHref(site.catalog);
   useEffect(() => {
     if (!open) return;
@@ -196,7 +204,7 @@ function MenuOverlay({ site, open, onClose, go, toCatalog }: { site: SiteContent
     };
   }, [open, onClose]);
   return (
-    <div ref={ref} className={`c-menu${open ? ' is-open' : ''}`} role="dialog" aria-modal="true" aria-label="Menú" aria-hidden={!open} inert={!open}>
+    <div ref={ref} className={`c-menu${open ? ' is-open' : ''}`} role="dialog" aria-modal="true" aria-label={t('menu')} aria-hidden={!open} inert={!open}>
       <div className="c-menu__media" aria-hidden="true">
         {nav.map((n) => {
           const src = sectionImage(site, n.id);
@@ -206,9 +214,9 @@ function MenuOverlay({ site, open, onClose, go, toCatalog }: { site: SiteContent
       <div className="c-menu__body">
         <div className="c-menu__top">
           <span className="c-logo"><Logo site={site} /></span>
-          <button type="button" className="c-menu__close" onClick={onClose} aria-label="Cerrar menú"><Icon n="close" size={26} stroke={1.2} /></button>
+          <button type="button" className="c-menu__close" onClick={onClose} aria-label={t('closeMenu')}><Icon n="close" size={26} stroke={1.2} /></button>
         </div>
-        <nav aria-label="Secciones">
+        <nav aria-label={t('sections')}>
           <ol className="c-menu__list">
             {nav.map((n, i) => (
               <li key={n.id} style={v({ '--i': i })}>
@@ -238,9 +246,10 @@ function MenuOverlay({ site, open, onClose, go, toCatalog }: { site: SiteContent
 
 function ChapterRail({ items, go }: { items: { id: string; label: string }[]; go: Go }) {
   const active = useActiveSection(items.map((i) => i.id));
+  const { t } = useSiteUi();
   if (!items.length) return null;
   return (
-    <nav className="c-rail" aria-label="Capítulos">
+    <nav className="c-rail" aria-label={t('chapters')}>
       {items.map((it, i) => (
         <button key={it.id} type="button" className={active === it.id ? 'is-on' : ''} onClick={() => go(it.id)} aria-current={active === it.id}>
           <span>{it.label}</span>
@@ -252,20 +261,21 @@ function ChapterRail({ items, go }: { items: { id: string; label: string }[]; go
 }
 
 /* ───────── Portada ───────── */
-function Hero({ s, site, go, ready }: Ctx & { s: SectionOf<'hero'> }) {
+function Hero({ s, site, go, ready, toCatalog }: Ctx & { s: SectionOf<'hero'> }) {
   const [i, setI] = useState(0);
-  const n = s.images.length;
+  const { t, locale } = useSiteUi();
+  const n = s.video ? 0 : s.images.length;
   useEffect(() => {
     if (n < 2 || reducedMotion()) return;
     const t = window.setInterval(() => !document.hidden && setI((x) => (x + 1) % n), 6500);
     return () => window.clearInterval(t);
   }, [n]);
-  const wa = waHref(site);
   const words = s.title.split(' ');
   return (
     <section id={s.id} className={`c-hero${ready ? ' is-ready' : ''}`} data-p="">
       <div className="c-hero__media">
-        {s.images.map((im, k) => (
+        {s.video && <video className="is-on" src={s.video} poster={s.images[0] ? img(s.images[0].src, 1600) : undefined} autoPlay muted loop playsInline aria-hidden="true" />}
+        {!s.video && s.images.map((im, k) => (
           <img
             key={im.src + k}
             src={img(im.src, 1600)}
@@ -282,34 +292,32 @@ function Hero({ s, site, go, ready }: Ctx & { s: SectionOf<'hero'> }) {
       </div>
       <div className="c-hero__content">
         {s.eyebrow && <p className="c-eyebrow c-hero__eyebrow"><i />{s.eyebrow}</p>}
-        <h1 className="c-hero__title">
+        <h1 className="c-hero__title" dir="auto">
           {words.map((w, k) => (
             <Fragment key={k}><span className="c-word"><span style={v({ '--i': k })}>{w}</span></span>{k < words.length - 1 ? ' ' : ''}</Fragment>
           ))}
         </h1>
         <p className="c-hero__sub">{s.subtitle}</p>
         <div className="c-hero__ctas">
-          {wa && s.primaryCta && <a className="c-btn c-btn--gold" href={wa} target="_blank" rel="noopener noreferrer"><span>{s.primaryCta}</span></a>}
-          {s.secondaryCta && (
-            <button type="button" className="c-link c-link--light" onClick={() => go(s.secondaryCta!.target)}>
-              {s.secondaryCta.label} <Icon n="arrowDown" size={16} />
-            </button>
-          )}
+          <SiteBtn site={site} b={s.primary} go={go} toCatalog={toCatalog} className="c-btn c-btn--gold" />
+          <SiteBtn site={site} b={s.secondary} go={go} toCatalog={toCatalog} className="c-link c-link--light">
+            {s.secondary?.label} <Icon n={s.secondary?.action === 'section' ? 'arrowDown' : 'arrow'} size={16} />
+          </SiteBtn>
         </div>
       </div>
       <div className="c-hero__foot">
         {n > 1 && (
-          <div className="c-hero__slides" aria-label="Fotos de portada">
+          <div className="c-hero__slides" aria-label={t('heroPhotos')}>
             <span className="c-hero__count">{pad2(i + 1)} <em>/ {pad2(n)}</em></span>
             <span className="c-hero__bars">
               {s.images.map((_, k) => (
-                <button key={k} type="button" onClick={() => setI(k)} aria-label={`Foto ${k + 1}`} className={k === i ? 'is-on' : k < i ? 'is-done' : ''}><i /></button>
+                <button key={k} type="button" onClick={() => setI(k)} aria-label={t('photo', { n: k + 1 })} className={k === i ? 'is-on' : k < i ? 'is-done' : ''}><i /></button>
               ))}
             </span>
           </div>
         )}
         {site.contact.rating ? (
-          <p className="c-hero__rating"><Stars value={site.contact.rating} size={13} /> {site.contact.rating.toFixed(1)} · {site.contact.reviewCount?.toLocaleString('es-AR')} reseñas</p>
+          <p className="c-hero__rating"><Stars value={site.contact.rating} size={13} /> {site.contact.rating.toFixed(1)} · {t('reviewsCount', { n: (site.contact.reviewCount ?? 0).toLocaleString(numberLocale(locale)) })}</p>
         ) : null}
         <span className="c-scrollcue" aria-hidden="true"><i /></span>
       </div>
@@ -360,7 +368,8 @@ function About({ s }: { s: SectionOf<'about'> }) {
 
 /* ───────── Cifras ───────── */
 function Stat({ it, run, k }: { it: SectionOf<'stats'>['items'][number]; run: boolean; k: number }) {
-  const val = useCountUp(it.value, run, it.decimals ?? 0);
+  const { locale } = useSiteUi();
+  const val = useCountUp(it.value, run, it.decimals ?? 0, 1600, numberLocale(locale));
   return (
     <div className="c-stat" style={v({ '--i': k })}>
       <strong>{it.prefix}{val}<em>{it.suffix}</em></strong>
@@ -370,8 +379,9 @@ function Stat({ it, run, k }: { it: SectionOf<'stats'>['items'][number]; run: bo
 }
 function Stats({ s }: { s: SectionOf<'stats'> }) {
   const [ref, inView] = useInView<HTMLDivElement>();
+  const { t } = useSiteUi();
   return (
-    <section id={s.id} className="c-stats" aria-label={s.title ?? 'Cifras'}>
+    <section id={s.id} className="c-stats" aria-label={s.title ?? t('stats')}>
       <div ref={ref} className={`c-stats__row${inView ? ' in' : ''}`}>
         {s.items.map((it, k) => <Stat key={k} it={it} run={inView} k={k} />)}
       </div>
@@ -381,6 +391,7 @@ function Stats({ s }: { s: SectionOf<'stats'> }) {
 
 /* ───────── Servicios: capítulos con imagen fija ───────── */
 function Services({ s, site }: { s: SectionOf<'services'>; site: SiteContent }) {
+  const { t } = useSiteUi();
   const [active, setActive] = useState(0);
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
@@ -405,7 +416,7 @@ function Services({ s, site }: { s: SectionOf<'services'>; site: SiteContent }) 
         </div>
         <ol ref={list} className="c-services__list">
           {s.items.map((it, k) => {
-            const wa = waHref(site, [['', `Me interesa: ${it.name}`]]);
+            const wa = waHref(site, [['', t('interest', { x: it.name })]]);
             return (
               <li key={it.id} data-k={k} className={`c-svc${k === active ? ' is-active' : ''}`}>
                 {it.image && (
@@ -431,13 +442,14 @@ function Services({ s, site }: { s: SectionOf<'services'>; site: SiteContent }) 
 
 /** Conexión con el catálogo/menú digital del negocio (solo si está activada). */
 function CatalogBand({ site, toCatalog }: Ctx) {
+  const { t } = useSiteUi();
   const href = catalogHref(site.catalog);
   if (!href) return null;
   return (
-    <aside className="c-catalog" aria-label="Catálogo">
+    <aside className="c-catalog" aria-label={t('catalog')}>
       <div data-r="">
-        <p className="c-eyebrow"><i />Catálogo online</p>
-        <h2 className="c-title">Todo lo que ofrecemos, en un solo lugar</h2>
+        <p className="c-eyebrow"><i />{t('catalogKicker')}</p>
+        <h2 className="c-title">{t('catalogTitle')}</h2>
       </div>
       <a href={href} onClick={toCatalog(href)} className="c-btn c-btn--gold" data-r=""><span>{site.catalog.label}</span></a>
     </aside>
@@ -549,6 +561,7 @@ function Team({ s }: { s: SectionOf<'team'> }) {
 
 /* ───────── Testimonios ───────── */
 function Testimonials({ s }: { s: SectionOf<'testimonials'> }) {
+  const { t } = useSiteUi();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const n = s.items.length;
@@ -568,25 +581,25 @@ function Testimonials({ s }: { s: SectionOf<'testimonials'> }) {
     >
       <Head s={s} center />
       <div className="c-testi__stage" aria-live="polite">
-        {s.items.map((t, k) => (
+        {s.items.map((q, k) => (
           <figure key={k} className={k === i ? 'is-on' : ''} aria-hidden={k !== i}>
             <span className="c-testi__mark" aria-hidden="true">“</span>
-            <blockquote>{t.quote}</blockquote>
-            <figcaption><Stars value={t.rating ?? 5} size={12} /> <strong>{t.name}</strong>{t.detail && <em> · {t.detail}</em>}</figcaption>
+            <blockquote>{q.quote}</blockquote>
+            <figcaption><Stars value={q.rating ?? 5} size={12} /> <strong>{q.name}</strong>{q.detail && <em> · {q.detail}</em>}</figcaption>
           </figure>
         ))}
       </div>
       {n > 1 && (
         <div className="c-testi__nav">
-          <button type="button" onClick={() => setI((i - 1 + n) % n)} aria-label="Anterior"><Icon n="arrow" size={18} className="flip" /></button>
+          <button type="button" onClick={() => setI((i - 1 + n) % n)} aria-label={t('prev')}><Icon n="arrow" size={18} className="flip" /></button>
           <div className="c-testi__dots">
             {s.items.map((_, k) => (
-              <button key={k} type="button" className={k === i ? 'is-on' : ''} onClick={() => setI(k)} aria-label={`Testimonio ${k + 1}`}>
+              <button key={k} type="button" className={k === i ? 'is-on' : ''} onClick={() => setI(k)} aria-label={t('testimonial', { n: k + 1 })}>
                 <i key={`${i}-${paused}`} className={paused ? 'is-paused' : ''} />
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => setI((i + 1) % n)} aria-label="Siguiente"><Icon n="arrow" size={18} /></button>
+          <button type="button" onClick={() => setI((i + 1) % n)} aria-label={t('next')}><Icon n="arrow" size={18} /></button>
         </div>
       )}
     </section>
@@ -595,12 +608,13 @@ function Testimonials({ s }: { s: SectionOf<'testimonials'> }) {
 
 /* ───────── Reseñas de Google ───────── */
 function Reviews({ s, site }: { s: SectionOf<'reviews'>; site: SiteContent }) {
+  const { t } = useSiteUi();
   const url = site.contact.reviewsUrl?.trim();
   return (
     <section id={s.id} className="c-reviews">
       <div className="c-reviews__card" data-r="">
         <Stars value={5} size={30} className="c-reviews__stars" />
-        {site.contact.rating ? <p className="c-reviews__score">{site.contact.rating.toFixed(1)}<span> / 5 en Google</span></p> : null}
+        {site.contact.rating ? <p className="c-reviews__score">{site.contact.rating.toFixed(1)}<span> {t('outOf5')}</span></p> : null}
         {s.title && <h2 className="c-title">{s.title}</h2>}
         <p className="c-intro-text">{s.text}</p>
         {url?.startsWith('http') && <a className="c-btn c-btn--gold" href={url} target="_blank" rel="noopener noreferrer"><span>{s.button}</span></a>}
@@ -633,6 +647,7 @@ function Faq({ s }: { s: SectionOf<'faq'> }) {
 
 /* ───────── Planes ───────── */
 function Pricing({ s, site }: { s: SectionOf<'pricing'>; site: SiteContent }) {
+  const { t } = useSiteUi();
   return (
     <section id={s.id} className="c-pricing">
       <Head s={s} center />
@@ -644,7 +659,7 @@ function Pricing({ s, site }: { s: SectionOf<'pricing'>; site: SiteContent }) {
             <p className="c-pricing__price">{p.price}<em>{p.period}</em></p>
             {p.description && <p>{p.description}</p>}
             <ul>{p.features.map((f) => <li key={f}><Icon n="check" size={15} />{f}</li>)}</ul>
-            {waHref(site) && <a className="c-link" href={waHref(site, [['', `Me interesa el plan ${p.name}`]])} target="_blank" rel="noopener noreferrer">Consultar <Icon n="arrow" size={15} /></a>}
+            {waHref(site) && <a className="c-link" href={waHref(site, [['', t('interestPlan', { x: p.name })]])} target="_blank" rel="noopener noreferrer">{t('consult')} <Icon n="arrow" size={15} /></a>}
           </li>
         ))}
       </ul>
@@ -655,13 +670,14 @@ function Pricing({ s, site }: { s: SectionOf<'pricing'>; site: SiteContent }) {
 
 /* ───────── Ubicación y horarios ───────── */
 function Location({ s, site }: { s: SectionOf<'location'>; site: SiteContent }) {
+  const { t, locale } = useSiteUi();
   const q = mapQuery(site);
-  const status = openLabel(site.hours);
+  const status = openLabel(site.hours, t, locale);
   return (
     <section id={s.id} className="c-location">
       <div className="c-location__map c-mask" data-r="">
-        {q && <iframe src={mapEmbed(q)} title={`Mapa: ${site.contact.address}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}
-        {q && <a className="c-location__open" href={directionsHref(q)} target="_blank" rel="noopener noreferrer"><Icon n="pin" size={16} /> Cómo llegar</a>}
+        {q && <iframe src={mapEmbed(q, locale)} title={site.contact.address} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}
+        {q && <a className="c-location__open" href={mapLink(site)} target="_blank" rel="noopener noreferrer"><Icon n="pin" size={16} /> {t('directions')}</a>}
       </div>
       <div className="c-location__info">
         <Head s={s} />
@@ -669,10 +685,10 @@ function Location({ s, site }: { s: SectionOf<'location'>; site: SiteContent }) 
         <p className="c-location__addr" data-r=""><Icon n="pin" size={18} stroke={1.2} />{site.contact.address}</p>
         {status && <p className={`c-status${status.open ? ' is-open' : ''}`} data-r=""><i />{status.text}</p>}
         <dl className="c-hours" data-r="">
-          {weekRows(site.hours).map((r) => (
+          {weekRows(site.hours, locale).map((r) => (
             <div key={r.day} className={r.today ? 'is-today' : ''}>
-              <dt>{r.name}</dt>
-              <dd>{r.h ? `${r.h.open} – ${r.h.close}` : 'Cerrado'}</dd>
+              <dt>{r.name}{r.today && <b className="c-today"> · {t('today')}</b>}</dt>
+              <dd dir="ltr">{r.h ? `${r.h.open} – ${r.h.close}` : t('closed')}</dd>
             </div>
           ))}
         </dl>
@@ -683,9 +699,10 @@ function Location({ s, site }: { s: SectionOf<'location'>; site: SiteContent }) 
 
 /* ───────── Contacto / reserva ───────── */
 function Contact({ s, site }: { s: SectionOf<'contact'>; site: SiteContent }) {
+  const { t } = useSiteUi();
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const hero = site.sections.find((x): x is SectionOf<'hero'> => x.type === 'hero');
-  const bg = hero?.images[1]?.src ?? hero?.images[0]?.src;
+  const bg = s.image?.src ?? hero?.images[1]?.src ?? hero?.images[0]?.src;
   const wa = waHref(site, (s.questions ?? []).map((q, k) => [q.label, answers[k] ?? ''] as [string, string]));
   return (
     <section id={s.id} className="c-contact" data-p="">
@@ -706,7 +723,7 @@ function Contact({ s, site }: { s: SectionOf<'contact'>; site: SiteContent }) {
             <Icon n="whatsapp" size={19} /><span>{s.button}</span>
           </a>
         )}
-        <p className="c-contact__note" data-r="">Se abre WhatsApp con tu mensaje listo: lo revisás y lo enviás vos.</p>
+        <p className="c-contact__note" data-r="">{t('waNote')}</p>
         <div className="c-contact__alt" data-r="">
           {site.contact.phone && <a href={telHref(site.contact.phone)}><Icon n="phone" size={16} />{site.contact.phone}</a>}
           {site.contact.email && <a href={`mailto:${site.contact.email}`}><Icon n="mail" size={16} />{site.contact.email}</a>}
@@ -718,8 +735,10 @@ function Contact({ s, site }: { s: SectionOf<'contact'>; site: SiteContent }) {
 
 /* ───────── Pie ───────── */
 function Footer({ site, go, toCatalog }: { site: SiteContent; go: Go; toCatalog: Ctx['toCatalog'] }) {
+  const { t, locale } = useSiteUi();
   const cat = catalogHref(site.catalog);
-  const today = weekRows(site.hours).find((r) => r.today);
+  const today = weekRows(site.hours, locale).find((r) => r.today);
+  const showHours = site.footer?.showHours !== false;
   const social = [
     site.contact.instagram && { n: 'instagram' as const, href: instagramHref(site.contact.instagram), label: 'Instagram' },
     site.contact.facebook && { n: 'facebook' as const, href: `https://facebook.com/${site.contact.facebook}`, label: 'Facebook' },
@@ -727,36 +746,40 @@ function Footer({ site, go, toCatalog }: { site: SiteContent; go: Go; toCatalog:
   ].filter(Boolean) as { n: 'instagram' | 'facebook' | 'tiktok'; href: string; label: string }[];
   return (
     <footer className="c-footer">
-      <p className="c-footer__word" aria-hidden="true" data-r="">
+      <p className="c-footer__word" aria-hidden="true" data-r="" dir="auto">
         {[...site.brand.name].map((ch, i) => <span key={i} style={v({ '--i': i })}>{ch}</span>)}
       </p>
       <div className="c-footer__cols">
         <div>
           <h3>{site.brand.tagline}</h3>
           <p>{site.brand.description}</p>
+          {site.footer?.text && <p className="c-footer__note">{site.footer.text}</p>}
         </div>
         <div>
-          <h3>Visitanos</h3>
+          <h3>{t('visitUs')}</h3>
           <p>{site.contact.address}</p>
-          {today && <p>Hoy: {today.h ? `${today.h.open} – ${today.h.close}` : 'cerrado'}</p>}
+          {showHours && today && <p>{t('todayHours', { h: today.h ? `${today.h.open} – ${today.h.close}` : t('closed') })}</p>}
         </div>
         <div>
-          <h3>Contacto</h3>
+          <h3>{t('contact')}</h3>
           {site.contact.phone && <p><a href={telHref(site.contact.phone)}>{site.contact.phone}</a></p>}
           {site.contact.email && <p><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></p>}
           {cat && <p><a href={cat} onClick={toCatalog(cat)} className="c-link">{site.catalog.label} <Icon n="arrow" size={14} /></a></p>}
+          {site.footer?.links?.map((l) => <p key={l.id}><a href={l.url} target={/^https?:/.test(l.url) ? '_blank' : undefined} rel="noopener noreferrer">{l.label}</a></p>)}
         </div>
         <div>
-          <h3>Seguinos</h3>
+          <h3>{t('followUs')}</h3>
           <div className="c-footer__social">
             {social.map((x) => <a key={x.n} href={x.href} target="_blank" rel="noopener noreferrer" aria-label={x.label}><Icon n={x.n} size={20} /></a>)}
           </div>
+          {site.contact.others?.map((o) => <p key={o.id}><a href={o.url} target="_blank" rel="noopener noreferrer">{o.name}</a></p>)}
         </div>
       </div>
       <div className="c-footer__bar">
         <span>© {new Date().getFullYear()} {site.brand.name}</span>
-        <button type="button" onClick={() => go('main')} className="c-link">Volver arriba ↑</button>
-        <span>Diseño · <a href="https://instagram.com/yair.rosenstein" target="_blank" rel="noopener noreferrer">RosenStudio</a></span>
+        <button type="button" onClick={() => go('main')} className="c-link">{t('backTop')} ↑</button>
+        <span>{t('design')} · <a href="https://instagram.com/yair.rosenstein" target="_blank" rel="noopener noreferrer">RosenStudio</a></span>
+        <AdminLink />
       </div>
     </footer>
   );
@@ -764,10 +787,11 @@ function Footer({ site, go, toCatalog }: { site: SiteContent; go: Go; toCatalog:
 
 function FloatingWhatsapp({ site }: { site: SiteContent }) {
   const { scrolled } = useScrollState(typeof window !== 'undefined' ? window.innerHeight * 0.8 : 600);
+  const { t } = useSiteUi();
   const wa = waHref(site);
   if (!wa) return null;
   return (
-    <a className={`c-fab${scrolled ? ' is-on' : ''}`} href={wa} target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp">
+    <a className={`c-fab${scrolled ? ' is-on' : ''}`} href={wa} target="_blank" rel="noopener noreferrer" aria-label={t('writeWhatsapp')}>
       <Icon n="whatsapp" size={24} />
     </a>
   );

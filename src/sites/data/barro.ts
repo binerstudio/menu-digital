@@ -1,11 +1,13 @@
-import type { SiteRecord } from '../types';
+import type { SiteContent, SiteRecord } from '../types';
 import { u } from './photos';
 
 /** Demo 3 · Plantilla editorial: estudio de cerámica, clases y encargos. */
 export const barro: SiteRecord = {
   id: 'site_barro',
   slug: 'barro',
-  content: {
+  businessId: 'biz_barro',
+  // Los ids de cada elemento los completa normalizeSite (las traducciones se guardan por id).
+  content: ({
     template: 'editorial',
     brand: {
       name: 'Barro',
@@ -30,6 +32,10 @@ export const barro: SiteRecord = {
       { open: '10:00', close: '20:00' }, { open: '10:00', close: '20:00' }, { open: '10:00', close: '20:00' },
       { open: '10:00', close: '21:00' }, { open: '10:00', close: '20:00' }, { open: '09:00', close: '15:00' }, null,
     ],
+    header: { showNav: true, showLanguages: true, cta: { label: 'Escribinos', action: 'whatsapp', visible: true } },
+    footer: { showHours: true, text: 'Taller abierto de martes a domingo.', links: [] },
+    languages: { enabled: ['he', 'es', 'en', 'fr', 'ar'], primary: 'es' },
+    design: {},
     catalog: { enabled: false, label: 'Ver catálogo' },
     seo: { title: 'Barro · Estudio de cerámica en Jaffa', description: 'Clases de torno, piezas de autor y vajilla a medida hechas a mano en Jaffa.' },
     sections: [
@@ -43,8 +49,8 @@ export const barro: SiteRecord = {
           { src: u('1590422749897-47036da0b0ff'), alt: 'Tazas de cerámica apiladas' },
           { src: u('1565193566173-7a0ee3dbe261'), alt: 'Jarrones de cerámica oscura' },
         ],
-        primaryCta: 'Reservar una clase',
-        secondaryCta: { label: 'Leer la historia', target: 'historia' },
+        primary: { label: 'Reservar una clase', action: 'whatsapp' },
+        secondary: { label: 'Leer la historia', action: 'section', target: 'historia' },
       },
       {
         id: 'historia', type: 'about', nav: 'Historia',
@@ -173,5 +179,5 @@ export const barro: SiteRecord = {
         ],
       },
     ],
-  },
+  } as unknown) as SiteContent,
 };

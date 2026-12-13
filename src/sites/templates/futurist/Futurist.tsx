@@ -15,9 +15,12 @@ import {
   finePointer, playTransition, reducedMotion, useActiveSection, useCountUp, useInView, useReveal, useScrollProgress, useScrollState,
 } from '../../shared/motion';
 import {
-  catalogHref, directionsHref, img, instagramHref, mapEmbed, mapQuery, navItems, openLabel, pad2, scrollToId, srcSet, telHref,
+  buttonLink, catalogHref, img, instagramHref, mapEmbed, mapLink, mapQuery, navItems, navVisible, openLabel, pad2, scrollToId, srcSet, telHref,
   visibleSections, waHref, weekRows,
 } from '../../shared/helpers';
+import type { SiteButton } from '../../types';
+import { AdminLink, LangSwitch, useSiteUi } from '../../SiteUi';
+import { numberLocale } from '../../i18n/strings';
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
 type Go = (id: string) => void;
@@ -25,10 +28,12 @@ type Go = (id: string) => void;
 export default function Futurist({ site }: TemplateProps) {
   const root = useRef<HTMLDivElement>(null);
   const sections = visibleSections(site);
+  const { t } = useSiteUi();
+  const fx = site.design?.effects ?? {};
   const bootKey = `ws-boot-${site.brand.name}`;
   const [boot, setBoot] = useState(() => {
     try {
-      return !reducedMotion() && !sessionStorage.getItem(bootKey);
+      return fx.intro !== false && !reducedMotion() && !sessionStorage.getItem(bootKey);
     } catch {
       return false;
     }
@@ -46,16 +51,16 @@ export default function Futurist({ site }: TemplateProps) {
 
   return (
     <div ref={root} className="futr">
-      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); scrollToId('main'); }}>Saltar al contenido</a>
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); scrollToId('main'); }}>{t('skip')}</a>
       {boot && <Boot name={site.brand.name} onDone={() => { try { sessionStorage.setItem(bootKey, '1'); } catch { /* */ } setBoot(false); }} />}
       <div className="f-bg" aria-hidden="true"><i className="f-orb f-orb--a" /><i className="f-orb f-orb--b" /></div>
-      <Cursor />
-      <TopBar site={site} toCatalog={toCatalog} />
+      {fx.cursor !== false && <Cursor />}
+      <TopBar site={site} go={go} toCatalog={toCatalog} />
       <main id="main">
-        {sections.map((s) => <SectionView key={s.id} s={s} site={site} go={go} ready={!boot} />)}
+        {sections.map((s) => <SectionView key={s.id} s={s} site={site} go={go} ready={!boot} toCatalog={toCatalog} />)}
       </main>
       <Footer site={site} go={go} toCatalog={toCatalog} />
-      <Dock site={site} go={go} />
+      {navVisible(site) && <Dock site={site} go={go} />}
     </div>
   );
 }
@@ -87,11 +92,11 @@ function useGlobalPointer(root: React.RefObject<HTMLDivElement | null>) {
 }
 
 const UNNUMBERED = ['hero', 'stats', 'reviews', 'contact'];
-function SectionView({ s, site, go, ready }: { s: SiteSection; site: SiteContent; go: Go; ready: boolean }) {
+function SectionView({ s, site, go, ready, toCatalog }: { s: SiteSection; site: SiteContent; go: Go; ready: boolean; toCatalog: (h: string) => (e: React.MouseEvent) => void }) {
   // Número de capítulo según el orden real de las secciones (el dueño puede reordenarlas).
   const n = visibleSections(site).filter((x) => !UNNUMBERED.includes(x.type)).indexOf(s) + 1 || undefined;
   switch (s.type) {
-    case 'hero': return <><Hero s={s} site={site} go={go} ready={ready} /><Bands site={site} /></>;
+    case 'hero': return <><Hero s={s} site={site} go={go} ready={ready} toCatalog={toCatalog} />{site.design?.effects?.marquee !== false && <Bands site={site} />}</>;
     case 'stats': return <Stats s={s} />;
     case 'about': return <About s={s} n={n} />;
     case 'services': return <Services s={s} site={site} n={n} />;
@@ -188,7 +193,7 @@ function Cursor() {
 }
 
 /** Botón magnético: se acerca al puntero (solo mouse). */
-function Magnetic({ children, className, href, onClick, external }: { children: React.ReactNode; className: string; href?: string; onClick?: () => void; external?: boolean }) {
+function Magnetic({ children, className, href, onClick, external }: { children: React.ReactNode; className: string; href?: string; onClick?: (e: React.MouseEvent) => void; external?: boolean }) {
   const ref = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
   const move = (e: RPointerEvent) => {
     if (e.pointerType !== 'mouse' || reducedMotion()) return;
@@ -203,11 +208,42 @@ function Magnetic({ children, className, href, onClick, external }: { children: 
   };
   if (href)
     return (
-      <a ref={ref} className={className} href={href} onPointerMove={move} onPointerLeave={leave} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      <a ref={ref} className={className} href={href} onClick={onClick} onPointerMove={move} onPointerLeave={leave} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
         {children}
       </a>
     );
   return <button ref={ref} type="button" className={className} onClick={onClick} onPointerMove={move} onPointerLeave={leave}>{children}</button>;
+}
+
+/** Botón magnético con destino configurable desde el panel. */
+function MagLink({ site, b, className, go, toCatalog, icon = 'arrow' }: { site: SiteContent; b?: SiteButton; className: string; go: Go; toCatalog: (h: string) => (e: React.MouseEvent) => void; icon?: 'arrow' | 'arrowDown' }) {
+  const l = buttonLink(site, b);
+  if (!l || !b) return null;
+  const onClick = l.section ? (e: React.MouseEvent) => { e.preventDefault(); go(l.section!); } : l.catalog ? toCatalog(l.href) : undefined;
+  return <Magnetic className={className} href={l.href} external={l.external} onClick={onClick}><span>{b.label}</span><Icon n={l.section ? 'arrowDown' : icon} size={18} /></Magnetic>;
+}
+
+/** Indicador que se desliza de un botón a otro (funciona igual en LTR y RTL). */
+function useSlidingIndicator(container: React.RefObject<HTMLElement | null>, active: string, center = false) {
+  const prev = useRef<DOMRect | null>(null);
+  useLayoutEffect(() => {
+    const box = container.current;
+    const ind = box?.querySelector<HTMLElement>('.f-ind');
+    if (!box || !ind) return;
+    const now = ind.getBoundingClientRect();
+    const p = prev.current;
+    if (p && now.width && !reducedMotion()) {
+      ind.animate(
+        [{ transform: `translateX(${p.left - now.left}px) scaleX(${p.width / now.width})`, transformOrigin: 'left' }, { transform: 'none', transformOrigin: 'left' }],
+        { duration: 550, easing: 'cubic-bezier(.16,1,.3,1)' },
+      );
+    }
+    prev.current = now;
+    if (center) {
+      const b = box.getBoundingClientRect();
+      box.scrollBy({ left: now.left + now.width / 2 - (b.left + b.width / 2), behavior: reducedMotion() ? 'auto' : 'smooth' });
+    }
+  }, [active, container, center]);
 }
 
 /* ───────── Barra superior y dock ───────── */
@@ -219,9 +255,8 @@ function Pulse() {
   );
 }
 
-function TopBar({ site, toCatalog }: { site: SiteContent; toCatalog: (h: string) => (e: React.MouseEvent) => void }) {
+function TopBar({ site, go, toCatalog }: { site: SiteContent; go: Go; toCatalog: (h: string) => (e: React.MouseEvent) => void }) {
   const { scrolled } = useScrollState(30);
-  const wa = waHref(site);
   const cat = catalogHref(site.catalog);
   return (
     <header className={`f-top${scrolled ? ' is-scrolled' : ''}`}>
@@ -231,7 +266,8 @@ function TopBar({ site, toCatalog }: { site: SiteContent; toCatalog: (h: string)
       </a>
       <div className="f-top__right">
         {cat && <a className="f-chip" href={cat} onClick={toCatalog(cat)}>{site.catalog.label}</a>}
-        {wa && <Magnetic className="f-btn f-btn--sm" href={wa} external><span>Clase gratis</span><Icon n="arrow" size={16} /></Magnetic>}
+        <LangSwitch className="f-lang" />
+        <MagLink site={site} b={site.header?.cta} go={go} toCatalog={toCatalog} className="f-btn f-btn--sm f-top__cta" />
       </div>
     </header>
   );
@@ -241,24 +277,17 @@ function Dock({ site, go }: { site: SiteContent; go: Go }) {
   const items = navItems(site);
   const active = useActiveSection(items.map((i) => i.id));
   const bar = useRef<HTMLDivElement>(null);
-  const [ind, setInd] = useState({ x: 0, w: 0 });
+  const { t } = useSiteUi();
   const { scrolled } = useScrollState(typeof window !== 'undefined' ? window.innerHeight * 0.6 : 400);
-  useLayoutEffect(() => {
-    const el = bar.current?.querySelector<HTMLElement>(`[data-id="${active}"]`);
-    if (!el || !bar.current) return;
-    setInd({ x: el.offsetLeft, w: el.offsetWidth });
-    const sc = bar.current;
-    const target = el.offsetLeft - sc.clientWidth / 2 + el.offsetWidth / 2;
-    sc.scrollTo({ left: target, behavior: reducedMotion() ? 'auto' : 'smooth' });
-  }, [active]);
+  useSlidingIndicator(bar, active, true);
   if (!items.length) return null;
   return (
-    <nav className={`f-dock${scrolled ? ' is-on' : ''}`} aria-label="Secciones">
+    <nav className={`f-dock${scrolled ? ' is-on' : ''}`} aria-label={t('sections')}>
       <div ref={bar} className="f-dock__bar">
-        <span className="f-dock__ind" style={v({ '--x': `${ind.x}px`, '--w': `${ind.w}px` })} aria-hidden="true" />
         {items.map((it) => (
           <button key={it.id} type="button" data-id={it.id} className={active === it.id ? 'is-on' : ''} aria-current={active === it.id} onClick={() => go(it.id)}>
-            {it.label}
+            {active === it.id && <i className="f-ind" aria-hidden="true" />}
+            <span>{it.label}</span>
           </button>
         ))}
       </div>
@@ -268,24 +297,27 @@ function Dock({ site, go }: { site: SiteContent; go: Go }) {
 
 /* ───────── Encabezados con texto que se "decodifica" ───────── */
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>#*+';
+const HEBREW = 'אבגדהוזחטיכלמנסעפצקרשת0123456789/#*+';
 function Scramble({ text, className, as: Tag = 'h2' }: { text: string; className?: string; as?: 'h1' | 'h2' | 'h3' }) {
   const [ref, inView] = useInView<HTMLHeadingElement>();
   const [out, setOut] = useState(text);
+  const { locale } = useSiteUi();
   useEffect(() => {
-    if (!inView || reducedMotion()) return setOut(text);
+    if (!inView || reducedMotion() || locale === 'ar') return setOut(text);
+    const GL = locale === 'he' ? HEBREW : GLYPHS;
     let frame = 0;
     let raf = 0;
     const total = 26;
     const step = () => {
       frame++;
       const k = frame / total;
-      setOut([...text].map((ch, i) => (ch === ' ' || i / text.length < k ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join(''));
+      setOut([...text].map((ch, i) => (ch === ' ' || i / text.length < k ? ch : GL[(Math.random() * GL.length) | 0])).join(''));
       if (frame < total) raf = requestAnimationFrame(step);
       else setOut(text);
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [inView, text]);
+  }, [inView, text, locale]);
   return <Tag ref={ref} className={className} aria-label={text}><span aria-hidden="true">{out}</span></Tag>;
 }
 
@@ -310,16 +342,18 @@ function Clock() {
 }
 
 function Letters({ text, delay = 0 }: { text: string; delay?: number }) {
+  const { locale } = useSiteUi();
+  const parts = locale === 'ar' ? text.split(/(\s+)/).filter(Boolean) : [...text];
   return (
     <>
-      {[...text].map((ch, i) => (
-        <span key={i} className="f-ch" style={v({ '--i': i + delay })}>{ch === ' ' ? '\u00A0' : ch}</span>
+      {parts.map((ch, i) => (
+        <span key={i} className="f-ch" style={v({ '--i': i + delay })}>{/^\s+$/.test(ch) ? '\u00A0' : ch}</span>
       ))}
     </>
   );
 }
 
-function Hero({ s, site, go, ready }: { s: SectionOf<'hero'>; site: SiteContent; go: Go; ready: boolean }) {
+function Hero({ s, site, go, ready, toCatalog }: { s: SectionOf<'hero'>; site: SiteContent; go: Go; ready: boolean; toCatalog: (h: string) => (e: React.MouseEvent) => void }) {
   const [w, setW] = useState(0);
   const [im, setIm] = useState(0);
   const card = useRef<HTMLDivElement>(null);
@@ -348,7 +382,6 @@ function Hero({ s, site, go, ready }: { s: SectionOf<'hero'>; site: SiteContent;
     card.current?.style.removeProperty('--rx');
     card.current?.style.removeProperty('--ry');
   };
-  const wa = waHref(site);
   return (
     <section id={s.id} className={`f-hero${ready ? ' is-ready' : ''}`} data-p="">
       <div className="f-hero__meta f-mono">
@@ -356,25 +389,26 @@ function Hero({ s, site, go, ready }: { s: SectionOf<'hero'>; site: SiteContent;
         <span className="f-hero__clock">{site.contact.city?.toUpperCase().slice(0, 3) || 'LOC'} <Clock /></span>
       </div>
       <h1 className="f-hero__title" aria-label={`${s.title}${words.length ? `: ${words.join(', ')}` : ''}`}>
-        <span className="f-line" aria-hidden="true"><Letters text={first} /></span>
+        <span className="f-line" aria-hidden="true" dir="auto"><Letters text={first} /></span>
         {words.length > 0 && (
-          <span className="f-line f-line--words" aria-hidden="true">
+          <span className="f-line f-line--words" aria-hidden="true" dir="auto">
             {words.map((x, k) => <span key={x} className={`f-word${k === w ? ' is-on' : ''}`}>{x}</span>)}
           </span>
         )}
-        {rest.length > 0 && <span className="f-line f-line--out" aria-hidden="true"><Letters text={rest.join(' ')} delay={first.length} /></span>}
+        {rest.length > 0 && <span className="f-line f-line--out" aria-hidden="true" dir="auto"><Letters text={rest.join(' ')} delay={first.length} /></span>}
       </h1>
       <div className="f-hero__grid">
         <div className="f-hero__copy">
           <p className="f-lead">{s.subtitle}</p>
           <div className="f-hero__ctas">
-            {wa && s.primaryCta && <Magnetic className="f-btn" href={wa} external><span>{s.primaryCta}</span><Icon n="arrow" size={18} /></Magnetic>}
-            {s.secondaryCta && <Magnetic className="f-btn f-btn--ghost" onClick={() => go(s.secondaryCta!.target)}><span>{s.secondaryCta.label}</span><Icon n="arrowDown" size={18} /></Magnetic>}
+            <MagLink site={site} b={s.primary} go={go} toCatalog={toCatalog} className="f-btn" />
+            <MagLink site={site} b={s.secondary} go={go} toCatalog={toCatalog} className="f-btn f-btn--ghost" />
           </div>
         </div>
         <div className="f-hero__visual" onPointerMove={tilt} onPointerLeave={untilt}>
-          <div ref={card} className="f-card3d" data-cursor="PULSO">
-            {s.images.map((x, k) => (
+          <div ref={card} className="f-card3d" data-cursor={site.brand.name.toUpperCase().slice(0, 8)}>
+            {s.video && <video className="is-on" src={s.video} poster={s.images[0] ? img(s.images[0].src, 900, 1100) : undefined} autoPlay muted loop playsInline aria-hidden="true" />}
+            {!s.video && s.images.map((x, k) => (
               <img key={x.src + k} src={img(x.src, 900, 1100)} alt={k === 0 ? x.alt : ''} className={k === im ? 'is-on' : ''} loading={k === 0 ? 'eager' : 'lazy'} fetchPriority={k === 0 ? 'high' : 'low'} />
             ))}
             <i className="f-card3d__glare" aria-hidden="true" />
@@ -424,7 +458,8 @@ function Bands({ site }: { site: SiteContent }) {
 
 /* ───────── Cifras con anillos ───────── */
 function StatCard({ it, run, k }: { it: SectionOf<'stats'>['items'][number]; run: boolean; k: number }) {
-  const val = useCountUp(it.value, run, it.decimals ?? 0, 1400);
+  const { locale } = useSiteUi();
+  const val = useCountUp(it.value, run, it.decimals ?? 0, 1400, numberLocale(locale));
   const frac = it.suffix?.includes('%') ? it.value / 100 : it.value <= 5 && it.decimals ? it.value / 5 : 0.78;
   return (
     <li className="f-stat" style={v({ '--i': k, '--f': run ? frac : 0 })}>
@@ -437,7 +472,7 @@ function StatCard({ it, run, k }: { it: SectionOf<'stats'>['items'][number]; run
 function Stats({ s }: { s: SectionOf<'stats'> }) {
   const [ref, inView] = useInView<HTMLUListElement>();
   return (
-    <section id={s.id} className="f-stats" aria-label={s.title ?? 'Cifras'}>
+    <section id={s.id} className="f-stats" aria-label={s.title ?? useSiteUi().t('stats')}>
       <ul ref={ref} className={`f-stats__grid${inView ? ' in' : ''}`}>
         {s.items.map((it, k) => <StatCard key={k} it={it} run={inView} k={k} />)}
       </ul>
@@ -461,10 +496,10 @@ function About({ s, n }: { s: SectionOf<'about'>; n?: number }) {
           {s.quote && <blockquote className="f-quote" data-r="">{s.quote}{s.signature && <cite>— {s.signature}</cite>}</blockquote>}
         </div>
         {s.images[0] && (
-          <figure className="f-about__img" data-r="" data-cursor="LAB">
+          <figure className="f-about__img" data-r="">
             <img src={img(s.images[0].src, 1000, 800)} srcSet={srcSet(s.images[0].src, [500, 1000, 1400], 0.8)} sizes="(min-width: 900px) 45vw, 92vw" alt={s.images[0].alt} loading="lazy" />
             <i className="f-about__scan" aria-hidden="true" />
-            <figcaption className="f-mono">IMG_01 · {s.images[0].alt}</figcaption>
+            <figcaption className="f-mono">IMG_01</figcaption>
           </figure>
         )}
       </div>
@@ -476,12 +511,9 @@ function About({ s, n }: { s: SectionOf<'about'>; n?: number }) {
 function Services({ s, site, n }: { s: SectionOf<'services'>; site: SiteContent; n?: number }) {
   const cats = useMemo(() => [...new Set(s.items.map((i) => i.category).filter(Boolean) as string[])], [s.items]);
   const [cat, setCat] = useState('');
+  const { t } = useSiteUi();
   const tabs = useRef<HTMLDivElement>(null);
-  const [ind, setInd] = useState({ x: 0, w: 0 });
-  useLayoutEffect(() => {
-    const el = tabs.current?.querySelector<HTMLElement>('.is-on');
-    if (el) setInd({ x: el.offsetLeft, w: el.offsetWidth });
-  }, [cat, cats.length]);
+  useSlidingIndicator(tabs, cat);
   const list = s.items.filter((i) => !cat || i.category === cat);
   const glow = (e: RPointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse') return;
@@ -495,15 +527,14 @@ function Services({ s, site, n }: { s: SectionOf<'services'>; site: SiteContent;
     <section id={s.id} className="f-services">
       <Head s={s} n={n} />
       {cats.length > 1 && (
-        <div ref={tabs} className="f-tabs" role="tablist" aria-label="Filtrar">
-          <span className="f-tabs__ind" style={v({ '--x': `${ind.x}px`, '--w': `${ind.w}px` })} aria-hidden="true" />
-          <button type="button" role="tab" aria-selected={!cat} className={!cat ? 'is-on' : ''} onClick={() => setCat('')}>Todos</button>
-          {cats.map((c) => <button key={c} type="button" role="tab" aria-selected={cat === c} className={cat === c ? 'is-on' : ''} onClick={() => setCat(c)}>{c}</button>)}
+        <div ref={tabs} className="f-tabs" role="tablist" aria-label={t('filter')}>
+          <button type="button" role="tab" aria-selected={!cat} className={!cat ? 'is-on' : ''} onClick={() => setCat('')}>{!cat && <i className="f-ind" aria-hidden="true" />}<span>{t('all')}</span></button>
+          {cats.map((c) => <button key={c} type="button" role="tab" aria-selected={cat === c} className={cat === c ? 'is-on' : ''} onClick={() => setCat(c)}>{cat === c && <i className="f-ind" aria-hidden="true" />}<span>{c}</span></button>)}
         </div>
       )}
       <ul className="f-progs" onPointerMove={glow} key={cat}>
         {list.map((it, k) => {
-          const wa = waHref(site, [['', `Me interesa: ${it.name}`]]);
+          const wa = waHref(site, [['', t('interest', { x: it.name })]]);
           return (
             <li key={it.id} className="f-prog" style={v({ '--i': k })}>
               {it.image && <div className="f-prog__img"><img src={img(it.image.src, 700, 460)} alt={it.image.alt} loading="lazy" /></div>}
@@ -567,12 +598,13 @@ function Process({ s, n }: { s: SectionOf<'process'>; n?: number }) {
 
 /* ───────── Planes ───────── */
 function Pricing({ s, site, n }: { s: SectionOf<'pricing'>; site: SiteContent; n?: number }) {
+  const { t } = useSiteUi();
   return (
     <section id={s.id} className="f-pricing">
       <Head s={s} n={n} />
       <ul className="f-plans">
         {s.plans.map((p, k) => {
-          const wa = waHref(site, [['', `Me interesa el plan ${p.name} (${p.price} ${p.period})`]]);
+          const wa = waHref(site, [['', `${t('interestPlan', { x: p.name })} (${p.price} ${p.period})`]]);
           return (
             <li key={k} className={`f-plan${p.highlight ? ' is-hl' : ''}`} data-r="" style={v({ '--i': k })}>
               <div className="f-plan__in">
@@ -581,7 +613,7 @@ function Pricing({ s, site, n }: { s: SectionOf<'pricing'>; site: SiteContent; n
                 {p.description && <p className="f-plan__desc">{p.description}</p>}
                 <p className="f-plan__price">{p.price}<em>{p.period}</em></p>
                 <ul>{p.features.map((f) => <li key={f}><Icon n="check" size={15} />{f}</li>)}</ul>
-                {wa && <a className={`f-btn${p.highlight ? '' : ' f-btn--ghost'}`} href={wa} target="_blank" rel="noopener noreferrer"><span>Elegir {p.name}</span><Icon n="arrow" size={16} /></a>}
+                {wa && <a className={`f-btn${p.highlight ? '' : ' f-btn--ghost'}`} href={wa} target="_blank" rel="noopener noreferrer"><span>{t('choose', { x: p.name })}</span><Icon n="arrow" size={16} /></a>}
               </div>
             </li>
           );
@@ -595,29 +627,30 @@ function Pricing({ s, site, n }: { s: SectionOf<'pricing'>; site: SiteContent; n
 /* ───────── Equipo: tarjetas que giran ───────── */
 function Team({ s, n }: { s: SectionOf<'team'>; n?: number }) {
   const [flip, setFlip] = useState<number | null>(null);
+  const { t } = useSiteUi();
   return (
     <section id={s.id} className="f-team">
       <Head s={s} n={n} />
       <ul className="f-coaches">
         {s.items.map((m, k) => (
           <li key={k} data-r="" style={v({ '--i': k })}>
-            <button type="button" className={`f-coach${flip === k ? ' is-flipped' : ''}`} aria-pressed={flip === k} onClick={() => setFlip(flip === k ? null : k)} data-cursor="GIRAR">
+            <button type="button" className={`f-coach${flip === k ? ' is-flipped' : ''}`} aria-pressed={flip === k} onClick={() => setFlip(flip === k ? null : k)} data-cursor={t('flip')}>
               <span className="f-coach__front">
                 <span className="f-coach__img"><img src={img(m.image.src, 600, 760)} alt={m.image.alt} loading="lazy" /><img src={img(m.image.src, 600, 760)} alt="" aria-hidden="true" loading="lazy" className="f-coach__ghost" /></span>
                 <span className="f-coach__name">{m.name}</span>
                 <span className="f-mono f-coach__role">{m.role}</span>
               </span>
               <span className="f-coach__back">
-                <span className="f-mono">// PERFIL</span>
+                <span className="f-mono">// {t('profile')}</span>
                 <strong>{m.name}</strong>
                 <span>{m.bio}</span>
-                <span className="f-mono f-coach__hint">Tocá para volver</span>
+                <span className="f-mono f-coach__hint">{t('flipBack')}</span>
               </span>
             </button>
           </li>
         ))}
       </ul>
-      <p className="f-note f-mono">Tocá una tarjeta para ver el perfil.</p>
+      <p className="f-note f-mono">{t('flipHint')}</p>
     </section>
   );
 }
@@ -626,18 +659,21 @@ function Team({ s, n }: { s: SectionOf<'team'>; n?: number }) {
 function Gallery({ s, n }: { s: SectionOf<'gallery'>; n?: number }) {
   const track = useRef<HTMLDivElement>(null);
   const [cur, setCur] = useState(0);
+  const { t: tr } = useSiteUi();
   useEffect(() => {
     const t = track.current;
     if (!t) return;
     let raf = 0;
     const update = () => {
       raf = 0;
-      const mid = t.scrollLeft + t.clientWidth / 2;
+      const box = t.getBoundingClientRect();
+      const mid = box.left + box.width / 2;
       let best = 0;
       let bestD = Infinity;
       [...t.children].forEach((c, k) => {
         const el = c as HTMLElement;
-        const center = el.offsetLeft + el.offsetWidth / 2;
+        const r = el.getBoundingClientRect();
+        const center = r.left + r.width / 2;
         const d = (center - mid) / (t.clientWidth / 1.4);
         el.style.setProperty('--d', Math.max(-1, Math.min(1, d)).toFixed(3));
         el.style.zIndex = String(100 - Math.round(Math.min(1, Math.abs(d)) * 100));
@@ -664,12 +700,14 @@ function Gallery({ s, n }: { s: SectionOf<'gallery'>; n?: number }) {
     const t = track.current;
     const el = t?.children[k] as HTMLElement | undefined;
     if (!t || !el) return;
-    t.scrollTo({ left: el.offsetLeft - t.clientWidth / 2 + el.offsetWidth / 2, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    const box = t.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    t.scrollBy({ left: r.left + r.width / 2 - (box.left + box.width / 2), behavior: reducedMotion() ? 'auto' : 'smooth' });
   };
   return (
     <section id={s.id} className="f-gallery">
       <Head s={s} n={n} />
-      <div ref={track} className="f-flow" data-cursor="ARRASTRÁ" tabIndex={0} aria-label="Galería: deslizá para ver más">
+      <div ref={track} className="f-flow" data-cursor={tr('drag')} tabIndex={0} aria-label={tr('dragHint')}>
         {s.items.map((it, k) => (
           <figure key={k} className={k === cur ? 'is-on' : ''}>
             <img src={img(it.src, 800, 1000)} alt={it.alt} loading="lazy" />
@@ -678,9 +716,9 @@ function Gallery({ s, n }: { s: SectionOf<'gallery'>; n?: number }) {
         ))}
       </div>
       <div className="f-flow__nav">
-        <button type="button" onClick={() => goTo(Math.max(0, cur - 1))} aria-label="Anterior"><Icon n="arrow" size={18} className="f-flip" /></button>
+        <button type="button" onClick={() => goTo(Math.max(0, cur - 1))} aria-label={tr('prev')}><Icon n="arrow" size={18} className="f-flip" /></button>
         <span className="f-mono">{pad2(cur + 1)} / {pad2(s.items.length)}</span>
-        <button type="button" onClick={() => goTo(Math.min(s.items.length - 1, cur + 1))} aria-label="Siguiente"><Icon n="arrow" size={18} /></button>
+        <button type="button" onClick={() => goTo(Math.min(s.items.length - 1, cur + 1))} aria-label={tr('next')}><Icon n="arrow" size={18} /></button>
       </div>
     </section>
   );
@@ -716,14 +754,15 @@ function Testimonials({ s, n }: { s: SectionOf<'testimonials'>; n?: number }) {
 function Reviews({ s, site }: { s: SectionOf<'reviews'>; site: SiteContent }) {
   const url = site.contact.reviewsUrl?.trim();
   const [ref, inView] = useInView<HTMLDivElement>();
-  const score = useCountUp(site.contact.rating ?? 5, inView, 1, 1200);
+  const { t, locale } = useSiteUi();
+  const score = useCountUp(site.contact.rating ?? 5, inView, 1, 1200, numberLocale(locale));
   return (
     <section id={s.id} className="f-reviews">
       <div ref={ref} className={`f-reviews__box${inView ? ' in' : ''}`}>
         <div className="f-reviews__score">
           <strong>{score}</strong>
           <Stars value={5} size={20} className="f-stars" />
-          {site.contact.reviewCount ? <span className="f-mono">{site.contact.reviewCount} reseñas en Google</span> : null}
+          {site.contact.reviewCount ? <span className="f-mono">{t('reviewsOnGoogle', { n: site.contact.reviewCount })}</span> : null}
         </div>
         <div className="f-reviews__copy">
           {s.title && <h2 className="f-title f-title--sm">{s.title}</h2>}
@@ -742,7 +781,7 @@ function Faq({ s, n }: { s: SectionOf<'faq'>; n?: number }) {
     <section id={s.id} className="f-faq">
       <Head s={s} n={n} />
       <div className="f-term" data-r="">
-        <div className="f-term__bar" aria-hidden="true"><i /><i /><i /><span className="f-mono">preguntas.sh</span></div>
+        <div className="f-term__bar" aria-hidden="true"><i /><i /><i /><span className="f-mono">faq.sh</span></div>
         <ul>
           {s.items.map((f, k) => (
             <li key={k} className={open === k ? 'is-open' : ''}>
@@ -766,13 +805,14 @@ const toH = (t: string) => {
 };
 function Location({ s, site, n }: { s: SectionOf<'location'>; site: SiteContent; n?: number }) {
   const q = mapQuery(site);
-  const status = openLabel(site.hours);
+  const { t, locale } = useSiteUi();
+  const status = openLabel(site.hours, t, locale);
   return (
     <section id={s.id} className="f-location">
       <Head s={s} n={n} />
       <div className="f-location__grid">
         <div className="f-map" data-r="">
-          {q && <iframe src={mapEmbed(q)} title={`Mapa: ${site.contact.address}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}
+          {q && <iframe src={mapEmbed(q, locale)} title={site.contact.address} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}
           <i className="f-map__grid" aria-hidden="true" />
           <i className="f-map__pin" aria-hidden="true" />
           <span className="f-map__coords f-mono" aria-hidden="true">{site.contact.address.toUpperCase()}</span>
@@ -781,8 +821,8 @@ function Location({ s, site, n }: { s: SectionOf<'location'>; site: SiteContent;
           {s.text && <p className="f-lead">{s.text}</p>}
           <p className="f-addr"><Icon n="pin" size={18} />{site.contact.address}</p>
           {status && <p className={`f-status f-mono${status.open ? ' is-open' : ''}`}><i />{status.text}</p>}
-          <div className="f-week" role="table" aria-label="Horarios">
-            {weekRows(site.hours).map((r) => {
+          <div className="f-week" role="table" aria-label={t('hours')}>
+            {weekRows(site.hours, locale).map((r) => {
               const o = r.h ? toH(r.h.open) : 0;
               let c = r.h ? toH(r.h.close) : 0;
               if (r.h && c <= o) c = 24;
@@ -792,13 +832,13 @@ function Location({ s, site, n }: { s: SectionOf<'location'>; site: SiteContent;
                   <span role="cell" className="f-week__track">
                     {r.h && <i style={v({ '--a': o / 24, '--b': (c - o) / 24 })} />}
                   </span>
-                  <span role="cell" className="f-mono f-week__txt">{r.h ? `${r.h.open}–${r.h.close}` : 'Cerrado'}</span>
+                  <span role="cell" className="f-mono f-week__txt">{r.h ? `${r.h.open}–${r.h.close}` : t('closed')}</span>
                 </div>
               );
             })}
             <div className="f-week__scale f-mono" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
           </div>
-          {q && <a className="f-btn f-btn--ghost" href={directionsHref(q)} target="_blank" rel="noopener noreferrer"><span>Cómo llegar</span><Icon n="external" size={16} /></a>}
+          {q && <a className="f-btn f-btn--ghost" href={mapLink(site)} target="_blank" rel="noopener noreferrer"><span>{t('directions')}</span><Icon n="external" size={16} /></a>}
         </div>
       </div>
     </section>
@@ -808,6 +848,7 @@ function Location({ s, site, n }: { s: SectionOf<'location'>; site: SiteContent;
 /* ───────── Contacto: cuestionario que arma el mensaje ───────── */
 function Contact({ s, site }: { s: SectionOf<'contact'>; site: SiteContent }) {
   const qs = s.questions ?? [];
+  const { t } = useSiteUi();
   const [step, setStep] = useState(0);
   const [ans, setAns] = useState<string[]>([]);
   const done = step >= qs.length;
@@ -836,12 +877,12 @@ function Contact({ s, site }: { s: SectionOf<'contact'>; site: SiteContent }) {
                     <button key={o} type="button" className={ans[step] === o ? 'is-on' : ''} aria-pressed={ans[step] === o} onClick={() => pick(step, o)}>{o}</button>
                   ))}
                 </div>
-                {step > 0 && <button type="button" className="f-quiz__back f-mono" onClick={() => setStep(step - 1)}>← Volver</button>}
+                {step > 0 && <button type="button" className="f-quiz__back f-mono" onClick={() => setStep(step - 1)}>{t('back')}</button>}
               </fieldset>
             ) : (
               <div className="f-quiz__done">
                 <ul className="f-mono">{qs.map((q, k) => <li key={k}><span>{q.label}</span> {ans[k]}</li>)}</ul>
-                <button type="button" className="f-quiz__back f-mono" onClick={() => { setAns([]); setStep(0); }}>↺ Empezar de nuevo</button>
+                <button type="button" className="f-quiz__back f-mono" onClick={() => { setAns([]); setStep(0); }}>↺ {t('restart')}</button>
               </div>
             )}
           </div>
@@ -849,7 +890,7 @@ function Contact({ s, site }: { s: SectionOf<'contact'>; site: SiteContent }) {
         {wa && (done || qs.length === 0) && (
           <a className="f-btn f-btn--lg" href={wa} target="_blank" rel="noopener noreferrer"><Icon n="whatsapp" size={20} /><span>{s.button}</span></a>
         )}
-        <p className="f-note f-mono">Se abre WhatsApp con tu mensaje listo: lo revisás y lo enviás vos.</p>
+        <p className="f-note f-mono">{t('waNote')}</p>
         <div className="f-contact__alt">
           {site.contact.phone && <a href={telHref(site.contact.phone)}><Icon n="phone" size={16} />{site.contact.phone}</a>}
           {site.contact.email && <a href={`mailto:${site.contact.email}`}><Icon n="mail" size={16} />{site.contact.email}</a>}
@@ -862,8 +903,10 @@ function Contact({ s, site }: { s: SectionOf<'contact'>; site: SiteContent }) {
 
 /* ───────── Pie ───────── */
 function Footer({ site, go, toCatalog }: { site: SiteContent; go: Go; toCatalog: (h: string) => (e: React.MouseEvent) => void }) {
+  const { t, locale } = useSiteUi();
   const items = navItems(site);
   const cat = catalogHref(site.catalog);
+  const today = weekRows(site.hours, locale).find((r) => r.today);
   return (
     <footer className="f-footer">
       <p className="f-footer__word" aria-hidden="true" data-cursor="">{site.brand.name}</p>
@@ -871,26 +914,31 @@ function Footer({ site, go, toCatalog }: { site: SiteContent; go: Go; toCatalog:
         <div>
           <p className="f-mono f-footer__h">// {site.brand.tagline}</p>
           <p>{site.brand.description}</p>
+          {site.footer?.text && <p className="f-footer__note">{site.footer.text}</p>}
+          {site.footer?.showHours !== false && today && <p className="f-mono f-footer__today">{t('todayHours', { h: today.h ? `${today.h.open}–${today.h.close}` : t('closed') })}</p>}
         </div>
-        <nav aria-label="Secciones del pie">
-          <p className="f-mono f-footer__h">// Secciones</p>
+        <nav aria-label={t('sections')}>
+          <p className="f-mono f-footer__h">// {t('sections')}</p>
           <ul>{items.map((i) => <li key={i.id}><button type="button" onClick={() => go(i.id)}>{i.label}</button></li>)}</ul>
         </nav>
         <div>
-          <p className="f-mono f-footer__h">// Contacto</p>
+          <p className="f-mono f-footer__h">// {t('contact')}</p>
           <ul>
             {site.contact.phone && <li><a href={telHref(site.contact.phone)}>{site.contact.phone}</a></li>}
             {site.contact.email && <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>}
             {site.contact.instagram && <li><a href={instagramHref(site.contact.instagram)} target="_blank" rel="noopener noreferrer">Instagram</a></li>}
             {site.contact.tiktok && <li><a href={`https://tiktok.com/@${site.contact.tiktok}`} target="_blank" rel="noopener noreferrer">TikTok</a></li>}
             {cat && <li><a href={cat} onClick={toCatalog(cat)}>{site.catalog.label}</a></li>}
+            {site.contact.others?.map((o) => <li key={o.id}><a href={o.url} target="_blank" rel="noopener noreferrer">{o.name}</a></li>)}
+            {site.footer?.links?.map((l) => <li key={l.id}><a href={l.url} target={/^https?:/.test(l.url) ? '_blank' : undefined} rel="noopener noreferrer">{l.label}</a></li>)}
           </ul>
         </div>
       </div>
       <div className="f-footer__bar f-mono">
-        <span><i className="f-live" />SYSTEM ONLINE · <Clock /></span>
+        <span><i className="f-live" />{t('online')} · <Clock /></span>
         <span>© {new Date().getFullYear()} {site.brand.name}</span>
-        <span>Diseño · <a href="https://instagram.com/yair.rosenstein" target="_blank" rel="noopener noreferrer">RosenStudio</a></span>
+        <span>{t('design')} · <a href="https://instagram.com/yair.rosenstein" target="_blank" rel="noopener noreferrer">RosenStudio</a></span>
+        <AdminLink className="f-mono" />
       </div>
     </footer>
   );

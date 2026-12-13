@@ -1,15 +1,25 @@
 /**
- * Punto de entrada de las páginas web (/w/<slug>). Se descarga aparte del menú:
- * los menús no cargan nada de este código.
- *  1. Busca el sitio por slug en el repositorio.
- *  2. Carga la hoja de estilos y las tipografías de su plantilla.
- *  3. Aplica los colores de la marca y dibuja la plantilla.
+ * Punto de entrada de las páginas web (/w/<slug>). Se descarga aparte del menú.
+ *  - /w/<slug>          → página pública (idioma del visitante, traducciones, plantilla).
+ *  - /w/<slug>/admin…   → panel privado del dueño (otro archivo que se descarga aparte).
+ *  - /w/<slug>?preview=1 dentro del panel → vista previa del borrador en vivo.
  */
-import { Suspense, useEffect, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import type { Locale } from '@/domain/types';
+import { LOCALE_META, readLocalePref, writeLocalePref } from '@/i18n';
+import { config } from '@/config/env';
 import { navigate } from '@/app/router';
 import { siteRepository, DEMO_SITES } from './repository';
-import { TEMPLATE_COMPONENTS, TEMPLATE_FONTS } from './registry';
-import { SITE_TEMPLATES, type SiteContent, type SiteRecord } from './types';
+import { TEMPLATE_COMPONENTS, fontPair } from './registry';
+import { SITE_TEMPLATES, siteDefaultLocale, siteLanguages, type SiteContent, type SiteRecord } from './types';
+import { normalizeSite } from './normalize';
+import { localizeSite } from './i18n/fields';
+import { fetchRuntime, missingFor, withRuntime } from './i18n/runtime';
+import { siteT } from './i18n/strings';
+import { publicView, scrollToId } from './shared/helpers';
+import { SiteUiContext, TranslatingNote } from './SiteUi';
+
+const SiteAdmin = lazy(() => import('./admin/SiteAdmin'));
 
 type State = { status: 'loading' } | { status: 'ready'; site: SiteRecord } | { status: 'missing'; slug: string };
 
@@ -39,86 +49,183 @@ function ensureLink(href: string, id: string): Promise<void> {
   });
 }
 
-async function loadAssets(c: SiteContent) {
-  const fonts = TEMPLATE_FONTS[c.template];
-  ensureLink(c.brand.fonts?.googleUrl || fonts.url, 'site-fonts'); // las fuentes no bloquean el dibujo
+export async function loadSiteAssets(c: SiteContent) {
+  ensureLink(fontPair(c).url, 'site-fonts');
   const css = cssFor(c.template);
   if (css) await ensureLink(css, 'site-css');
 }
 
-function brandVars(c: SiteContent): CSSProperties {
-  const f = TEMPLATE_FONTS[c.template];
+const SCALE = { s: 0.92, m: 1, l: 1.1 };
+const SPACE = { compact: 0.75, normal: 1, airy: 1.25 };
+const RADIUS = { square: '0px', soft: '10px', round: '22px' };
+const BTN = { pill: '999px', rounded: '12px', square: '0px' };
+
+/** Variables CSS de la marca y del diseño elegido en el panel (con límites cerrados). */
+export function brandVars(c: SiteContent): CSSProperties {
+  const f = fontPair(c);
+  const d = c.design ?? {};
   return {
     ['--c1' as string]: c.brand.colors.primary,
     ['--c2' as string]: c.brand.colors.secondary,
     ['--bg' as string]: c.brand.colors.background ?? '#ffffff',
     ['--ink' as string]: c.brand.colors.text ?? '#111111',
-    ['--fd' as string]: c.brand.fonts?.display ? `'${c.brand.fonts.display}', ${f.display}` : f.display,
-    ['--fb' as string]: c.brand.fonts?.body ? `'${c.brand.fonts.body}', ${f.body}` : f.body,
+    ['--btn' as string]: c.brand.colors.button || undefined,
+    // Tipografías latinas; hebreo y árabe las reemplazan desde el CSS de cada plantilla.
+    ['--fdl' as string]: f.display,
+    ['--fbl' as string]: f.body,
     ['--fm' as string]: f.mono ?? 'ui-monospace, monospace',
+    ['--ts' as string]: SCALE[d.scale ?? 'm'],
+    ['--space' as string]: SPACE[d.spacing ?? 'normal'],
+    ['--rad' as string]: d.radius ? RADIUS[d.radius] : undefined,
+    ['--btn-rad' as string]: d.buttons ? BTN[d.buttons] : undefined,
   };
 }
 
 export default function SiteRoot({ pathname }: { pathname: string }) {
-  const slug = decodeURIComponent(pathname.split('/')[2] ?? '');
+  const parts = pathname.split('/');
+  const slug = decodeURIComponent(parts[2] ?? '');
+  const sub = '/' + parts.slice(3).join('/');
+  const isAdmin = sub === '/admin' || sub.startsWith('/admin/');
   const [state, setState] = useState<State>({ status: 'loading' });
 
   useEffect(() => {
     let alive = true;
-    setState({ status: 'loading' });
-    siteRepository.getBySlug(slug).then(async (site) => {
+    siteRepository.getPublic(slug).then(async (site) => {
       if (!alive) return;
       if (!site) return setState({ status: 'missing', slug });
-      await loadAssets(site.content);
+      if (!isAdmin) await loadSiteAssets(site.content);
       if (alive) setState({ status: 'ready', site });
     });
     return () => {
       alive = false;
     };
-  }, [slug]);
+  }, [slug, isAdmin]);
 
-  // Documento: idioma, título, color de la barra del navegador y fondo de la página.
-  const content = state.status === 'ready' ? state.site.content : null;
+  if (state.status === 'loading') return <div className="boot" aria-busy="true" style={{ background: '#0b0b0b' }} />;
+  if (state.status === 'missing') return <SiteMissing slug={state.slug} />;
+  if (isAdmin)
+    return (
+      <Suspense fallback={<div className="boot" aria-busy="true" />}>
+        <SiteAdmin record={state.site} subpath={sub.slice('/admin'.length) || '/'} />
+      </Suspense>
+    );
+  return <PublicSite record={state.site} />;
+}
+
+/** Página pública con idioma, traducciones y vista previa del panel. */
+function PublicSite({ record }: { record: SiteRecord }) {
+  const preview = useMemo(() => new URLSearchParams(location.search).get('preview') === '1' && window.parent !== window, []);
+  const [content, setContent] = useState<SiteContent>(record.content);
+  const langs = siteLanguages(content);
+  const [locale, setLocaleState] = useState<Locale>(() => {
+    const q = new URLSearchParams(location.search).get('lang') as Locale | null;
+    const pref = readLocalePref();
+    const pick = q ?? pref;
+    return pick && langs.enabled.includes(pick) ? pick : siteDefaultLocale(langs.enabled);
+  });
+  const [runtimeTick, setRuntimeTick] = useState(0);
+  const [translating, setTranslating] = useState(false);
+
+  // Vista previa: el panel manda el borrador cada vez que cambia.
   useEffect(() => {
-    if (!content) return;
+    if (!preview) return;
+    const on = (e: MessageEvent) => {
+      if (e.origin !== location.origin) return;
+      if (e.data?.type === 'ws-scroll') return scrollToId(String(e.data.id), 0, true);
+      if (e.data?.type !== 'ws-preview') return;
+      const next = normalizeSite(e.data.content as SiteContent);
+      loadSiteAssets(next).then(() => setContent(next));
+      if (e.data.locale) setLocaleState(e.data.locale);
+    };
+    window.addEventListener('message', on);
+    window.parent.postMessage({ type: 'ws-preview-ready' }, location.origin);
+    return () => window.removeEventListener('message', on);
+  }, [preview]);
+
+  // Si el idioma elegido ya no está activo, volver al predeterminado.
+  useEffect(() => {
+    if (!langs.enabled.includes(locale)) setLocaleState(siteDefaultLocale(langs.enabled));
+  }, [langs.enabled, locale]);
+
+  const setLocale = (l: Locale) => {
+    setLocaleState(l);
+    if (!preview) writeLocalePref(l);
+  };
+
+  // Traducciones guardadas + las de respaldo de este navegador → contenido en el idioma elegido.
+  const merged = useMemo(() => withRuntime(content, record.businessId, locale), [content, record.businessId, locale, runtimeTick]);
+  const localized = useMemo(() => publicView(localizeSite(merged, locale)), [merged, locale]);
+
+  // Si faltan traducciones (contenido nuevo todavía sin traducir), se piden sin recargar.
+  useEffect(() => {
+    if (preview || config.dataProvider !== 'supabase') return;
+    if (!missingFor(merged, locale)) return;
+    let alive = true;
+    setTranslating(true);
+    fetchRuntime(record.businessId, locale).then((got) => {
+      if (!alive) return;
+      setTranslating(false);
+      if (got) setRuntimeTick((x) => x + 1);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [merged, locale, preview, record.businessId]);
+
+  // Documento: idioma, dirección, título, color de la barra, animaciones.
+  useEffect(() => {
     const html = document.documentElement;
-    const prev = { lang: html.lang, dir: html.dir, title: document.title, bg: document.body.style.background };
-    const meta = document.querySelector('meta[name="theme-color"]');
-    const prevTheme = meta?.getAttribute('content') ?? '';
-    html.lang = 'es';
-    html.dir = 'ltr';
+    html.lang = locale;
+    html.dir = LOCALE_META[locale].dir;
     html.classList.add('ws-html');
-    document.title = content.seo?.title || `${content.brand.name} · ${content.brand.tagline}`;
+    html.dataset.wsMotion = content.design?.motion === 'off' ? 'off' : '';
+    document.title = localized.seo?.title && locale === langs.primary ? localized.seo.title : `${localized.brand.name} · ${localized.brand.tagline}`;
     document.body.style.background = content.brand.colors.background ?? '';
-    meta?.setAttribute('content', content.brand.colors.background ?? '#000');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', content.brand.colors.background ?? '#000');
     let desc = document.querySelector('meta[name="description"]');
     if (!desc) {
       desc = document.createElement('meta');
       desc.setAttribute('name', 'description');
       document.head.appendChild(desc);
     }
-    desc.setAttribute('content', content.seo?.description || content.brand.description);
-    return () => {
-      html.lang = prev.lang;
-      html.dir = prev.dir;
+    desc.setAttribute('content', localized.brand.description);
+  }, [locale, localized, content, langs.primary]);
+  useEffect(
+    () => () => {
+      const html = document.documentElement;
       html.classList.remove('ws-html');
-      document.title = prev.title;
-      document.body.style.background = prev.bg;
-      meta?.setAttribute('content', prevTheme);
-    };
-  }, [content]);
+      delete html.dataset.wsMotion;
+      document.body.style.background = '';
+    },
+    [],
+  );
 
-  if (state.status === 'loading') return <div className="boot" aria-busy="true" style={{ background: '#0b0b0b' }} />;
-  if (state.status === 'missing') return <SiteMissing slug={state.slug} />;
+  const ui = useMemo(
+    () => ({
+      locale,
+      locales: content.header?.showLanguages === false ? [] : langs.enabled,
+      setLocale,
+      t: siteT(locale),
+      dir: LOCALE_META[locale].dir,
+      adminHref: `/w/${record.slug}/admin`,
+      translating,
+      preview,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale, langs.enabled.join(), content.header?.showLanguages, record.slug, translating, preview],
+  );
 
-  const c = state.site.content;
-  const Template = TEMPLATE_COMPONENTS[c.template];
+  const Template = TEMPLATE_COMPONENTS[content.template];
   return (
-    <div className={`ws ws--${c.template}`} style={brandVars(c)} data-site={state.site.slug}>
-      <Suspense fallback={<div className="boot" style={{ background: c.brand.colors.background }} />}>
-        <Template site={c} />
-      </Suspense>
-    </div>
+    <SiteUiContext.Provider value={ui}>
+      <div className={`ws ws--${content.template}`} style={brandVars(content)} data-site={record.slug} lang={locale} dir={ui.dir} data-motion={content.design?.motion ?? 'full'}>
+        <Suspense fallback={<div className="boot" style={{ background: content.brand.colors.background }} />}>
+          {/* key: al cambiar de idioma se re-monta la plantilla para recalcular medidas y animaciones (RTL/LTR) */}
+          <Template key={`${locale}-${content.template}`} site={localized} />
+        </Suspense>
+        <TranslatingNote />
+      </div>
+    </SiteUiContext.Provider>
   );
 }
 

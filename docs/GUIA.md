@@ -227,7 +227,7 @@ Tres plantillas independientes de los menús, con rutas propias:
 **Cómo está armado.**
 - `src/sites/types.ts`: un único modelo de datos (`SiteContent`) para las tres plantillas: marca (nombre, logo, colores, tipografías), contacto (teléfono, WhatsApp, email, redes, dirección, enlace de reseñas), horarios, catálogo y la lista de secciones con su orden y visibilidad (`visible: false` la oculta; `nav` la muestra en el menú). Cambiar de plantilla = cambiar `template`, sin perder datos.
 - `src/sites/data/*.ts`: contenido de las demos.
-- `src/sites/repository.ts`: acceso a los datos. Hoy lee las demos del código; el futuro panel solo necesita una versión con Supabase (por ejemplo una tabla `site_versions` con borrador/publicado, como los menús). **Ese cambio de base de datos se consulta antes de hacerlo.**
+- `src/sites/repository.ts`: acceso a los datos. Lee la versión publicada de la tabla `site_versions` (borrador/publicado, igual que los menús). Si la tabla todavía no existe o el negocio no tiene página cargada, muestra la demostración del código.
 - `src/sites/templates/<plantilla>/`: componente y estilos de cada plantilla, totalmente separados.
 - `src/sites/shared/`: motor de animaciones sin librerías (revelados, parallax, progreso de scroll, contadores, transiciones), ayudas (WhatsApp, mapa, horarios) e íconos.
 - El código y los estilos de las páginas web se descargan aparte (solo al abrir `/w/...`): los menús no cargan nada nuevo.
@@ -239,3 +239,28 @@ Tres plantillas independientes de los menús, con rutas propias:
 **Accesibilidad y movimiento.** Todas respetan "reducir movimiento" del sistema (se muestran sin animaciones), tienen enlace "Saltar al contenido", foco visible y textos alternativos.
 
 **Agregar una plantilla nueva.** Crear `src/sites/templates/<id>/` (componente + CSS), sumarla en `SiteTemplateId`, en `registry.ts` y como entrada CSS en `scripts/build.mjs`.
+
+
+## 11. Panel de las páginas web, idiomas y traducciones
+
+**Acceso.** En el pie de cada página hay un enlace discreto ("Administrar" / "ניהול"…) que lleva a `/w/<negocio>/admin`. Se entra con correo y contraseña (las mismas cuentas de Supabase que los menús) o con Google, si está activado. Cada cuenta solo puede editar los negocios que tiene asignados en `menu_owners`; cualquier otra ve "Sin acceso a esta página". La base lo hace cumplir con RLS, no solo la pantalla.
+
+**Paso único en Supabase (SQL Editor):** pegar y ejecutar `supabase/sites.sql`. Solo agrega la tabla `site_versions` y las funciones `site_publish` / `site_create`; no cambia nada de los menús. Carga además las tres páginas de demostración (negocios `biz_aurea`, `biz_pulso`, `biz_barro`). Después, dar acceso al dueño:
+
+```sql
+select menu_add_owner('correo@del-dueño.com', 'biz_aurea');
+```
+
+Para un cliente nuevo: `select site_create('biz_cliente', 'cliente', 'editorial');` y luego `menu_add_owner`. Si las demos cambian en el código, se regenera el archivo con `node scripts/gen-sites-sql.mjs`.
+
+**Google.** El botón "Continuar con Google" aparece solo cuando Google está activado en Supabase (Authentication → Sign In / Providers → Google). Hace falta:
+1. En Google Cloud Console → APIs y servicios → Credenciales: crear un "ID de cliente de OAuth" de tipo *Aplicación web*, con la URI de redirección autorizada `https://lganhjrncelnmjnqpnvz.supabase.co/auth/v1/callback`. (Pantalla de consentimiento: tipo externo, nombre de la app y correo de soporte.)
+2. En Supabase → Authentication → Providers → Google: activar y pegar el *Client ID* y el *Client Secret*.
+3. En Supabase → Authentication → URL Configuration → Redirect URLs: agregar `https://menu-digital-3v2.pages.dev/**` (y el dominio propio, si se usa).
+Quien entra con Google igual necesita que su correo esté asignado con `menu_add_owner`.
+
+**Qué se edita.** Identidad y colores, diseño (tipografías de la plantilla, tamaño de textos, botones, bordes, espacios, animaciones y efectos propios de cada plantilla), encabezado (orden de secciones, nombre en el menú, visibilidad, botón), cada sección (textos, ítems, fotos, botones con destino: WhatsApp, sección, enlace, teléfono, email o catálogo), galería (subir, reemplazar, borrar, ordenar, destacar), contacto y horarios, pie, catálogo e idiomas. Se guarda solo como borrador (en la base, visible desde cualquier dispositivo) y se ve en la vista previa; los visitantes lo ven recién al tocar "Publicar". "Descartar cambios" vuelve a lo publicado. Las fotos van al bucket `menu-images` dentro de la carpeta del negocio; al publicar se borran las que ya no se usan. El video del inicio es por enlace (archivo .mp4 o .webm).
+
+**Idiomas.** Hebreo, español, inglés, francés y árabe; hebreo y árabe de derecha a izquierda. Los visitantes nuevos ven hebreo (si está activo) y el cambio de idioma es instantáneo y queda guardado en el navegador.
+
+**Traducciones automáticas.** Usan el mismo motor que los menús (Cloudflare Workers AI, `/api/translate`). Cada texto guarda su original y el idioma detectado; si el dueño cambia un texto, la traducción vieja deja de usarse y se vuelve a traducir (unos segundos después de escribir, y siempre antes de publicar). Los textos repetidos se traducen una sola vez. Las correcciones manuales (Idiomas → Revisar y corregir) no se pisan nunca; "Volver a automática" las borra para regenerarlas. Si un visitante pide un idioma que todavía no está traducido, `/api/site-i18n` lo traduce desde la versión publicada (solo esos textos, con tope de uso) y mientras tanto se avisa "Traduciendo…".

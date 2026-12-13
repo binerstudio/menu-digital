@@ -12,9 +12,12 @@ import type { SectionOf, SiteContent, SiteSection, SiteSectionType } from '../..
 import { Icon, Stars } from '../../shared/Icon';
 import { finePointer, playTransition, reducedMotion, useCountUp, useInView, useReveal, useScrollProgress, useScrollState } from '../../shared/motion';
 import {
-  catalogHref, directionsHref, img, instagramHref, mapEmbed, mapQuery, navItems, openLabel, pad2, scrollToId, srcSet, telHref,
+  catalogHref, img, instagramHref, mapEmbed, mapLink, mapQuery, navItems, navVisible, openLabel, pad2, scrollToId, srcSet, telHref,
   visibleSections, waHref, weekRows,
 } from '../../shared/helpers';
+import { SiteBtn } from '../../shared/SiteBtn';
+import { AdminLink, LangSwitch, useSiteUi } from '../../SiteUi';
+import { numberLocale } from '../../i18n/strings';
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
 type Go = (id: string) => void;
@@ -30,17 +33,20 @@ export default function Editorial({ site }: TemplateProps) {
   const sections = visibleSections(site);
   const [toc, setToc] = useState(false);
   const [tone, setTone] = useState('paper');
+  const { t } = useSiteUi();
+  const tones = site.design?.effects?.tones !== false;
   useReveal(root);
   useScrollProgress(root);
 
   // Cambia el tono de la página según el capítulo que ocupa el centro de la pantalla.
   useEffect(() => {
+    if (!tones) return setTone('paper');
     const els = root.current?.querySelectorAll<HTMLElement>('[data-tone]');
     if (!els?.length) return;
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setTone((e.target as HTMLElement).dataset.tone!)), { rootMargin: '-50% 0px -50% 0px' });
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
-  }, []);
+  }, [tones]);
 
   useEffect(() => {
     document.body.style.overflow = toc ? 'hidden' : '';
@@ -62,8 +68,8 @@ export default function Editorial({ site }: TemplateProps) {
 
   return (
     <div ref={root} className={`edit tone-${tone}`}>
-      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); scrollToId('main'); }}>Saltar al contenido</a>
-      <Masthead site={site} onToc={() => setToc(true)} toCatalog={toCatalog} />
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); scrollToId('main'); }}>{t('skip')}</a>
+      <Masthead site={site} onToc={() => setToc(true)} go={go} toCatalog={toCatalog} />
       <Toc site={site} open={toc} onClose={() => setToc(false)} go={go} />
       <main id="main">
         {sections.map((s) => {
@@ -103,9 +109,9 @@ function SectionView({ s, ...c }: Ctx & { s: SiteSection }) {
 }
 
 /* ───────── Cabecera tipo periódico ───────── */
-function Masthead({ site, onToc, toCatalog }: { site: SiteContent; onToc: () => void; toCatalog: Ctx['toCatalog'] }) {
+function Masthead({ site, onToc, go, toCatalog }: { site: SiteContent; onToc: () => void; go: Go; toCatalog: Ctx['toCatalog'] }) {
   const { scrolled, down } = useScrollState(80);
-  const wa = waHref(site);
+  const { t } = useSiteUi();
   const cat = catalogHref(site.catalog);
   return (
     <header className={`e-mast${scrolled ? ' is-small' : ''}${scrolled && down ? ' is-tucked' : ''}`}>
@@ -115,11 +121,16 @@ function Masthead({ site, onToc, toCatalog }: { site: SiteContent; onToc: () => 
         {cat ? <a href={cat} onClick={toCatalog(cat)}>{site.catalog.label} →</a> : <span>{site.contact.instagram ? `@${site.contact.instagram}` : ''}</span>}
       </div>
       <div className="e-mast__main">
-        <button type="button" className="e-mast__toc" onClick={onToc} aria-haspopup="dialog"><Icon n="menu" size={18} /> <span>Índice</span></button>
+        {navVisible(site) ? <button type="button" className="e-mast__toc" onClick={onToc} aria-haspopup="dialog"><Icon n="menu" size={18} /> <span>{t('index')}</span></button> : <span />}
         <a href="#portada" className="e-mast__logo" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }); }} aria-label={`${site.brand.name}, inicio`}>
           {site.brand.logo ? <img src={site.brand.logo} alt="" /> : site.brand.name}
         </a>
-        {wa ? <a className="e-mast__cta" href={wa} target="_blank" rel="noopener noreferrer"><span>Escribinos</span><Icon n="whatsapp" size={18} /></a> : <span />}
+        <div className="e-mast__end">
+          <LangSwitch className="e-lang" />
+          <SiteBtn site={site} b={site.header?.cta} go={go} toCatalog={toCatalog} className="e-mast__cta">
+            <span>{site.header?.cta?.label}</span><Icon n={site.header?.cta?.action === 'whatsapp' ? 'whatsapp' : 'arrow'} size={18} />
+          </SiteBtn>
+        </div>
       </div>
       <i className="e-mast__progress" aria-hidden="true" />
     </header>
@@ -153,13 +164,14 @@ function Toc({ site, open, onClose, go }: { site: SiteContent; open: boolean; on
     };
   }, [open, onClose]);
   const thumb = hover ? thumbFor(site, hover) : undefined;
+  const { t } = useSiteUi();
   return (
     <div className={`e-toc${open ? ' is-open' : ''}`} aria-hidden={!open} inert={!open}>
-      <button type="button" className="e-toc__scrim" onClick={onClose} aria-label="Cerrar índice" tabIndex={-1} />
-      <div ref={ref} className="e-toc__panel" role="dialog" aria-modal="true" aria-label="Índice">
+      <button type="button" className="e-toc__scrim" onClick={onClose} aria-label={t('closeIndex')} tabIndex={-1} />
+      <div ref={ref} className="e-toc__panel" role="dialog" aria-modal="true" aria-label={t('index')}>
         <div className="e-toc__head">
-          <span className="e-kicker">Sumario</span>
-          <button type="button" onClick={onClose} aria-label="Cerrar índice" className="e-round"><Icon n="close" size={20} /></button>
+          <span className="e-kicker">{t('summary')}</span>
+          <button type="button" onClick={onClose} aria-label={t('closeIndex')} className="e-round"><Icon n="close" size={20} /></button>
         </div>
         <ol className="e-toc__list">
           {items.map((it, k) => (
@@ -168,7 +180,7 @@ function Toc({ site, open, onClose, go }: { site: SiteContent; open: boolean; on
                 <span className="e-toc__n">{pad2(k + 1)}</span>
                 <span className="e-toc__label">{it.label}</span>
                 <span className="e-toc__dots" aria-hidden="true" />
-                <span className="e-toc__pg">p. {pad2((k + 1) * 4)}</span>
+                <span className="e-toc__pg">{t('page')} {pad2((k + 1) * 4)}</span>
               </button>
             </li>
           ))}
@@ -203,18 +215,18 @@ function Accent({ text }: { text: string }) {
 }
 
 /* ───────── Portada ───────── */
-function Hero({ s, site, go }: Ctx & { s: SectionOf<'hero'> }) {
-  const wa = waHref(site);
+function Hero({ s, site, go, toCatalog }: Ctx & { s: SectionOf<'hero'> }) {
+  const { t, locale } = useSiteUi();
   const [a, b, c] = s.images;
-  const badge = `${site.brand.tagline} · ${site.contact.city ?? site.brand.name} · hecho a mano · `;
+  const badge = `${site.brand.tagline} · ${site.contact.city ?? site.brand.name} · ${site.brand.name} · `;
   const words = s.title.split(' ');
   return (
     <section id={s.id} className="e-hero" data-p="">
       <div className="e-hero__top">
         <span className="e-kicker">{s.eyebrow}</span>
-        <span className="e-kicker">Nº {new Date().getFullYear() % 100}</span>
+        <span className="e-kicker">{t('issue')} {new Date().getFullYear() % 100}</span>
       </div>
-      <h1 className="e-hero__title">
+      <h1 className="e-hero__title" dir="auto">
         {words.map((w, k) => (
           <Fragment key={k}>
             <span className="e-hl"><span style={v({ '--i': k })} className={k === words.length - 1 ? 'is-accent' : ''}>{w}</span></span>{k < words.length - 1 ? ' ' : ''}
@@ -225,17 +237,17 @@ function Hero({ s, site, go }: Ctx & { s: SectionOf<'hero'> }) {
         <div className="e-hero__copy">
           <p className="e-hero__sub e-dropcap">{s.subtitle}</p>
           <div className="e-hero__ctas">
-            {wa && s.primaryCta && <a className="e-btn" href={wa} target="_blank" rel="noopener noreferrer"><span>{s.primaryCta}</span><Icon n="arrow" size={18} /></a>}
-            {s.secondaryCta && <button type="button" className="e-ulink" onClick={() => go(s.secondaryCta!.target)}>{s.secondaryCta.label} ↓</button>}
+            <SiteBtn site={site} b={s.primary} go={go} toCatalog={toCatalog} className="e-btn"><span>{s.primary?.label}</span><Icon n="arrow" size={18} /></SiteBtn>
+            <SiteBtn site={site} b={s.secondary} go={go} toCatalog={toCatalog} className="e-ulink">{s.secondary?.label} {s.secondary?.action === 'section' ? '↓' : ''}</SiteBtn>
           </div>
         </div>
         <div className="e-collage">
-          {a && <figure className="e-fig e-fig--a"><div><img src={img(a.src, 900, 1150)} srcSet={srcSet(a.src, [500, 900, 1300], 1.28)} sizes="(min-width: 900px) 34vw, 62vw" alt={a.alt} fetchPriority="high" /></div><figcaption>Fig. 1 — {a.alt}</figcaption></figure>}
-          {b && <figure className="e-fig e-fig--b"><div><img src={img(b.src, 600, 600)} alt={b.alt} /></div><figcaption>Fig. 2</figcaption></figure>}
-          {c && <figure className="e-fig e-fig--c"><div><img src={img(c.src, 700, 520)} alt={c.alt} loading="lazy" /></div><figcaption>Fig. 3 — {c.alt}</figcaption></figure>}
+          {a && <figure className="e-fig e-fig--a"><div><img src={img(a.src, 900, 1150)} srcSet={srcSet(a.src, [500, 900, 1300], 1.28)} sizes="(min-width: 900px) 34vw, 62vw" alt={a.alt} fetchPriority="high" /></div><figcaption>{t('fig')} 1 — {a.alt}</figcaption></figure>}
+          {b && <figure className="e-fig e-fig--b"><div><img src={img(b.src, 600, 600)} alt={b.alt} /></div><figcaption>{t('fig')} 2</figcaption></figure>}
+          {c && <figure className="e-fig e-fig--c"><div><img src={img(c.src, 700, 520)} alt={c.alt} loading="lazy" /></div><figcaption>{t('fig')} 3 — {c.alt}</figcaption></figure>}
           <svg className="e-badge" viewBox="0 0 200 200" aria-hidden="true">
             <defs><path id="e-badge-path" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
-            <text><textPath href="#e-badge-path" textLength={486} lengthAdjust="spacing">{badge}</textPath></text>
+            <text><textPath href="#e-badge-path" {...(locale === 'ar' ? {} : { textLength: 486, lengthAdjust: 'spacing' })}>{badge}</textPath></text>
             <text x="100" y="112" textAnchor="middle" className="e-badge__star">✺</text>
           </svg>
         </div>
@@ -293,7 +305,8 @@ function About({ s, n }: { s: SectionOf<'about'>; n?: number }) {
 
 /* ───────── En números ───────── */
 function Num({ it, run, k }: { it: SectionOf<'stats'>['items'][number]; run: boolean; k: number }) {
-  const val = useCountUp(it.value, run, it.decimals ?? 0, 1800);
+  const { locale } = useSiteUi();
+  const val = useCountUp(it.value, run, it.decimals ?? 0, 1800, numberLocale(locale));
   return (
     <li style={v({ '--i': k })}>
       <strong>{it.prefix}{val}<em>{it.suffix}</em></strong>
@@ -304,8 +317,8 @@ function Num({ it, run, k }: { it: SectionOf<'stats'>['items'][number]; run: boo
 function Stats({ s }: { s: SectionOf<'stats'> }) {
   const [ref, inView] = useInView<HTMLUListElement>();
   return (
-    <section id={s.id} className="e-stats" aria-label={s.title ?? 'En números'}>
-      <p className="e-kicker">{s.title ?? 'En números'}</p>
+    <section id={s.id} className="e-stats" aria-label={s.title ?? useSiteUi().t('stats')}>
+      <p className="e-kicker">{s.title ?? useSiteUi().t('stats')}</p>
       <ul ref={ref} className={inView ? 'in' : ''}>
         {s.items.map((it, k) => <Num key={k} it={it} run={inView} k={k} />)}
       </ul>
@@ -323,15 +336,17 @@ function Services({ s, site, n }: { s: SectionOf<'services'>; site: SiteContent;
     if (e.pointerType !== 'mouse' || !float.current || reducedMotion()) return;
     const dx = e.clientX - pos.current.lx;
     pos.current = { x: e.clientX, y: e.clientY, lx: e.clientX };
-    float.current.style.transform = `translate3d(${e.clientX + 24}px, ${e.clientY - 120}px, 0) rotate(${Math.max(-8, Math.min(8, dx * 0.6))}deg)`;
+    const x = document.documentElement.dir === 'rtl' ? e.clientX - 24 - float.current.offsetWidth : e.clientX + 24;
+    float.current.style.transform = `translate3d(${x}px, ${e.clientY - 120}px, 0) rotate(${Math.max(-8, Math.min(8, dx * 0.6))}deg)`;
   };
   const fine = typeof window !== 'undefined' && finePointer();
+  const { t } = useSiteUi();
   return (
     <section id={s.id} className="e-services" onPointerMove={move} onPointerLeave={() => setHover(null)}>
       <ChapterHead s={s} n={n} />
       <ol className="e-index">
         {s.items.map((it, k) => {
-          const wa = waHref(site, [['', `Me interesa: ${it.name}`]]);
+          const wa = waHref(site, [['', t('interest', { x: it.name })]]);
           const isOpen = open === k;
           return (
             <li key={it.id} className={`e-index__row${isOpen ? ' is-open' : ''}`} data-r="" style={v({ '--i': k })} onMouseEnter={() => setHover(k)}>
@@ -367,12 +382,13 @@ function Services({ s, site, n }: { s: SectionOf<'services'>; site: SiteContent;
 }
 
 function CatalogNote({ site, toCatalog }: Ctx) {
+  const { t } = useSiteUi();
   const href = catalogHref(site.catalog);
   if (!href) return null;
   return (
     <aside className="e-catalog" data-r="">
-      <span className="e-kicker">Catálogo</span>
-      <p>Mirá todo lo que ofrecemos, con precios y fotos.</p>
+      <span className="e-kicker">{t('catalog')}</span>
+      <p>{t('catalogText')}</p>
       <a className="e-btn" href={href} onClick={toCatalog(href)}><span>{site.catalog.label}</span><Icon n="arrow" size={18} /></a>
     </aside>
   );
@@ -405,6 +421,7 @@ function Gallery({ s, n }: { s: SectionOf<'gallery'>; n?: number }) {
   const grid = useRef<HTMLUListElement>(null);
   const prev = useRef(new Map<string, DOMRect>());
   const list = s.items.map((it, k) => ({ it, k })).filter(({ it }) => !cat || it.category === cat);
+  const { t } = useSiteUi();
 
   // Animación FLIP: cada foto se desliza desde su posición anterior al reacomodarse.
   const filter = (c: string) => {
@@ -431,8 +448,8 @@ function Gallery({ s, n }: { s: SectionOf<'gallery'>; n?: number }) {
     <section id={s.id} className="e-gallery">
       <ChapterHead s={s} n={n} />
       {cats.length > 1 && (
-        <div className="e-filters" role="toolbar" aria-label="Filtrar galería">
-          <button type="button" aria-pressed={!cat} className={!cat ? 'is-on' : ''} onClick={() => filter('')}>Todo <sup>{s.items.length}</sup></button>
+        <div className="e-filters" role="toolbar" aria-label={t('filter')}>
+          <button type="button" aria-pressed={!cat} className={!cat ? 'is-on' : ''} onClick={() => filter('')}>{t('all')} <sup>{s.items.length}</sup></button>
           {cats.map((c) => (
             <button key={c} type="button" aria-pressed={cat === c} className={cat === c ? 'is-on' : ''} onClick={() => filter(c)}>
               {c} <sup>{s.items.filter((i) => i.category === c).length}</sup>
@@ -443,10 +460,10 @@ function Gallery({ s, n }: { s: SectionOf<'gallery'>; n?: number }) {
       <ul ref={grid} className="e-masonry">
         {list.map(({ it, k }, pos) => (
           <li key={k} data-key={k} className={`e-masonry__item e-masonry__item--${k % 3}`}>
-            <button type="button" onClick={() => setBox(pos)} aria-label={`Ampliar: ${it.caption ?? it.alt}`}>
+            <button type="button" onClick={() => setBox(pos)} aria-label={t('enlarge', { x: it.caption ?? it.alt })}>
               <img src={img(it.src, 700)} srcSet={srcSet(it.src, [400, 700, 1000])} sizes="(min-width: 900px) 30vw, 46vw" alt={it.alt} loading="lazy" />
             </button>
-            <p className="e-cap">Fig. {k + 1}{it.caption ? ` — ${it.caption}` : ''}</p>
+            <p className="e-cap">{t('fig')} {k + 1}{it.caption ? ` — ${it.caption}` : ''}{it.featured ? ' ★' : ''}</p>
           </li>
         ))}
       </ul>
@@ -479,24 +496,25 @@ function Lightbox({ items, index, onIndex, onClose }: { items: { it: SectionOf<'
     };
   });
   const { it, k } = items[index];
+  const { t } = useSiteUi();
   return (
     <div
       ref={ref}
       className="e-lb"
       role="dialog"
       aria-modal="true"
-      aria-label="Visor de fotos"
+      aria-label={t('viewer')}
       onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => { const d = e.changedTouches[0].clientX - touch.current; if (Math.abs(d) > 50) (d < 0 ? nextI : prevI)(); }}
     >
-      <button type="button" className="e-lb__scrim" onClick={onClose} aria-label="Cerrar" tabIndex={-1} />
+      <button type="button" className="e-lb__scrim" onClick={onClose} aria-label={t('close')} tabIndex={-1} />
       <figure key={index}>
         <img src={img(it.src, 1600)} alt={it.alt} />
-        <figcaption><span>Fig. {k + 1} · {index + 1}/{n}</span>{it.caption ?? it.alt}</figcaption>
+        <figcaption><span>{t('fig')} {k + 1} · {index + 1}/{n}</span>{it.caption ?? it.alt}</figcaption>
       </figure>
-      <button type="button" className="e-lb__close e-round" onClick={onClose} aria-label="Cerrar"><Icon n="close" size={22} /></button>
-      <button type="button" className="e-lb__nav e-lb__nav--prev e-round" onClick={prevI} aria-label="Anterior"><Icon n="arrow" size={22} className="e-flip" /></button>
-      <button type="button" className="e-lb__nav e-lb__nav--next e-round" onClick={nextI} aria-label="Siguiente"><Icon n="arrow" size={22} /></button>
+      <button type="button" className="e-lb__close e-round" onClick={onClose} aria-label={t('close')}><Icon n="close" size={22} /></button>
+      <button type="button" className="e-lb__nav e-lb__nav--prev e-round" onClick={prevI} aria-label={t('prev')}><Icon n="arrow" size={22} className="e-flip" /></button>
+      <button type="button" className="e-lb__nav e-lb__nav--next e-round" onClick={nextI} aria-label={t('next')}><Icon n="arrow" size={22} /></button>
     </div>
   );
 }
@@ -551,6 +569,7 @@ function Team({ s, n }: { s: SectionOf<'team'>; n?: number }) {
 
 /* ───────── Testimonios: mazo de cartas ───────── */
 function Letters({ s, n }: { s: SectionOf<'testimonials'>; n?: number }) {
+  const { t: tr } = useSiteUi();
   const [order, setOrder] = useState(() => s.items.map((_, k) => k));
   const [leaving, setLeaving] = useState(false);
   const drag = useRef<{ x: number; dx: number } | null>(null);
@@ -599,7 +618,7 @@ function Letters({ s, n }: { s: SectionOf<'testimonials'>; n?: number }) {
               onPointerUp={isTop ? up : undefined}
               onPointerCancel={isTop ? up : undefined}
             >
-              <p className="e-card__date">Carta Nº {pad2(idx + 1)}</p>
+              <p className="e-card__date">{tr('letterNo', { n: pad2(idx + 1) })}</p>
               <Stars value={t.rating ?? 5} size={14} className="e-stars" />
               <blockquote>{t.quote}</blockquote>
               <p className="e-card__sign">— {t.name}{t.detail && <span>{t.detail}</span>}</p>
@@ -608,8 +627,8 @@ function Letters({ s, n }: { s: SectionOf<'testimonials'>; n?: number }) {
         })}
       </ol>
       <div className="e-deck__nav">
-        <button type="button" className="e-btn e-btn--ghost" onClick={next}><span>Siguiente carta</span><Icon n="arrow" size={18} /></button>
-        <span className="e-cap">Deslizá la carta o tocá el botón · {pad2(order[0] + 1)} / {pad2(s.items.length)}</span>
+        <button type="button" className="e-btn e-btn--ghost" onClick={next}><span>{tr('nextLetter')}</span><Icon n="arrow" size={18} /></button>
+        <span className="e-cap">{tr('letterHint')} · {pad2(order[0] + 1)} / {pad2(s.items.length)}</span>
       </div>
     </section>
   );
@@ -618,12 +637,14 @@ function Letters({ s, n }: { s: SectionOf<'testimonials'>; n?: number }) {
 /* ───────── Reseñas: sello giratorio ───────── */
 function Reviews({ s, site }: { s: SectionOf<'reviews'>; site: SiteContent }) {
   const url = site.contact.reviewsUrl?.trim();
+  const { t, locale } = useSiteUi();
+  const stamp = `${t('reviewsStamp')} · ★★★★★ · `.repeat(2);
   return (
     <section id={s.id} className="e-reviews">
       <div className="e-stamp" aria-hidden="true">
         <svg viewBox="0 0 200 200">
           <defs><path id="e-stamp-path" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" /></defs>
-          <text><textPath href="#e-stamp-path" textLength={498} lengthAdjust="spacing">{'Reseñas en Google · ★★★★★ · Reseñas en Google · ★★★★★ · '}</textPath></text>
+          <text><textPath href="#e-stamp-path" {...(locale === 'ar' ? {} : { textLength: 498, lengthAdjust: 'spacing' })}>{stamp}</textPath></text>
         </svg>
         <strong>{site.contact.rating ? site.contact.rating.toFixed(1) : '5.0'}</strong>
       </div>
@@ -661,6 +682,7 @@ function Faq({ s, n }: { s: SectionOf<'faq'>; n?: number }) {
 
 /* ───────── Planes ───────── */
 function Pricing({ s, site, n }: { s: SectionOf<'pricing'>; site: SiteContent; n?: number }) {
+  const { t } = useSiteUi();
   return (
     <section id={s.id} className="e-pricing">
       <ChapterHead s={s} n={n} />
@@ -671,7 +693,7 @@ function Pricing({ s, site, n }: { s: SectionOf<'pricing'>; site: SiteContent; n
             <p className="e-pricing__price">{p.price} <em>{p.period}</em></p>
             {p.description && <p>{p.description}</p>}
             <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
-            {waHref(site) && <a className="e-ulink" href={waHref(site, [['', `Me interesa: ${p.name}`]])} target="_blank" rel="noopener noreferrer">Consultar →</a>}
+            {waHref(site) && <a className="e-ulink" href={waHref(site, [['', t('interestPlan', { x: p.name })]])} target="_blank" rel="noopener noreferrer">{t('consult')} →</a>}
           </li>
         ))}
       </ul>
@@ -682,24 +704,25 @@ function Pricing({ s, site, n }: { s: SectionOf<'pricing'>; site: SiteContent; n
 
 /* ───────── Dónde ───────── */
 function Location({ s, site, n }: { s: SectionOf<'location'>; site: SiteContent; n?: number }) {
+  const { t, locale } = useSiteUi();
   const q = mapQuery(site);
-  const status = openLabel(site.hours);
+  const status = openLabel(site.hours, t, locale);
   return (
     <section id={s.id} className="e-location">
       <ChapterHead s={s} n={n} />
       <div className="e-location__grid">
         <figure className="e-map" data-r="">
-          <div>{q && <iframe src={mapEmbed(q)} title={`Mapa: ${site.contact.address}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}</div>
-          <figcaption>Fig. — {site.contact.address}{q && <> · <a href={directionsHref(q)} target="_blank" rel="noopener noreferrer">Cómo llegar ↗</a></>}</figcaption>
+          <div>{q && <iframe src={mapEmbed(q, locale)} title={site.contact.address} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}</div>
+          <figcaption>{t('fig')} — {site.contact.address}{q && <> · <a href={mapLink(site)} target="_blank" rel="noopener noreferrer">{t('directions')} ↗</a></>}</figcaption>
         </figure>
         <div className="e-location__info" data-r="">
           {s.text && <p className="e-lead">{s.text}</p>}
           {status && <p className={`e-open${status.open ? ' is-open' : ''}`}>{status.text}</p>}
           <dl className="e-timetable">
-            {weekRows(site.hours).map((r) => (
+            {weekRows(site.hours, locale).map((r) => (
               <div key={r.day} className={r.today ? 'is-today' : ''}>
                 <dt>{r.name}</dt>
-                <dd>{r.h ? `${r.h.open} — ${r.h.close}` : 'Cerrado'}</dd>
+                <dd dir="ltr">{r.h ? `${r.h.open} — ${r.h.close}` : t('closed')}</dd>
               </div>
             ))}
           </dl>
@@ -714,6 +737,7 @@ function Location({ s, site, n }: { s: SectionOf<'location'>; site: SiteContent;
 /* ───────── Contacto: frase para completar ───────── */
 function Contact({ s, site, n }: { s: SectionOf<'contact'>; site: SiteContent; n?: number }) {
   const qs = s.questions ?? [];
+  const { t } = useSiteUi();
   const [ans, setAns] = useState<string[]>(() => qs.map((q) => q.options[0] ?? ''));
   const wa = waHref(site, qs.map((q, k) => [q.label, ans[k] ?? ''] as [string, string]));
   return (
@@ -722,7 +746,7 @@ function Contact({ s, site, n }: { s: SectionOf<'contact'>; site: SiteContent; n
       <p className="e-lead" data-r="">{s.text}</p>
       {qs.length > 0 && (
         <p className="e-madlib" data-r="">
-          Hola {site.brand.name},{' '}
+          {t('hello', { name: site.brand.name })}{' '}
           {qs.map((q, k) => (
             <Fragment key={k}>
               <span className="e-madlib__label">{q.label.replace(/:$/, '').toLowerCase()}</span>{' '}
@@ -739,7 +763,7 @@ function Contact({ s, site, n }: { s: SectionOf<'contact'>; site: SiteContent; n
         </p>
       )}
       {wa && <a className="e-btn e-btn--lg" href={wa} target="_blank" rel="noopener noreferrer" data-r=""><Icon n="whatsapp" size={20} /><span>{s.button}</span></a>}
-      <p className="e-cap" data-r="">Se abre WhatsApp con tu mensaje listo: lo revisás y lo enviás vos.</p>
+      <p className="e-cap" data-r="">{t('waNote')}</p>
       <div className="e-contact__alt" data-r="">
         {site.contact.email && <a className="e-ulink" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>}
         {site.contact.instagram && <a className="e-ulink" href={instagramHref(site.contact.instagram)} target="_blank" rel="noopener noreferrer">@{site.contact.instagram}</a>}
@@ -750,22 +774,26 @@ function Contact({ s, site, n }: { s: SectionOf<'contact'>; site: SiteContent; n
 
 /* ───────── Colofón ───────── */
 function Footer({ site, go, toCatalog }: { site: SiteContent; go: Go; toCatalog: Ctx['toCatalog'] }) {
+  const { t, locale } = useSiteUi();
   const items = navItems(site);
   const cat = catalogHref(site.catalog);
+  const today = weekRows(site.hours, locale).find((r) => r.today);
   return (
     <footer className="e-footer">
       <p className="e-footer__word" data-r="">{site.brand.name}<em>.</em></p>
       <div className="e-footer__cols">
         <div>
-          <p className="e-kicker">Colofón</p>
+          <p className="e-kicker">{t('colophon')}</p>
           <p>{site.brand.description}</p>
+          {site.footer?.text && <p className="e-footer__note">{site.footer.text}</p>}
+          {site.footer?.showHours !== false && today && <p className="e-footer__note">{t('todayHours', { h: today.h ? `${today.h.open} — ${today.h.close}` : t('closed') })}</p>}
         </div>
         <div>
-          <p className="e-kicker">Sumario</p>
+          <p className="e-kicker">{t('summary')}</p>
           <ul>{items.map((i, k) => <li key={i.id}><button type="button" onClick={() => go(i.id)}><span>{pad2(k + 1)}</span> {i.label}</button></li>)}</ul>
         </div>
         <div>
-          <p className="e-kicker">Contacto</p>
+          <p className="e-kicker">{t('contact')}</p>
           <ul>
             <li>{site.contact.address}</li>
             {site.contact.phone && <li><a href={telHref(site.contact.phone)}>{site.contact.phone}</a></li>}
@@ -773,13 +801,17 @@ function Footer({ site, go, toCatalog }: { site: SiteContent; go: Go; toCatalog:
             {site.contact.instagram && <li><a href={instagramHref(site.contact.instagram)} target="_blank" rel="noopener noreferrer">Instagram</a></li>}
             {site.contact.facebook && <li><a href={`https://facebook.com/${site.contact.facebook}`} target="_blank" rel="noopener noreferrer">Facebook</a></li>}
             {cat && <li><a href={cat} onClick={toCatalog(cat)}>{site.catalog.label} →</a></li>}
+            {site.contact.tiktok && <li><a href={`https://tiktok.com/@${site.contact.tiktok}`} target="_blank" rel="noopener noreferrer">TikTok</a></li>}
+            {site.contact.others?.map((o) => <li key={o.id}><a href={o.url} target="_blank" rel="noopener noreferrer">{o.name}</a></li>)}
+            {site.footer?.links?.map((l) => <li key={l.id}><a href={l.url} target={/^https?:/.test(l.url) ? '_blank' : undefined} rel="noopener noreferrer">{l.label}</a></li>)}
           </ul>
         </div>
       </div>
       <div className="e-footer__bar">
-        <span>© {new Date().getFullYear()} {site.brand.name}. Impreso en pantalla.</span>
-        <button type="button" className="e-ulink" onClick={() => go('main')}>Volver a la portada ↑</button>
-        <span>Diseño · <a href="https://instagram.com/yair.rosenstein" target="_blank" rel="noopener noreferrer">RosenStudio</a></span>
+        <span>© {new Date().getFullYear()} {site.brand.name}. {t('printed')}</span>
+        <button type="button" className="e-ulink" onClick={() => go('main')}>{t('backCover')} ↑</button>
+        <span>{t('design')} · <a href="https://instagram.com/yair.rosenstein" target="_blank" rel="noopener noreferrer">RosenStudio</a></span>
+        <AdminLink />
       </div>
     </footer>
   );

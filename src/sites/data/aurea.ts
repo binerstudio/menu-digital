@@ -1,11 +1,13 @@
-import type { SiteRecord } from '../types';
+import type { SiteContent, SiteRecord } from '../types';
 import { u } from './photos';
 
 /** Demo 1 · Plantilla cinemática: spa y estética de alta gama. */
 export const aurea: SiteRecord = {
   id: 'site_aurea',
   slug: 'aurea',
-  content: {
+  businessId: 'biz_aurea',
+  // Los ids de cada elemento los completa normalizeSite (las traducciones se guardan por id).
+  content: ({
     template: 'cinematic',
     brand: {
       name: 'Aurea',
@@ -31,6 +33,10 @@ export const aurea: SiteRecord = {
       { open: '09:00', close: '21:00' }, { open: '09:00', close: '22:00' }, { open: '08:00', close: '14:00' }, null,
     ],
     // Ejemplo de conexión con un menú/catálogo existente: en la demo lleva al catálogo de Botánica.
+    header: { showNav: true, showLanguages: true, cta: { label: 'Reservar', action: 'whatsapp', visible: true } },
+    footer: { showHours: true, text: 'Rituales de autor desde 2014.', links: [] },
+    languages: { enabled: ['he', 'es', 'en', 'fr', 'ar'], primary: 'es' },
+    design: {},
     catalog: { enabled: true, label: 'Ver productos', menuSlug: 'botanica' },
     seo: { title: 'Aurea · Spa & Estética en Tel Aviv', description: 'Rituales de spa, faciales de autor y medicina estética en Rothschild 88, Tel Aviv.' },
     sections: [
@@ -44,8 +50,8 @@ export const aurea: SiteRecord = {
           { src: u('1560750588-73207b1ef5b8'), alt: 'Patio de agua con plantas' },
           { src: u('1600334129128-685c5582fd35'), alt: 'Masaje con piedras calientes' },
         ],
-        primaryCta: 'Reservar un ritual',
-        secondaryCta: { label: 'Descubrir los rituales', target: 'rituales' },
+        primary: { label: 'Reservar un ritual', action: 'whatsapp' },
+        secondary: { label: 'Descubrir los rituales', action: 'section', target: 'rituales' },
       },
       {
         id: 'casa', type: 'about', nav: 'La casa',
@@ -162,5 +168,5 @@ export const aurea: SiteRecord = {
         questions: [{ label: 'Ritual:', options: ['Ritual Aurea', 'Facial Luminosidad', 'Masaje Profundo', 'Ritual en Pareja', 'Manos & Pies Spa', 'Medicina Estética'] }],
       },
     ],
-  },
+  } as unknown) as SiteContent,
 };

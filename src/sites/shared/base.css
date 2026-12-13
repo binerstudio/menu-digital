@@ -1,7 +1,7 @@
 /* Base común de las páginas web. Todo vive dentro de .ws para no tocar los menús. */
 html.ws-html { scroll-behavior: auto; }
 html.ws-html body { overflow-x: hidden; }
-.ws { position: relative; min-height: 100dvh; background: var(--bg); color: var(--ink); font-family: var(--fb); line-height: 1.55; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+.ws { --fd: var(--fdl); --fb: var(--fbl); position: relative; min-height: 100dvh; background: var(--bg); color: var(--ink); font-family: var(--fb); line-height: 1.55; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 /* Reseteos con :where() (especificidad cero) para que nunca pisen los estilos de cada plantilla. */
 :where(.ws) *, :where(.ws) *::before, :where(.ws) *::after { box-sizing: border-box; }
 :where(.ws) img { display: block; max-width: 100%; }
@@ -28,3 +28,37 @@ html.ws-html body { overflow-x: hidden; }
   .ws *, .ws *::before, .ws *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .ws [data-r] { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }
 }
+
+/* ───────── Idiomas: tipografías de hebreo y árabe, sin espaciado entre letras en árabe ───────── */
+.ws[lang='he'] { --fd: 'Frank Ruhl Libre', var(--fdl); --fb: 'Heebo', var(--fbl); }
+.ws[lang='ar'] { --fd: 'Amiri', var(--fdl); --fb: 'IBM Plex Sans Arabic', var(--fbl); }
+.ws[lang='ar'] * { letter-spacing: 0 !important; }
+.ws[lang='he'] em, .ws[lang='ar'] em, .ws[lang='he'] i, .ws[lang='ar'] i { font-style: normal; }
+/* Flechas que apuntan "hacia adelante": en RTL se dan vuelta */
+.ws[dir='rtl'] .ico-arrow, .ws[dir='rtl'] .ico-chevron, .ws[dir='rtl'] .ico-external { scale: -1 1; }
+
+/* ───────── Selector de idioma (base común; cada plantilla le da su estilo) ───────── */
+.ws-lang { position: relative; display: inline-flex; z-index: 5; }
+.ws-lang__btn { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 12px; border-radius: 999px; font-size: 13px; letter-spacing: .02em; white-space: nowrap; }
+.ws-lang__chev { transition: transform .3s; opacity: .7; }
+.ws-lang.is-open .ws-lang__chev { transform: rotate(180deg); }
+.ws-lang__menu { position: absolute; top: calc(100% + 8px); inset-inline-end: 0; min-width: 160px; padding: 6px; border-radius: 14px; display: grid; gap: 2px; opacity: 0; visibility: hidden; transform: translateY(-6px) scale(.98); transform-origin: top; transition: opacity .25s, transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s .3s; box-shadow: 0 20px 50px -20px rgba(0,0,0,.55); }
+.ws-lang.is-open .ws-lang__menu { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.ws-lang__menu button { width: 100%; min-height: 40px; padding: 0 14px; border-radius: 10px; text-align: start; font-size: 15px; letter-spacing: 0; }
+.ws-lang__cur { font-size: 13px; }
+
+/* Acceso del dueño en el pie: discreto */
+.ws-admin { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; opacity: .55; transition: opacity .3s; min-height: 32px; }
+.ws-admin:hover, .ws-admin:focus-visible { opacity: 1; }
+
+/* Aviso de traducción en curso */
+.ws-translating { position: fixed; inset-inline-start: 50%; bottom: 18px; z-index: 90; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .4s; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(20,20,20,.82); color: #fff; font: 500 12.5px/1 system-ui, sans-serif; }
+.ws[dir='rtl'] .ws-translating { transform: translate(50%, 20px); }
+.ws-translating.is-on { opacity: 1; transform: translate(-50%, 0); }
+.ws[dir='rtl'] .ws-translating.is-on { transform: translate(50%, 0); }
+.ws-translating i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: ws-spin .8s linear infinite; }
+@keyframes ws-spin { to { transform: rotate(360deg); } }
+
+/* Animaciones apagadas desde el panel: igual que "reducir movimiento" */
+.ws[data-motion='off'] *, .ws[data-motion='off'] *::before, .ws[data-motion='off'] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+.ws[data-motion='off'] [data-r] { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }

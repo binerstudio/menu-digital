@@ -3,7 +3,8 @@ import type { SiteIconName } from '../types';
 type Name =
   | SiteIconName
   | 'whatsapp' | 'instagram' | 'facebook' | 'tiktok' | 'phone' | 'mail' | 'pin' | 'arrow' | 'arrowDown'
-  | 'plus' | 'close' | 'menu' | 'check' | 'grid' | 'chevron' | 'external' | 'play' | 'pause';
+  | 'plus' | 'close' | 'menu' | 'check' | 'grid' | 'chevron' | 'external' | 'play' | 'pause' | 'globe' | 'chevronDown' | 'lock'
+  | 'trash' | 'copy' | 'eye' | 'eyeOff' | 'logout' | 'undo' | 'image' | 'palette' | 'type' | 'link' | 'layout' | 'upload' | 'drag' | 'quote' | 'help' | 'list' | 'footer';
 
 const P: Record<Name, string> = {
   leaf: 'M5 19c8 0 14-6 14-14-8 0-14 6-14 14zm0 0l7-7',
@@ -42,11 +43,31 @@ const P: Record<Name, string> = {
   external: 'M14 4h6v6m0-6L11 13M18 14v6H4V6h6',
   play: 'M7 4l13 8-13 8z',
   pause: 'M7 4h4v16H7zm6 0h4v16h-4z',
+  globe: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3.5 9h17M3.5 15h17M12 3c2.5 2.6 3.6 5.6 3.6 9s-1.1 6.4-3.6 9c-2.5-2.6-3.6-5.6-3.6-9S9.5 5.6 12 3z',
+  chevronDown: 'M6 9l6 6 6-6',
+  lock: 'M6 11h12v9H6zm2.5 0V8a3.5 3.5 0 017 0v3',
+  trash: 'M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  copy: 'M8 8h12v12H8zM4 16V4h12',
+  eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zm10 3a3 3 0 100-6 3 3 0 000 6z',
+  eyeOff: 'M3 3l18 18M10.6 6.1A9.7 9.7 0 0112 6c6.4 0 10 6 10 6a17 17 0 01-3.2 3.9M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.3-1',
+  logout: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10',
+  undo: 'M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3',
+  image: 'M4 5h16v14H4zm0 11l5-5 4 4 3-3 4 4M15 9.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z',
+  palette: 'M12 21a9 9 0 110-18c5 0 9 3.6 9 8 0 2.8-2.2 4-4.5 4H15a2 2 0 00-1.4 3.4A1.5 1.5 0 0112 21zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01',
+  type: 'M5 6V4h14v2M12 4v16m-3 0h6',
+  link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
+  layout: 'M4 4h16v16H4zM4 9h16M9 9v11',
+  upload: 'M12 16V4m-5 5l5-5 5 5M4 16v4h16v-4',
+  drag: 'M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01',
+  quote: 'M7 17c-2 0-3-1.5-3-3.5C4 10 6 7 9 6l.5 1C8 8 7 9.5 7 11h2v6zm10 0c-2 0-3-1.5-3-3.5 0-3.5 2-6.5 5-7.5l.5 1c-1.5 1-2.5 2.5-2.5 4h2v6z',
+  help: 'M12 21a9 9 0 100-18 9 9 0 000 18zm-2.5-12a2.5 2.5 0 114 2c-.9.6-1.5 1.2-1.5 2.5M12 17h.01',
+  list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  footer: 'M4 4h16v16H4zM4 15h16',
 };
 
 export function Icon({ n, size = 20, className, stroke = 1.6 }: { n: Name; size?: number; className?: string; stroke?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`ico ico-${n}${className ? ` ${className}` : ''}`}>
       <path d={P[n]} />
     </svg>
   );

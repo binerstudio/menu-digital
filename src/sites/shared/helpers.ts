@@ -1,8 +1,10 @@
 import type { DayHours } from '@/domain/types';
 import { openStatus } from '@/lib/hours';
 import { instagramHref, telHref, whatsappHref } from '@/lib/contact';
-import type { SiteCatalog, SiteContent, SiteSection, SiteSectionType, SectionOf } from '../types';
+import type { Locale } from '@/domain/types';
+import type { SiteButton, SiteCatalog, SiteContent, SiteSection, SiteSectionType, SectionOf } from '../types';
 import { reducedMotion } from './motion';
+import { dayNames } from '../i18n/strings';
 
 export { instagramHref, telHref, whatsappHref };
 
@@ -18,6 +20,7 @@ export function srcSet(src: string, widths = [480, 800, 1200, 1800], ratio?: num
 }
 
 export const visibleSections = (c: SiteContent) => c.sections.filter((s) => s.visible !== false);
+export const navVisible = (c: SiteContent) => c.header?.showNav !== false;
 export const findSection = <T extends SiteSectionType>(c: SiteContent, type: T) =>
   visibleSections(c).find((s): s is SectionOf<T> => s.type === type);
 export const navItems = (c: SiteContent) =>
@@ -26,11 +29,17 @@ export const navItems = (c: SiteContent) =>
 /** Botón "Ver catálogo": lleva al menú digital existente del negocio (o a una URL). Vacío = sin botón. */
 export function catalogHref(c: SiteCatalog) {
   if (!c.enabled) return '';
-  return c.url?.trim() || (c.menuSlug?.trim() ? `/m/${c.menuSlug.trim()}` : '');
+  const url = c.url?.trim() ?? '';
+  if (url) return /^https?:\/\/[^/\s]+\.[^\s]+$/i.test(url) ? url : '';
+  return c.menuSlug?.trim() ? `/m/${c.menuSlug.trim()}` : '';
 }
 
-export const mapQuery = (c: SiteContent) => (c.contact.mapQuery || c.contact.address).trim();
-export const mapEmbed = (q: string) => `https://www.google.com/maps?q=${encodeURIComponent(q)}&hl=es&z=16&output=embed`;
+const isUrl = (s?: string) => !!s && /^https?:\/\//i.test(s.trim());
+/** Texto que se muestra en el mapa (si el dueño pegó un enlace de Google Maps, se usa la dirección para el mapa). */
+export const mapQuery = (c: SiteContent) => (c.contact.mapQuery && !isUrl(c.contact.mapQuery) ? c.contact.mapQuery : c.contact.address).trim();
+/** Enlace "Cómo llegar": el de Google Maps que pegó el dueño o uno armado con la dirección. */
+export const mapLink = (c: SiteContent) => (isUrl(c.contact.mapQuery) ? c.contact.mapQuery!.trim() : directionsHref(mapQuery(c)));
+export const mapEmbed = (q: string, hl = 'es') => `https://www.google.com/maps?q=${encodeURIComponent(q)}&hl=${hl}&z=16&output=embed`;
 export const directionsHref = (q: string) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
 
 /** Enlace de WhatsApp con mensaje preparado. Sin número válido devuelve ''. */
@@ -45,28 +54,70 @@ export function waHref(c: SiteContent, extra?: string | [string, string][]) {
   return c.contact.whatsapp.replace(/\D/g, '').length >= 9 ? whatsappHref(c.contact.whatsapp, text) : '';
 }
 
-export const DAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-export const DAYS_SHORT = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
 export function todayIndex() {
   const wd = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jerusalem', weekday: 'short' }).format(new Date());
   return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(wd);
 }
 
-/** Filas de la semana (domingo primero, como en Israel) con el día de hoy marcado. */
-export function weekRows(hours: DayHours[]) {
+/** Filas de la semana (domingo primero, como en Israel) con el día de hoy marcado, en el idioma del visitante. */
+export function weekRows(hours: DayHours[], locale: Locale = 'es') {
   const t = todayIndex();
-  return DAYS.map((name, day) => ({ day, name, short: DAYS_SHORT[day], h: hours[day] ?? null, today: day === t }));
+  const long = dayNames(locale, 'long');
+  const short = dayNames(locale, 'short');
+  return long.map((name, day) => ({ day, name, short: short[day], h: hours[day] ?? null, today: day === t }));
 }
 
-export function openLabel(hours: DayHours[]): { open: boolean; text: string } | null {
+type T = (k: 'openNow' | 'closedOpens' | 'whenToday' | 'whenTomorrow' | 'whenDay' | 'closed', v?: Record<string, string | number>) => string;
+export function openLabel(hours: DayHours[], t: T, locale: Locale = 'es'): { open: boolean; text: string } | null {
   const s = openStatus(hours);
   if (!s.known) return null;
-  if (s.open) return { open: true, text: `Abierto ahora · cierra ${s.closesAt}` };
-  const t = todayIndex();
-  if (s.opensAt == null || s.opensDay == null) return { open: false, text: 'Cerrado' };
-  const when = s.opensDay === t ? 'hoy' : s.opensDay === (t + 1) % 7 ? 'mañana' : `el ${DAYS[s.opensDay].toLowerCase()}`;
-  return { open: false, text: `Cerrado · abre ${when} a las ${s.opensAt}` };
+  if (s.open) return { open: true, text: t('openNow', { t: s.closesAt ?? '' }) };
+  const today = todayIndex();
+  if (s.opensAt == null || s.opensDay == null) return { open: false, text: t('closed') };
+  const when = s.opensDay === today ? t('whenToday') : s.opensDay === (today + 1) % 7 ? t('whenTomorrow') : t('whenDay', { day: dayNames(locale)[s.opensDay] });
+  return { open: false, text: t('closedOpens', { when, t: s.opensAt }) };
+}
+
+/**
+ * Destino de un botón configurable desde el panel.
+ * section → desplazamiento dentro de la página; catalog → menú del negocio; el resto, enlaces normales.
+ */
+export function buttonLink(c: SiteContent, b: SiteButton | undefined): { href: string; section?: string; external?: boolean; catalog?: boolean } | null {
+  if (!b || b.visible === false || !b.label?.trim()) return null;
+  const target = b.target?.trim() ?? '';
+  switch (b.action) {
+    case 'whatsapp': {
+      const href = waHref(c);
+      return href ? { href, external: true } : null;
+    }
+    case 'section':
+      return target ? { href: `#${target}`, section: target } : null;
+    case 'url':
+      return target ? { href: target, external: /^https?:/i.test(target) } : null;
+    case 'phone':
+      return (target || c.contact.phone) ? { href: telHref(target || c.contact.phone) } : null;
+    case 'email':
+      return (target || c.contact.email) ? { href: `mailto:${target || c.contact.email}` } : null;
+    case 'catalog': {
+      const href = catalogHref(c.catalog);
+      return href ? { href, catalog: href.startsWith('/') } : null;
+    }
+    default:
+      return null;
+  }
+}
+
+/** Lo que ve el visitante: sin secciones ocultas, sin servicios desactivados y con las fotos destacadas primero. */
+export function publicView(c: SiteContent): SiteContent {
+  const sections = c.sections
+    .filter((s) => s.visible !== false)
+    .map((s) => {
+      if (s.type === 'services') return { ...s, items: s.items.filter((i) => i.active !== false) };
+      if (s.type === 'gallery') return { ...s, items: [...s.items.filter((i) => i.featured), ...s.items.filter((i) => !i.featured)] };
+      return s;
+    });
+  return { ...c, sections };
 }
 
 /** Desplazamiento a una sección (sin tocar la URL: el router de la app usa solo la ruta). */

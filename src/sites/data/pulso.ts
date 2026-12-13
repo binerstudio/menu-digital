@@ -1,11 +1,13 @@
-import type { SiteRecord } from '../types';
+import type { SiteContent, SiteRecord } from '../types';
 import { u } from './photos';
 
 /** Demo 2 · Plantilla futurista: estudio de entrenamiento con tecnología. */
 export const pulso: SiteRecord = {
   id: 'site_pulso',
   slug: 'pulso',
-  content: {
+  businessId: 'biz_pulso',
+  // Los ids de cada elemento los completa normalizeSite (las traducciones se guardan por id).
+  content: ({
     template: 'futurist',
     brand: {
       name: 'Pulso',
@@ -30,6 +32,10 @@ export const pulso: SiteRecord = {
       { open: '06:00', close: '22:00' }, { open: '06:00', close: '22:00' }, { open: '06:00', close: '22:00' },
       { open: '06:00', close: '22:00' }, { open: '06:00', close: '22:00' }, { open: '07:00', close: '14:00' }, { open: '18:00', close: '22:00' },
     ],
+    header: { showNav: true, showLanguages: true, cta: { label: 'Clase gratis', action: 'whatsapp', visible: true } },
+    footer: { showHours: true, text: 'Primera clase sin costo.', links: [] },
+    languages: { enabled: ['he', 'es', 'en', 'fr', 'ar'], primary: 'es' },
+    design: {},
     catalog: { enabled: false, label: 'Ver tienda' },
     seo: { title: 'Pulso · Performance Lab en Tel Aviv', description: 'Entrenamiento de fuerza, HIIT y movilidad medido con datos. Primera clase gratis.' },
     sections: [
@@ -45,8 +51,8 @@ export const pulso: SiteRecord = {
           { src: u('1541534741688-6078c6bfb5c5'), alt: 'Dominadas en el rack' },
         ],
         badges: ['Fuerza', 'HIIT', 'Movilidad', '1:1'],
-        primaryCta: 'Clase de prueba gratis',
-        secondaryCta: { label: 'Ver programas', target: 'programas' },
+        primary: { label: 'Clase de prueba gratis', action: 'whatsapp' },
+        secondary: { label: 'Ver programas', action: 'section', target: 'programas' },
       },
       {
         id: 'datos', type: 'stats',
@@ -183,5 +189,5 @@ export const pulso: SiteRecord = {
         ],
       },
     ],
-  },
+  } as unknown) as SiteContent,
 };

@@ -1,6 +1,7 @@
 /**
  * Registro de plantillas: cada una se descarga por separado (código y estilos)
- * solo cuando alguien abre un sitio que la usa.
+ * solo cuando alguien abre un sitio que la usa. También define las parejas de
+ * tipografías que el dueño puede elegir en el panel (opciones cerradas).
  */
 import { lazy, type ComponentType } from 'react';
 import type { SiteContent, SiteTemplateId } from './types';
@@ -15,22 +16,50 @@ export const TEMPLATE_COMPONENTS: Record<SiteTemplateId, ComponentType<TemplateP
   editorial: lazy(() => import('./templates/editorial/Editorial')),
 };
 
-/** Tipografías por defecto de cada plantilla (Google Fonts) y sus familias. */
-export const TEMPLATE_FONTS: Record<SiteTemplateId, { url: string; display: string; body: string; mono?: string }> = {
-  cinematic: {
-    url: 'https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500&display=swap',
-    display: "'Cormorant', 'Cormorant Garamond', Georgia, serif",
-    body: "'Jost', 'Manrope', system-ui, sans-serif",
-  },
-  futurist: {
-    url: 'https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap',
-    display: "'Unbounded', 'Space Grotesk', system-ui, sans-serif",
-    body: "'Space Grotesk', system-ui, sans-serif",
-    mono: "'JetBrains Mono', ui-monospace, monospace",
-  },
-  editorial: {
-    url: 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Inter+Tight:wght@400;500;600&display=swap',
-    display: "'Fraunces', Georgia, serif",
-    body: "'Inter Tight', 'Manrope', system-ui, sans-serif",
-  },
+export interface FontPair {
+  id: string;
+  name: string;
+  url: string;
+  display: string;
+  body: string;
+  mono?: string;
+}
+
+const G = 'https://fonts.googleapis.com/css2?family=';
+const MONO = 'family=JetBrains+Mono:wght@400;600';
+
+/** Parejas tipográficas por plantilla (la primera es la original). Hebreo y árabe usan sus propias fuentes. */
+export const FONT_PAIRS: Record<SiteTemplateId, FontPair[]> = {
+  cinematic: [
+    { id: 'cormorant', name: 'Cormorant · Jost', url: `${G}Cormorant:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500&display=swap`, display: "'Cormorant', Georgia, serif", body: "'Jost', system-ui, sans-serif" },
+    { id: 'playfair', name: 'Playfair · Lato', url: `${G}Playfair+Display:ital,wght@0,400;0,500;1,400&family=Lato:wght@300;400;700&display=swap`, display: "'Playfair Display', Georgia, serif", body: "'Lato', system-ui, sans-serif" },
+    { id: 'bodoni', name: 'Bodoni · Montserrat', url: `${G}Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500&display=swap`, display: "'Bodoni Moda', Georgia, serif", body: "'Montserrat', system-ui, sans-serif" },
+  ],
+  futurist: [
+    { id: 'unbounded', name: 'Unbounded · Space Grotesk', url: `${G}Unbounded:wght@400;600;800&family=Space+Grotesk:wght@400;500;600&${MONO}&display=swap`, display: "'Unbounded', system-ui, sans-serif", body: "'Space Grotesk', system-ui, sans-serif", mono: "'JetBrains Mono', ui-monospace, monospace" },
+    { id: 'syne', name: 'Syne · Inter', url: `${G}Syne:wght@600;700;800&family=Inter:wght@400;500;600&${MONO}&display=swap`, display: "'Syne', system-ui, sans-serif", body: "'Inter', system-ui, sans-serif", mono: "'JetBrains Mono', ui-monospace, monospace" },
+    { id: 'michroma', name: 'Michroma · Space Grotesk', url: `${G}Michroma&family=Space+Grotesk:wght@400;500;600&${MONO}&display=swap`, display: "'Michroma', system-ui, sans-serif", body: "'Space Grotesk', system-ui, sans-serif", mono: "'JetBrains Mono', ui-monospace, monospace" },
+  ],
+  editorial: [
+    { id: 'fraunces', name: 'Fraunces · Inter Tight', url: `${G}Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Inter+Tight:wght@400;500;600&display=swap`, display: "'Fraunces', Georgia, serif", body: "'Inter Tight', system-ui, sans-serif" },
+    { id: 'dmserif', name: 'DM Serif · DM Sans', url: `${G}DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap`, display: "'DM Serif Display', Georgia, serif", body: "'DM Sans', system-ui, sans-serif" },
+    { id: 'instrument', name: 'Instrument Serif · Sans', url: `${G}Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap`, display: "'Instrument Serif', Georgia, serif", body: "'Instrument Sans', system-ui, sans-serif" },
+  ],
 };
+
+export function fontPair(c: SiteContent): FontPair {
+  const list = FONT_PAIRS[c.template];
+  const base = list.find((p) => p.id === c.design?.font) ?? list[0];
+  if (!c.brand.fonts?.display && !c.brand.fonts?.body) return base;
+  return {
+    ...base,
+    url: c.brand.fonts.googleUrl || base.url,
+    display: c.brand.fonts.display ? `'${c.brand.fonts.display}', ${base.display}` : base.display,
+    body: c.brand.fonts.body ? `'${c.brand.fonts.body}', ${base.body}` : base.body,
+  };
+}
+
+/** Compatibilidad: tipografías por defecto de cada plantilla. */
+export const TEMPLATE_FONTS = Object.fromEntries(
+  (Object.keys(FONT_PAIRS) as SiteTemplateId[]).map((t) => [t, FONT_PAIRS[t][0]]),
+) as Record<SiteTemplateId, FontPair>;

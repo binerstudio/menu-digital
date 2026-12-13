@@ -32,6 +32,7 @@ const options = {
     path.join(root, 'src/sites/templates/cinematic/cinematic.css'),
     path.join(root, 'src/sites/templates/futurist/futurist.css'),
     path.join(root, 'src/sites/templates/editorial/editorial.css'),
+    path.join(root, 'src/sites/admin/admin.css'),
   ],
   // El código de las páginas web se descarga aparte: el menú no carga nada de eso.
   splitting: true,
@@ -63,7 +64,7 @@ async function writeHtml(metafile) {
   // Hojas de estilo de las plantillas de páginas web, por nombre (cinematic, futurist, editorial).
   const siteCss = {};
   for (const [k, o] of entries) {
-    const m = o.entryPoint?.match(/src\/sites\/templates\/([a-z]+)\/[a-z]+\.css$/);
+    const m = o.entryPoint?.match(/src\/sites\/(?:templates\/)?([a-z]+)\/[a-z]+\.css$/);
     if (m) siteCss[m[1]] = url(k);
   }
   // Trozos compartidos que el menú importa directamente: se precargan para no sumar demora.
