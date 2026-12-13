@@ -48,32 +48,51 @@ export function missingFor(content: SiteContent, locale: Locale) {
   return siteMissingJobs(content, [locale], langs.primary).length;
 }
 
-/** Pide al servidor lo que falta. Devuelve true si llegó algo nuevo. */
-export function fetchRuntime(businessId: string, locale: Locale): Promise<boolean> {
+const listeners = new Map<string, Set<() => void>>();
+const FIRST = 30; // primer pedido chico: el inicio de la página se traduce primero
+const STEP = 40;  // el resto, en partes en paralelo
+
+/**
+ * Pide al servidor lo que falta, en partes: cada parte se aplica apenas llega (onPart).
+ * Devuelve true si llegó algo nuevo.
+ */
+export function fetchRuntime(businessId: string, locale: Locale, onPart?: () => void): Promise<boolean> {
   const k = `${businessId}|${locale}`;
+  if (onPart) {
+    if (!listeners.has(k)) listeners.set(k, new Set());
+    listeners.get(k)!.add(onPart);
+  }
   const running = inflight.get(k);
   if (running) return running;
   const p = (async () => {
     let got = false;
-    try {
-      const m = bucket(businessId, locale);
-      for (let round = 0; round < 5; round++) {
-        const res = await fetch(`/api/site-i18n?b=${encodeURIComponent(businessId)}&l=${locale}&o=${round * 150}`);
-        if (!res.ok) break;
-        const data = (await res.json()) as { translations: { id: string; src: string; text: string; from: Locale }[]; more?: boolean };
-        for (const t of data.translations) m.set(t.id, { src: t.src, text: t.text, from: t.from });
-        if (data.translations.length) got = true;
+    const m = bucket(businessId, locale);
+    const part = async (o: number, n: number) => {
+      const res = await fetch(`/api/site-i18n?b=${encodeURIComponent(businessId)}&l=${locale}&o=${o}&n=${n}`);
+      if (!res.ok) return null;
+      const data = (await res.json()) as { translations: { id: string; src: string; text: string; from: Locale }[]; stats?: { pending?: number } };
+      for (const t of data.translations) m.set(t.id, { src: t.src, text: t.text, from: t.from });
+      if (data.translations.length) {
+        got = true;
         try {
           localStorage.setItem(key(businessId, locale), JSON.stringify(Object.fromEntries(m)));
         } catch {
           /* lleno: queda en memoria */
         }
-        if (!data.more) break;
+        listeners.get(k)?.forEach((fn) => fn());
       }
+      return data.stats?.pending ?? 0;
+    };
+    try {
+      const total = Math.min((await part(0, FIRST)) ?? 0, 600);
+      const offsets: number[] = [];
+      for (let o = FIRST; o < total; o += STEP) offsets.push(o);
+      for (let i = 0; i < offsets.length; i += 4) await Promise.all(offsets.slice(i, i + 4).map((o) => part(o, STEP).catch(() => null)));
     } catch {
       /* sin conexión: se muestran los originales */
     } finally {
       inflight.delete(k);
+      listeners.delete(k);
     }
     return got;
   })();

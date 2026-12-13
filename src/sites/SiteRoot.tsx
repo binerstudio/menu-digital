@@ -162,7 +162,7 @@ function PublicSite({ record }: { record: SiteRecord }) {
     if (!missingFor(merged, locale)) return;
     let alive = true;
     setTranslating(true);
-    fetchRuntime(record.businessId, locale).then((got) => {
+    fetchRuntime(record.businessId, locale, () => alive && setRuntimeTick((x) => x + 1)).then((got) => {
       if (!alive) return;
       setTranslating(false);
       if (got) setRuntimeTick((x) => x + 1);

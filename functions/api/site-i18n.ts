@@ -16,6 +16,12 @@ import type { Locale } from '../../src/domain/types';
 
 const DEMOS: Record<string, SiteContent> = Object.fromEntries([aurea, pulso, barro].map((s) => [s.businessId, s.content]));
 const MAX_TEXTS = 150;
+const CACHE_DAYS = 30;
+
+async function sha(text: string) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+}
 
 export const onRequestGet = async ({ request, env }: { request: Request; env: AiEnv }) => {
   const url = new URL(request.url);
@@ -40,7 +46,21 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: Ai
   if (!langs.enabled.includes(l as Locale)) return json({ locale: l, translations: [] });
   const all = siteMissingJobs(content, [l as Locale], langs.primary);
   const offset = Math.max(0, Math.min(5000, Number(url.searchParams.get('o')) || 0));
-  const jobs = all.slice(offset, offset + MAX_TEXTS);
+  const count = Math.max(1, Math.min(MAX_TEXTS, Number(url.searchParams.get('n')) || MAX_TEXTS));
+  const jobs = all.slice(offset, offset + count);
+  if (!jobs.length) return json({ locale: l, translations: [], more: false, stats: { pending: all.length, translated: 0 } });
+
+  // Caché del servidor (gratis, de Cloudflare): los mismos textos no se vuelven a traducir para cada visitante.
+  // La clave depende de los textos originales: si el dueño cambia algo, la clave cambia sola.
+  const id = await sha(`${b}|${l}|${jobs.map((j) => `${j.field.id}=${j.from}:${j.field.source}`).join('\n')}`);
+  const cacheKey = new Request(`https://site-i18n.cache/${b}/${l}/${id}`);
+  const cache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+  const hit = cache ? await cache.match(cacheKey).catch(() => undefined) : undefined;
+  if (hit) {
+    const data = (await hit.json()) as { translations: unknown[] };
+    return json({ locale: l, translations: data.translations, more: all.length > offset + jobs.length, stats: { pending: all.length, translated: data.translations.length, cached: true } }, 200, { 'cache-control': 'no-store' });
+  }
+
   const budget = newBudget();
   const results: { id: string; src: string; text: string; from: string }[] = [];
   // Por idioma de origen, y cada texto distinto una sola vez.
@@ -56,6 +76,10 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: Ai
     }
   }
   const stats = { pending: all.length, translated: results.length, error: lastAiError || undefined };
+  // Solo se guarda si se tradujo todo lo pedido (un fallo no queda guardado).
+  if (cache && results.length === jobs.length) {
+    await cache.put(cacheKey, new Response(JSON.stringify({ translations: results }), { headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${CACHE_DAYS * 86400}` } })).catch(() => undefined);
+  }
   return json({ locale: l, translations: results, more: all.length > offset + jobs.length, stats }, 200, { 'cache-control': 'no-store' });
 };
 
