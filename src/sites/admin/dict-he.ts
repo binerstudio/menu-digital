@@ -4,6 +4,20 @@
  * del panel de los menús (ED_DICT) no se repite acá. Los demás idiomas se traducen solos.
  */
 export const SITE_HE: Record<string, string> = {
+  'Estilos listos': 'סגנונות מוכנים',
+  'Colores, letras y formas que combinan, en un toque. Después podés ajustar cualquier color.': 'צבעים, גופנים וצורות שמתאימים זה לזה, בנגיעה אחת. אחר כך אפשר לשנות כל צבע.',
+  'Oro de noche': 'זהב לילה',
+  'Vino': 'יין',
+  'Oliva': 'זית',
+  'Azul marino': 'כחול ים',
+  'Lima': 'ליים',
+  'Cian': 'טורקיז',
+  'Naranja': 'כתום',
+  'Rosa': 'ורוד',
+  'Barro': 'חימר',
+  'Salvia': 'מרווה',
+  'Tinta azul': 'דיו כחול',
+  'Rosa viejo': 'ורוד עתיק',
   '(sin título)': '(ללא כותרת)',
   '(todavía sin traducción)': '(עדיין ללא תרגום)',
   ', pero esta cuenta no administra': ', אבל החשבון הזה לא מנהל את',

@@ -124,3 +124,13 @@
 
 /* En las secciones el interruptor es "Visible": encendido en verde (en los menús, "Agotado" va en rojo) */
 .sa .ed-row .switch input:checked { background: var(--ed-ok); }
+
+/* Estilos listos */
+.sa-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.sa-preset { display: grid; gap: 7px; padding: 6px; border: 1px solid var(--ed-line, #e4e1db); border-radius: 14px; background: none; cursor: pointer; text-align: start; transition: border-color .2s, box-shadow .2s, transform .2s; }
+.sa-preset:hover { transform: translateY(-1px); }
+.sa-preset.is-active { border-color: var(--sa-accent, #111); box-shadow: 0 0 0 1px var(--sa-accent, #111); }
+.sa-preset__swatch { position: relative; display: flex; align-items: flex-end; gap: 5px; height: 64px; padding: 9px 10px; border-radius: 9px; overflow: hidden; }
+.sa-preset__swatch b { position: absolute; top: 7px; inset-inline-start: 10px; font-size: 24px; font-weight: 500; line-height: 1; }
+.sa-preset__swatch i { width: 16px; height: 16px; border-radius: 99px; box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
+.sa-preset__name { font-size: 13px; font-weight: 600; padding: 0 3px 2px; }

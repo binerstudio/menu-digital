@@ -7,6 +7,7 @@ import { Icon } from '../shared/Icon';
 import type { SiteContent, SiteDesign } from '../types';
 import { SITE_LOCALES, siteDefaultLocale, siteLanguages } from '../types';
 import { FONT_PAIRS } from '../registry';
+import { activePreset, applyPreset, presetsFor } from '../presets';
 import { siteFields, siteTranslation } from '../i18n/fields';
 import { dayNames } from '../i18n/strings';
 import { ButtonEditor, Card, Choice, Color, ImageField, Items, Select, Text, Toggle, contrast } from './ui';
@@ -34,6 +35,30 @@ export function IdentityCards({ c, up }: { c: SiteContent; up: Up }) {
         <ImageField label={t('Logo (PNG con fondo transparente recomendado)')} value={c.brand.logo ? { src: c.brand.logo, alt: c.brand.name, storageKey: c.brand.logoKey } : undefined} onChange={(v) => up((d) => { d.brand.logo = v?.src; d.brand.logoKey = v?.storageKey; })} />
       </Card>
     </>
+  );
+}
+
+/* ───────── Estilos listos (pestaña Diseño) ───────── */
+export function PresetsCard({ c, up }: { c: SiteContent; up: Up }) {
+  const t = useAT();
+  const list = presetsFor(c);
+  const active = activePreset(c);
+  if (!list.length) return null;
+  return (
+    <Card title={t('Estilos listos')} hint={t('Colores, letras y formas que combinan, en un toque. Después podés ajustar cualquier color.')}>
+      <div className="sa-presets">
+        {list.map((p) => (
+          <button key={p.id} type="button" className={`sa-preset${active === p.id ? ' is-active' : ''}`} aria-pressed={active === p.id} onClick={() => up((d) => applyPreset(d, p))}>
+            <span className="sa-preset__swatch" style={{ background: p.colors.background, color: p.colors.text, fontFamily: FONT_PAIRS[c.template].find((f) => f.id === p.design.font)?.display }}>
+              <b>Aa</b>
+              <i style={{ background: p.colors.primary }} />
+              <i style={{ background: p.colors.secondary }} />
+            </span>
+            <span className="sa-preset__name">{t(p.name)}</span>
+          </button>
+        ))}
+      </div>
+    </Card>
   );
 }
 

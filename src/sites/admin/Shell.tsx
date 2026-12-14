@@ -19,7 +19,7 @@ import { siteLanguages, siteDefaultLocale, type SiteSection, type SiteSectionTyp
 import { useSiteEditor } from './store';
 import { siteBase } from '../hostBase';
 import { useAT } from './i18n';
-import { ActionsCards, ColorsCard, ContactPanel, DesignPanel, FooterPanel, IdentityCards, LanguagesCard, TranslationsCards, sectionOptions } from './panels';
+import { ActionsCards, ColorsCard, PresetsCard, ContactPanel, DesignPanel, FooterPanel, IdentityCards, LanguagesCard, TranslationsCards, sectionOptions } from './panels';
 import { SECTION_HELP, SECTION_ICON, SECTION_NAME, SectionEditor, newSection } from './sections';
 import { Card, Text, Toggle } from './ui';
 
@@ -375,6 +375,7 @@ function DesignTab() {
         </div>
       </div>
       <div className="sa-form">
+        <PresetsCard c={st.draft} up={st.update} />
         <ColorsCard c={st.draft} up={st.update} />
         <DesignPanel c={st.draft} up={st.update} />
       </div>
