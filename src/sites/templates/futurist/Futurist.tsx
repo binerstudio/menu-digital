@@ -16,8 +16,7 @@ import {
 } from '../../shared/motion';
 import {
   buttonLink, catalogHref, img, instagramHref, mapEmbed, mapLink, mapQuery, navItems, navVisible, openLabel, pad2, scrollToId, srcSet, telHref,
-  visibleSections, waHref, weekRows,
-} from '../../shared/helpers';
+  visibleSections, waHref, weekRows, shekel } from '../../shared/helpers';
 import type { SiteButton } from '../../types';
 import { AdminLink, LangSwitch, useSiteUi } from '../../SiteUi';
 import { numberLocale } from '../../i18n/strings';
@@ -546,7 +545,7 @@ function Services({ s, site, n }: { s: SectionOf<'services'>; site: SiteContent;
                 {it.tags && <ul className="f-tags">{it.tags.map((t) => <li key={t}>{t}</li>)}</ul>}
                 <div className="f-prog__foot">
                   <span className="f-mono">{it.detail}</span>
-                  {it.price && <strong>{it.price}</strong>}
+                  {it.price && <strong>{shekel(it.price)}</strong>}
                 </div>
                 {wa && s.cta && <a className="f-prog__cta" href={wa} target="_blank" rel="noopener noreferrer">{s.cta}<Icon n="arrow" size={16} /></a>}
               </div>
@@ -605,14 +604,14 @@ function Pricing({ s, site, n }: { s: SectionOf<'pricing'>; site: SiteContent; n
       <Head s={s} n={n} />
       <ul className="f-plans">
         {s.plans.map((p, k) => {
-          const wa = waHref(site, [['', `${t('interestPlan', { x: p.name })} (${p.price} ${p.period})`]]);
+          const wa = waHref(site, [['', `${t('interestPlan', { x: p.name })} (${shekel(p.price)} ${p.period})`]]);
           return (
             <li key={k} className={`f-plan${p.highlight ? ' is-hl' : ''}`} data-r="" style={v({ '--i': k })}>
               <div className="f-plan__in">
                 {p.badge && <span className="f-plan__badge f-mono">{p.badge}</span>}
                 <h3>{p.name}</h3>
                 {p.description && <p className="f-plan__desc">{p.description}</p>}
-                <p className="f-plan__price">{p.price}<em>{p.period}</em></p>
+                <p className="f-plan__price">{shekel(p.price)}<em>{p.period}</em></p>
                 <ul>{p.features.map((f) => <li key={f}><Icon n="check" size={15} />{f}</li>)}</ul>
                 {wa && <a className={`f-btn${p.highlight ? '' : ' f-btn--ghost'}`} href={wa} target="_blank" rel="noopener noreferrer"><span>{t('choose', { x: p.name })}</span><Icon n="arrow" size={16} /></a>}
               </div>

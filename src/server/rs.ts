@@ -58,6 +58,26 @@ export async function adminRest(env: RsEnv, path: string, init: { method?: strin
 }
 
 /** API de administración de usuarios de Supabase Auth. */
+/** Storage con la clave secreta (borra fotos de un negocio). */
+export async function adminStorageFiles(env: RsEnv, bucket: string, prefix: string, depth = 0): Promise<string[]> {
+  if (depth > 3) return [];
+  const res = await fetch(`${base()}/storage/v1/object/list/${bucket}`, { method: 'POST', headers: adminHeaders(env), body: JSON.stringify({ prefix, limit: 1000, offset: 0 }) });
+  if (!res.ok) return [];
+  const items = (await res.json()) as { name: string; id: string | null }[];
+  const out: string[] = [];
+  for (const it of items) {
+    const full = `${prefix.replace(/\/$/, '')}/${it.name}`;
+    if (it.id) out.push(full);
+    else out.push(...(await adminStorageFiles(env, bucket, full, depth + 1)));
+  }
+  return out;
+}
+export async function adminStorageRemove(env: RsEnv, bucket: string, paths: string[]) {
+  for (let k = 0; k < paths.length; k += 100) {
+    await fetch(`${base()}/storage/v1/object/${bucket}`, { method: 'DELETE', headers: adminHeaders(env), body: JSON.stringify({ prefixes: paths.slice(k, k + 100) }) });
+  }
+}
+
 export async function adminAuth(env: RsEnv, path: string, init: { method?: string; body?: unknown } = {}) {
   const res = await fetch(`${base()}/auth/v1${path}`, {
     method: init.method ?? 'GET',

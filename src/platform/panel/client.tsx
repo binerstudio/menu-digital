@@ -64,6 +64,7 @@ export function ClientPage({ id }: { id: string }) {
           <PaymentsCard c={c} payments={payments} onToggle={(m, paid) => guard(platform.setPayment(c.business_id, m, paid, c.price_ils))} />
           <StatusCard c={c} onSet={(s) => guard(platform.setStatus(c.business_id, s))} />
           <NotesCard c={c} />
+          <DeleteCard c={c} />
         </div>
         <div className="rs-col">
           <DataCard c={c} onSaved={reload} />
@@ -403,6 +404,46 @@ function StatusCard({ c, onSet }: { c: ClientRow; onSet: (s: ClientStatus) => vo
         {(c.status === 'suspended' || c.status === 'cancelled') && <button type="button" className="ed-btn ed-btn--primary" onClick={() => onSet('active')}>Reactivar</button>}
         {c.status !== 'cancelled' && <button type="button" className="ed-btn ed-btn--ghost rs-danger" onClick={() => ask('cancelled', `¿Dar de baja a ${c.name}? Su página y su menú dejan de mostrarse.`)}>Dar de baja</button>}
       </div>
+    </Card>
+  );
+}
+
+/* ───────── Borrar cliente ───────── */
+function DeleteCard({ c }: { c: ClientRow }) {
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const ok = typed.trim().toLowerCase() === c.name.trim().toLowerCase();
+  const run = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await platform.deleteClient(c.business_id);
+      navigate('/panel');
+    } catch (e) {
+      setError(errorText(e));
+      setBusy(false);
+    }
+  };
+  return (
+    <Card title="Borrar cliente" className="rs-danger-zone">
+      <p className="ed-muted">Borra todo: su página, su menú, sus fotos, los pagos, las notas, el historial y los accesos. No se puede deshacer.</p>
+      {!open ? (
+        <button type="button" className="ed-btn ed-btn--ghost rs-danger" onClick={() => setOpen(true)}>Borrar cliente…</button>
+      ) : (
+        <div className="rs-delete">
+          <label className="field">
+            <span>Escribí <b>{c.name}</b> para confirmar</span>
+            <input value={typed} onChange={(e) => setTyped(e.target.value)} dir="auto" autoFocus autoComplete="off" />
+          </label>
+          {error && <p className="note note--warn">{error}</p>}
+          <div className="rs-actions">
+            <button type="button" className="ed-btn rs-danger-btn" disabled={!ok || busy} onClick={run}>{busy ? 'Borrando…' : 'Borrar para siempre'}</button>
+            <button type="button" className="ed-btn ed-btn--ghost" onClick={() => { setOpen(false); setTyped(''); }}>Cancelar</button>
+          </div>
+        </div>
+      )}
     </Card>
   );
 }

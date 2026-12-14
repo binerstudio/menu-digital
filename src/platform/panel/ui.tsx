@@ -102,6 +102,7 @@ export function errorText(e: unknown) {
   if (msg.includes('bad_slug')) return 'La dirección solo puede tener letras sin acentos, números y guiones.';
   if (msg.includes('domain_taken')) return 'Ese dominio ya está asignado a otro cliente.';
   if (msg.includes('bad_domain')) return 'Ese dominio no es válido. Escribilo así: minegocio.com';
+  if (code === 'PGRST202' || msg.includes('rs_delete_client')) return 'Falta ejecutar en Supabase el archivo de actualización (supabase/actualizacion.sql).';
   if (code === 'not_configured' || msg.includes('not_configured')) return 'Falta cargar la clave secreta de Supabase en Cloudflare (ver la guía).';
   if (code === 'not_admin' || msg.includes('not_admin')) return 'Esta cuenta no es administradora.';
   return 'No se pudo completar. Revisá la conexión y volvé a intentar.';

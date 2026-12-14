@@ -64,8 +64,9 @@
 .c-intro.is-out .c-intro__panel--bottom { transform: translateY(100%); }
 .c-intro__brand { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; color: var(--ink); transition: opacity .5s, transform 1s var(--ease); }
 .c-intro.is-out .c-intro__brand { opacity: 0; transform: scale(1.08); }
-.c-intro__name { font-family: var(--fd); font-weight: 300; font-size: clamp(54px, 14vw, 130px); letter-spacing: .14em; text-transform: uppercase; line-height: 1; display: flex; }
-.c-intro__name span { opacity: 0; transform: translateY(40%); filter: blur(8px); animation: c-letter 1s var(--ease) forwards; animation-delay: calc(var(--i) * 70ms + 150ms); }
+.c-intro__name { font-family: var(--fd); font-weight: 300; font-size: clamp(54px, 14vw, 130px); letter-spacing: .14em; text-transform: uppercase; line-height: 1; display: flex; flex-direction: column; align-items: center; gap: .08em; }
+.c-intro__name .c-ln { display: flex; }
+.c-intro__name .c-ln > span { opacity: 0; transform: translateY(40%); filter: blur(8px); animation: c-letter 1s var(--ease) forwards; animation-delay: calc(var(--i) * 70ms + 150ms); }
 .c-intro__line { width: 0; height: 1px; background: var(--gold); animation: c-grow 1.1s var(--ease) .5s forwards; }
 .c-intro__tag { font-size: 11px; letter-spacing: .5em; text-transform: uppercase; color: var(--gold); opacity: 0; animation: c-fade .8s ease .9s forwards; }
 @keyframes c-letter { to { opacity: 1; transform: none; filter: none; } }
@@ -408,9 +409,10 @@
 
 /* ───────── Pie ───────── */
 .c-footer { padding: clamp(70px, 10vw, 130px) var(--pad) 30px; border-top: 1px solid var(--line); }
-.c-footer__word { display: flex; justify-content: center; font-family: var(--fd); font-weight: 300; font-size: clamp(80px, 22vw, 300px); line-height: .85; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); overflow: hidden; opacity: 1 !important; transform: none !important; }
-.c-footer__word span { display: inline-block; transform: translateY(100%); transition: transform 1.4s var(--ease) calc(var(--i) * 70ms); }
-.c-footer__word.in span { transform: none; }
+.c-footer__word { display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--fd); font-weight: 300; font-size: clamp(80px, 22vw, 300px); line-height: .85; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); overflow: hidden; opacity: 1 !important; transform: none !important; }
+.c-footer__word .c-ln { display: flex; overflow: hidden; }
+.c-footer__word .c-ln > span { display: inline-block; transform: translateY(100%); transition: transform 1.4s var(--ease) calc(var(--i) * 70ms); }
+.c-footer__word.in .c-ln > span { transform: none; }
 .c-footer__cols { display: grid; gap: 30px; margin-top: clamp(50px, 7vw, 90px); }
 .c-footer__cols h3 { font-size: 11.5px; font-weight: 400; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
 .c-footer__cols p { color: var(--soft); font-size: 15px; line-height: 1.7; }
@@ -437,7 +439,7 @@
 .wt--cine.is-out i:nth-child(2) { transform: scaleX(0); transition-delay: 0s; transition-duration: .3s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .c-hero__eyebrow, .c-hero__sub, .c-hero__ctas, .c-hero__foot, .c-word > span, .c-stat, .c-footer__word span { opacity: 1 !important; transform: none !important; }
+  .c-hero__eyebrow, .c-hero__sub, .c-hero__ctas, .c-hero__foot, .c-word > span, .c-stat, .c-footer__word .c-ln > span, .c-intro__name .c-ln > span { opacity: 1 !important; transform: none !important; }
   .c-hero__media, .c-hero__content { transform: none !important; opacity: 1 !important; }
 }
 

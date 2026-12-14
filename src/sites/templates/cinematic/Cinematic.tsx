@@ -15,8 +15,7 @@ import {
 } from '../../shared/motion';
 import {
   catalogHref, img, instagramHref, mapEmbed, mapLink, mapQuery, navItems, navVisible, openLabel, pad2, roman, scrollToId,
-  srcSet, telHref, visibleSections, waHref, weekRows,
-} from '../../shared/helpers';
+  srcSet, telHref, visibleSections, waHref, weekRows, shekel } from '../../shared/helpers';
 import { SiteBtn } from '../../shared/SiteBtn';
 import { AdminLink, LangSwitch, useSiteUi } from '../../SiteUi';
 import { numberLocale } from '../../i18n/strings';
@@ -117,6 +116,12 @@ function SectionView({ s, ...ctx }: Ctx & { s: SiteSection }) {
 }
 
 /* ───────── Apertura ───────── */
+/** Nombre en palabras (cada una en su renglón) con el número de letra para la animación. */
+function lettersByWord(name: string): [string, number][][] {
+  let i = 0;
+  return name.trim().split(/\s+/).filter(Boolean).map((w) => [...w].map((ch) => [ch, i++] as [string, number]));
+}
+
 function Intro({ name, tagline, onDone }: { name: string; tagline: string; onDone: () => void }) {
   const [phase, setPhase] = useState(0);
   useEffect(() => {
@@ -134,7 +139,9 @@ function Intro({ name, tagline, onDone }: { name: string; tagline: string; onDon
       <div className="c-intro__panel c-intro__panel--bottom" />
       <div className="c-intro__brand">
         <span className="c-intro__name" dir="auto">
-          {[...name].map((ch, i) => <span key={i} style={v({ '--i': i })}>{ch}</span>)}
+          {lettersByWord(name).map((w, wi) => (
+            <span key={wi} className="c-ln">{w.map(([ch, i]) => <span key={i} style={v({ '--i': i })}>{ch}</span>)}</span>
+          ))}
         </span>
         <i className="c-intro__line" />
         <span className="c-intro__tag">{tagline}</span>
@@ -428,7 +435,7 @@ function Services({ s, site }: { s: SectionOf<'services'>; site: SiteContent }) 
                 <h3 className="c-svc__name">{it.name}</h3>
                 <p className="c-svc__desc">{it.description}</p>
                 <div className="c-svc__foot">
-                  {it.price && <span className="c-svc__price">{it.price}</span>}
+                  {it.price && <span className="c-svc__price">{shekel(it.price)}</span>}
                   {wa && s.cta && <a className="c-link" href={wa} target="_blank" rel="noopener noreferrer">{s.cta} <Icon n="arrow" size={15} /></a>}
                 </div>
               </li>
@@ -656,7 +663,7 @@ function Pricing({ s, site }: { s: SectionOf<'pricing'>; site: SiteContent }) {
           <li key={k} className={p.highlight ? 'is-hl' : ''} data-r="" style={v({ '--i': k })}>
             {p.badge && <span className="c-pricing__badge">{p.badge}</span>}
             <h3>{p.name}</h3>
-            <p className="c-pricing__price">{p.price}<em>{p.period}</em></p>
+            <p className="c-pricing__price">{shekel(p.price)}<em>{p.period}</em></p>
             {p.description && <p>{p.description}</p>}
             <ul>{p.features.map((f) => <li key={f}><Icon n="check" size={15} />{f}</li>)}</ul>
             {waHref(site) && <a className="c-link" href={waHref(site, [['', t('interestPlan', { x: p.name })]])} target="_blank" rel="noopener noreferrer">{t('consult')} <Icon n="arrow" size={15} /></a>}
@@ -747,7 +754,9 @@ function Footer({ site, go, toCatalog }: { site: SiteContent; go: Go; toCatalog:
   return (
     <footer className="c-footer">
       <p className="c-footer__word" aria-hidden="true" data-r="" dir="auto">
-        {[...site.brand.name].map((ch, i) => <span key={i} style={v({ '--i': i })}>{ch}</span>)}
+        {lettersByWord(site.brand.name).map((w, wi) => (
+          <span key={wi} className="c-ln">{w.map(([ch, i]) => <span key={i} style={v({ '--i': i })}>{ch}</span>)}</span>
+        ))}
       </p>
       <div className="c-footer__cols">
         <div>

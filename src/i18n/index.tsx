@@ -121,14 +121,13 @@ export function translate(locale: Locale, key: StringKey) {
 }
 
 export function formatPrice(agorot: number, locale: Locale) {
+  // Siempre shekels con el signo ₪, en cualquier idioma (nunca "ILS").
   const shekels = agorot / 100;
-  return new Intl.NumberFormat(LOCALE_META[locale].intl, {
-    style: 'currency',
-    currency: 'ILS',
-    currencyDisplay: 'narrowSymbol',
+  const n = new Intl.NumberFormat(LOCALE_META[locale].intl, {
     minimumFractionDigits: Number.isInteger(shekels) ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(shekels);
+  return `₪\u00a0${n}`;
 }
 
 export interface LocaleCtx {

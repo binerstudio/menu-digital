@@ -4,7 +4,8 @@
  * - Modo demostración: se guarda en este navegador, para probar el panel sin base.
  */
 import { config } from '@/config/env';
-import { rest, getAccessToken, SupabaseError } from '@/services/supabase/client';
+import { rest, getAccessToken, SupabaseError, storageListAll, storageRemove } from '@/services/supabase/client';
+import { PUBLIC_CONFIG } from '@/config/public';
 import { services } from '@/services';
 
 export type ClientStatus = 'setup' | 'active' | 'suspended' | 'cancelled';
@@ -67,6 +68,8 @@ export interface PlatformService {
   users(id: string): Promise<BusinessUser[]>;
   removeAccess(id: string, userId: string): Promise<void>;
   resetPassword(id: string, userId: string, password: string): Promise<void>;
+  /** Borra el cliente por completo: página, menú, fotos, pagos, historial y accesos. No se puede deshacer. */
+  deleteClient(id: string): Promise<void>;
   /** ¿Está cargada la clave secreta en Cloudflare? (invitaciones y usuarios la necesitan) */
   secretConfigured(): Promise<boolean>;
 }
@@ -137,6 +140,18 @@ class SupabasePlatformService implements PlatformService {
   async resetPassword(id: string, userId: string, password: string) {
     await adminCall({ action: 'reset_password', businessId: id, userId, password });
   }
+  async deleteClient(id: string) {
+    try {
+      // Con la clave secreta: el servidor borra también las fotos y las cuentas que solo usaba este cliente.
+      await adminCall({ action: 'delete_client', businessId: id });
+      return;
+    } catch (e) {
+      if (!(e instanceof SupabaseError) || e.code !== 'not_configured') throw e;
+    }
+    // Sin la clave: se borran las fotos con tu sesión (sos co-dueño) y después los datos.
+    await deleteImages(id).catch(() => undefined);
+    await rest('/rpc/rs_delete_client', { method: 'POST', body: { p_business_id: id } });
+  }
   async secretConfigured() {
     try {
       const r = await fetch('/api/rs/admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"action":"status"}' });
@@ -145,6 +160,12 @@ class SupabasePlatformService implements PlatformService {
       return false;
     }
   }
+}
+
+/** Fotos del negocio en Storage (carpeta = id del negocio). */
+async function deleteImages(businessId: string) {
+  const files = await storageListAll(PUBLIC_CONFIG.imagesBucket, businessId);
+  for (let k = 0; k < files.length; k += 100) await storageRemove(PUBLIC_CONFIG.imagesBucket, files.slice(k, k + 100));
 }
 
 async function adminCall(body: unknown) {
@@ -254,6 +275,14 @@ class LocalPlatformService implements PlatformService {
     return [];
   }
   async removeAccess() {}
+  async deleteClient(id: string) {
+    const db = this.load();
+    db.clients = db.clients.filter((c) => c.business_id !== id);
+    db.payments = db.payments.filter((p) => p.business_id !== id);
+    db.events = db.events.filter((e) => e.business_id !== id);
+    db.invitations = db.invitations.filter((i) => i.business_id !== id);
+    this.save(db);
+  }
   async resetPassword() {
     throw new SupabaseError(503, 'not_configured', 'not_configured');
   }

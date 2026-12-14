@@ -13,8 +13,7 @@ import { Icon, Stars } from '../../shared/Icon';
 import { playTransition, reducedMotion, useCountUp, useInView, useReveal, useScrollProgress, useScrollState } from '../../shared/motion';
 import {
   catalogHref, findSection, img, instagramHref, mapEmbed, mapLink, mapQuery, navItems, navVisible, openLabel, pad2, scrollToId, srcSet, telHref,
-  visibleSections, waHref, weekRows,
-} from '../../shared/helpers';
+  visibleSections, waHref, weekRows, shekel } from '../../shared/helpers';
 import { dayChip, dayLong, nextDays, slotsFor } from '../../shared/booking';
 import { SiteBtn } from '../../shared/SiteBtn';
 import { AdminLink, LangSwitch, useSiteUi } from '../../SiteUi';
@@ -260,7 +259,7 @@ function Board({ s, book }: { s: SectionOf<'services'>; book: Book }) {
                 <div className="sv-list__line">
                   <h3>{it.name}</h3>
                   <i aria-hidden="true" />
-                  {it.price && <strong>{it.price}</strong>}
+                  {it.price && <strong>{shekel(it.price)}</strong>}
                 </div>
                 <p>
                   {it.detail && <span className="sv-list__detail"><Icon n="clock" size={13} />{it.detail}</span>}
@@ -511,7 +510,7 @@ function Pricing({ s, site }: { s: SectionOf<'pricing'>; site: SiteContent }) {
             return (
               <li key={p.id} className={p.highlight ? 'is-hl' : ''} data-r="" style={v({ '--i': k })}>
                 <div className="sv-price__top"><h3>{p.name}</h3>{p.badge && <span>{p.badge}</span>}</div>
-                <p className="sv-price__amt">{p.price}<small>{p.period}</small></p>
+                <p className="sv-price__amt">{shekel(p.price)}<small>{p.period}</small></p>
                 {p.description && <p className="sv-p">{p.description}</p>}
                 <ul>{p.features.map((f) => <li key={f}><Icon n="check" size={15} />{f}</li>)}</ul>
                 {wa && <a className={`sv-btn${p.highlight ? '' : ' sv-btn--ghost'}`} href={wa} target="_blank" rel="noopener noreferrer"><span>{t('choose', { x: p.name })}</span></a>}
@@ -584,7 +583,7 @@ function Booking({ s, site, pick }: { s: SectionOf<'contact'>; site: SiteContent
   const ready = !!day && !!time && (!services.length || !!service);
   const pairs: [string, string][] = [
     ['', t('bookMsg')],
-    [`${t('stepService')}:`, chosen ? `${chosen.name}${chosen.price ? ` (${chosen.price})` : ''}` : service],
+    [`${t('stepService')}:`, chosen ? `${chosen.name}${chosen.price ? ` (${shekel(chosen.price)})` : ''}` : service],
     [`${t('stepPro')}:`, pro],
     [`${t('stepDay')}:`, day ? dayLong(day, locale) : ''],
     [`${t('stepTime')}:`, time],
@@ -612,7 +611,7 @@ function Booking({ s, site, pick }: { s: SectionOf<'contact'>; site: SiteContent
               <div className="sv-chips">
                 {services.map((x) => (
                   <button key={x.id} type="button" aria-pressed={service === x.name} className={service === x.name ? 'is-on' : ''} onClick={() => setService(x.name)}>
-                    <span>{x.name}</span>{x.price && <small>{x.price}</small>}
+                    <span>{x.name}</span>{x.price && <small>{shekel(x.price)}</small>}
                   </button>
                 ))}
               </div>

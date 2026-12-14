@@ -13,8 +13,7 @@ import { Icon, Stars } from '../../shared/Icon';
 import { playTransition, reducedMotion, useCountUp, useInView, useReveal, useScrollProgress, useScrollState } from '../../shared/motion';
 import {
   catalogHref, img, instagramHref, mapEmbed, mapLink, mapQuery, navItems, navVisible, openLabel, pad2, scrollToId, srcSet, telHref,
-  visibleSections, waHref, weekRows,
-} from '../../shared/helpers';
+  visibleSections, waHref, weekRows, shekel } from '../../shared/helpers';
 import { SiteBtn } from '../../shared/SiteBtn';
 import { AdminLink, LangSwitch, useSiteUi } from '../../SiteUi';
 import { numberLocale } from '../../i18n/strings';
@@ -350,7 +349,7 @@ function Showroom({ s, site }: { s: SectionOf<'services'>; site: SiteContent }) 
                 {it.description && <p className="sc-prod__desc">{it.description}</p>}
                 <div className="sc-prod__foot">
                   <div>
-                    {it.price && <strong>{it.price}</strong>}
+                    {it.price && <strong>{shekel(it.price)}</strong>}
                     {it.detail && <span>{it.detail}</span>}
                   </div>
                   {wa && <a className="sc-btn sc-btn--sm" href={wa} target="_blank" rel="noopener noreferrer"><Icon n="whatsapp" size={15} /><span>{s.cta || t('consult')}</span></a>}
@@ -550,7 +549,7 @@ function Pricing({ s, site }: { s: SectionOf<'pricing'>; site: SiteContent }) {
               <li key={p.id} className={p.highlight ? 'is-hl' : ''} data-r="" style={v({ '--i': k })}>
                 {p.badge && <span className="sc-chip">{p.badge}</span>}
                 <h3>{p.name}</h3>
-                <p className="sc-price__amt"><strong>{p.price}</strong> <span>{p.period}</span></p>
+                <p className="sc-price__amt"><strong>{shekel(p.price)}</strong> <span>{p.period}</span></p>
                 {p.description && <p className="sc-price__desc">{p.description}</p>}
                 <ul>{p.features.map((f) => <li key={f}><Icon n="check" size={15} />{f}</li>)}</ul>
                 {wa && <a className={`sc-btn${p.highlight ? '' : ' sc-btn--ghost'}`} href={wa} target="_blank" rel="noopener noreferrer"><span>{t('choose', { x: p.name })}</span></a>}

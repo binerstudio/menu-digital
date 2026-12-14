@@ -125,6 +125,26 @@ export async function storageUpload(bucket: string, path: string, file: Blob) {
   return parse(res);
 }
 
+/** Todos los archivos bajo una carpeta (recorre subcarpetas). */
+export async function storageListAll(bucket: string, prefix: string, depth = 0): Promise<string[]> {
+  const token = await getAccessToken();
+  if (!token || depth > 3) return [];
+  const res = await fetch(`${url()}/storage/v1/object/list/${bucket}`, {
+    method: 'POST',
+    headers: { apikey: PUBLIC_CONFIG.supabaseKey, authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ prefix, limit: 1000, offset: 0 }),
+  });
+  if (!res.ok) return [];
+  const items = (await res.json()) as { name: string; id: string | null }[];
+  const out: string[] = [];
+  for (const it of items) {
+    const full = `${prefix.replace(/\/$/, '')}/${it.name}`;
+    if (it.id) out.push(full);
+    else out.push(...(await storageListAll(bucket, full, depth + 1)));
+  }
+  return out;
+}
+
 export async function storageRemove(bucket: string, paths: string[]) {
   const token = await getAccessToken();
   if (!token) return;

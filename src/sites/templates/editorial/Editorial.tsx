@@ -13,8 +13,7 @@ import { Icon, Stars } from '../../shared/Icon';
 import { finePointer, playTransition, reducedMotion, useCountUp, useInView, useReveal, useScrollProgress, useScrollState } from '../../shared/motion';
 import {
   catalogHref, img, instagramHref, mapEmbed, mapLink, mapQuery, navItems, navVisible, openLabel, pad2, scrollToId, srcSet, telHref,
-  visibleSections, waHref, weekRows,
-} from '../../shared/helpers';
+  visibleSections, waHref, weekRows, shekel } from '../../shared/helpers';
 import { SiteBtn } from '../../shared/SiteBtn';
 import { AdminLink, LangSwitch, useSiteUi } from '../../SiteUi';
 import { numberLocale } from '../../i18n/strings';
@@ -354,7 +353,7 @@ function Services({ s, site, n }: { s: SectionOf<'services'>; site: SiteContent;
                 <span className="e-index__n">{pad2(k + 1)}</span>
                 <span className="e-index__name">{it.name}</span>
                 <span className="e-index__detail">{it.detail}</span>
-                <span className="e-index__price">{it.price}</span>
+                <span className="e-index__price">{shekel(it.price)}</span>
                 <span className="e-index__plus" aria-hidden="true" />
               </button>
               <div className="acc__panel" id={`${s.id}-${it.id}`} role="region">
@@ -690,7 +689,7 @@ function Pricing({ s, site, n }: { s: SectionOf<'pricing'>; site: SiteContent; n
         {s.plans.map((p, k) => (
           <li key={k} className={p.highlight ? 'is-hl' : ''} data-r="" style={v({ '--i': k })}>
             <h3>{p.name}{p.badge && <span className="e-kicker"> · {p.badge}</span>}</h3>
-            <p className="e-pricing__price">{p.price} <em>{p.period}</em></p>
+            <p className="e-pricing__price">{shekel(p.price)} <em>{p.period}</em></p>
             {p.description && <p>{p.description}</p>}
             <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
             {waHref(site) && <a className="e-ulink" href={waHref(site, [['', t('interestPlan', { x: p.name })]])} target="_blank" rel="noopener noreferrer">{t('consult')} →</a>}

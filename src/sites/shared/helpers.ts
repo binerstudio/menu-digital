@@ -133,3 +133,11 @@ export function scrollToId(id: string, offset = 0, instant = false) {
 
 export const pad2 = (n: number) => String(n).padStart(2, '0');
 export const roman = (n: number) => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'][n - 1] ?? String(n);
+
+/** Precios siempre en shekels: "120" → "₪ 120"; "ILS"/"NIS"/"ש״ח" → "₪". Texto como "desde ₪ 90" queda igual. */
+export function shekel(price?: string): string {
+  if (!price) return '';
+  let s = price.replace(/\b(?:ILS|NIS)\b/gi, '₪').replace(/ש["״'׳]?ח/g, '₪').replace(/\s{2,}/g, ' ').trim();
+  if (!s.includes('₪') && /\d/.test(s) && !/\p{L}/u.test(s)) s = `₪ ${s}`;
+  return s;
+}
