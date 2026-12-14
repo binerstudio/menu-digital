@@ -40,6 +40,7 @@ const options = {
     path.join(root, 'src/menus/express/express.css'),
     // Panel de RosenStudio y Business Dashboard.
     path.join(root, 'src/platform/panel/panel.css'),
+    path.join(root, 'src/dashboard/dashboard.css'),
   ],
   // El código de las páginas web se descarga aparte: el menú no carga nada de eso.
   splitting: true,

@@ -119,3 +119,4 @@
 .rs-langs button { border: 1px solid var(--ed-line); background: var(--ed-surface); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
 .rs-langs button.is-on { background: var(--ed-accent); color: #fff; border-color: var(--ed-accent); }
 .rs-done { font-size: 18px; font-weight: 700; }
+.rs-link code { display: inline-block; margin: 8px 0 12px; padding: 6px 10px; border-radius: 8px; background: var(--ed-bg, #f5f4f1); font-size: 13px; word-break: break-all; }

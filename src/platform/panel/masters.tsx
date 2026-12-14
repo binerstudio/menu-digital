@@ -1,7 +1,7 @@
 /** Plantillas maestras: para verlas y editarlas (solo cambian las demostraciones, nunca a los clientes). */
 import { useEffect, useState } from 'react';
 import { MENU_MASTERS, SITE_MASTERS, loadMenuMaster, loadSiteMaster, menuThumb, siteThumb, type MasterInfo } from '../masters';
-import { Card } from './ui';
+import { Card, copyText } from './ui';
 
 export function MastersPage() {
   const [thumbs, setThumbs] = useState<Record<string, string | undefined>>({});
@@ -35,6 +35,25 @@ export function MastersPage() {
       </div>
       <Card title={`Páginas web (${SITE_MASTERS.length})`}>{grid('w', SITE_MASTERS)}</Card>
       <Card title={`Menús y catálogos (${MENU_MASTERS.length})`}>{grid('m', MENU_MASTERS)}</Card>
+      <DashboardCard />
     </section>
+  );
+}
+
+/** Enlace libre del Business Dashboard (cada negocio crea su propia cuenta). */
+function DashboardCard() {
+  const url = `${location.origin}/dashboard`;
+  const [done, setDone] = useState(false);
+  const msg = `שלום! זה הדשבורד העסקי שלך מ-RosenStudio: כאן רושמים הכנסות, הוצאות ולקוחות ורואים רווח וגרפים. נכנסים, יוצרים חשבון עם שם משתמש וסיסמה, וזהו.\n${url}`;
+  return (
+    <Card title="Business Dashboard">
+      <p className="ed-muted">Enlace libre: cada negocio crea su cuenta y ve solo sus datos (ingresos, gastos, clientes, ganancia y gráficos). No se conecta con los menús ni las páginas.</p>
+      <p className="rs-link"><code>{url}</code></p>
+      <div className="rs-actions">
+        <button type="button" className="ed-btn ed-btn--ghost" onClick={async () => { await copyText(url); setDone(true); window.setTimeout(() => setDone(false), 1500); }}>{done ? 'Copiado ✓' : 'Copiar enlace'}</button>
+        <a className="ed-btn ed-btn--ghost" href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer">Compartir por WhatsApp (hebreo)</a>
+        <a className="ed-btn ed-btn--ghost" href="/dashboard" target="_blank" rel="noopener">Abrir ↗</a>
+      </div>
+    </Card>
   );
 }

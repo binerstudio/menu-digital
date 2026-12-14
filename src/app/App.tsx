@@ -22,6 +22,7 @@ const SiteRoot = lazy(() => import('@/sites/SiteRoot'));
 // Panel de RosenStudio, invitaciones y Business Dashboard: también aparte.
 const PanelApp = lazy(() => import('@/platform/panel/PanelApp'));
 const InvitePage = lazy(() => import('@/platform/invite/InvitePage'));
+const DashApp = lazy(() => import('@/dashboard/DashApp'));
 
 function Lazy({ children, dark }: { children: ReactNode; dark?: boolean }) {
   return <Suspense fallback={<div className="boot" aria-busy="true" style={dark ? { background: '#0b0b0b' } : undefined} />}>{children}</Suspense>;
@@ -37,6 +38,7 @@ export function App() {
   const { pathname } = useLocation();
   if (pathname === '/panel' || pathname.startsWith('/panel/')) return <Lazy><PanelApp pathname={pathname} /></Lazy>;
   if (pathname.startsWith('/i/')) return <Lazy><InvitePage token={pathname.slice(3).split('/')[0]} /></Lazy>;
+  if (pathname === '/dashboard' || pathname.startsWith('/dashboard/')) return <Lazy><DashApp /></Lazy>;
   if (pathname.startsWith('/w/')) return <Lazy dark><SiteRoot pathname={pathname} /></Lazy>;
   if (isCustomHost()) return <CustomHostApp pathname={pathname} />;
   return <MenuApp />;

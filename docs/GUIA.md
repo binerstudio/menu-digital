@@ -304,3 +304,21 @@ Los demos están escritos solo en hebreo: los demás idiomas los traduce la IA (
 **Cambiar la estructura de cualquier menú:** panel del menú → Diseño → "Estructura del menú" (clásica, tienda o delivery). Los productos, fotos y traducciones no cambian.
 
 **Estilos listos de las páginas:** panel de la página → Diseño → "Estilos listos" (4 por plantilla). Después se puede ajustar cualquier color.
+
+## 14. Business Dashboard (`/dashboard`)
+
+"Una calculadora con memoria" para cualquier negocio, con enlace libre: cada persona crea su cuenta (usuario y contraseña, correo opcional) y ve **solo sus datos**. No se conecta con los menús ni las páginas.
+
+**Activarlo (una sola vez, después de platform.sql y de la clave secreta en Cloudflare):** Supabase → SQL Editor → ejecutar `supabase/dashboard.sql` (solo agrega tablas `dash_*`, cada cuenta ve solo lo suyo).
+
+**Qué hace:**
+- Anotar ingresos, gastos y cantidad de clientes, con teclado de calculadora que suma (120+80+45).
+- Categorías de fábrica (en el idioma elegido), editables, ocultables y agregables.
+- "Repetir cada mes" para lo fijo (alquiler, sueldos); se puede dejar de repetir desde un mes.
+- Día / semana / mes / año, con flechas para ir hacia atrás.
+- Ganancia, ingresos, gastos, clientes y promedio por cliente, comparados con el período anterior.
+- Gráfico de ingresos y gastos (con vista de tabla) y reparto por categoría.
+- Descarga en CSV (se abre con Excel).
+- Hebreo, español, inglés y ruso.
+
+**Compartirlo:** en tu panel → Plantillas → "Business Dashboard": copiar el enlace o mandarlo por WhatsApp con un mensaje en hebreo. Cuando tengas el dominio de RosenStudio, el mismo enlace funciona en `tudominio.com/dashboard`.

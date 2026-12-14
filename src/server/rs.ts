@@ -99,11 +99,43 @@ export async function logEvent(env: RsEnv, businessId: string, kind: string, det
 
 export const USERNAME_RE = /^[a-z0-9._-]{3,30}$/;
 
+/**
+ * Crea una cuenta con nombre de usuario y contraseña (sin depender del correo de Supabase).
+ * Valida los datos y devuelve el id del usuario nuevo. Errores: bad_username, weak_password,
+ * username_taken, bad_email, email_in_use.
+ */
+export async function createUsernameAccount(env: RsEnv, input: { username: string; password: string; email?: string; meta?: Record<string, string> }) {
+  const username = input.username.trim().toLowerCase();
+  if (!USERNAME_RE.test(username)) throw new RsError(400, 'bad_username');
+  const password = input.password;
+  if (password.length < 8 || !/\d/.test(password) || !/\p{L}/u.test(password)) throw new RsError(400, 'weak_password');
+  const taken = (await adminRest(env, `/rs_usernames?username=eq.${encodeURIComponent(username)}&select=user_id`)) as unknown[];
+  if (taken.length) throw new RsError(409, 'username_taken');
+  const given = (input.email ?? '').trim().toLowerCase();
+  if (given && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(given)) throw new RsError(400, 'bad_email');
+  // Sin correo, la cuenta usa una dirección interna que nunca recibe mensajes (.invalid);
+  // la contraseña la puede cambiar RosenStudio desde su panel.
+  const create = (email: string) =>
+    adminAuth(env, '/admin/users', { method: 'POST', body: { email, password, email_confirm: true, user_metadata: { username, ...(input.meta ?? {}) } } }) as Promise<{ id: string }>;
+  let uid: string;
+  try {
+    uid = (await create(given || `${username}@usuarios.invalid`)).id;
+  } catch (e) {
+    if (e instanceof RsError && (e.code === 'email_exists' || e.code === 'user_already_exists' || (e.status === 422 && given))) throw new RsError(409, 'email_in_use');
+    // Si el proveedor no acepta la dirección interna, se prueba con otra reservada (example.com nunca recibe correo).
+    if (!given && e instanceof RsError && e.status >= 400 && e.status < 500) uid = (await create(`${username}.${Date.now().toString(36)}@example.com`)).id;
+    else throw e;
+  }
+  await adminRest(env, '/rs_usernames', { method: 'POST', body: { user_id: uid, username } });
+  return { uid, username };
+}
+
 export function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
 export function fail(e: unknown) {
   if (e instanceof RsError) return json({ error: e.code, detail: e.message }, e.status >= 400 && e.status < 600 ? e.status : 500);
+  if (e instanceof SyntaxError) return json({ error: 'bad_request' }, 400);
   return json({ error: 'server_error', detail: String(e) }, 500);
 }
