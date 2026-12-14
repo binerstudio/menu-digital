@@ -32,6 +32,8 @@ const options = {
     path.join(root, 'src/sites/templates/cinematic/cinematic.css'),
     path.join(root, 'src/sites/templates/futurist/futurist.css'),
     path.join(root, 'src/sites/templates/editorial/editorial.css'),
+    path.join(root, 'src/sites/templates/showcase/showcase.css'),
+    path.join(root, 'src/sites/templates/service/service.css'),
     path.join(root, 'src/sites/admin/admin.css'),
     // Estructuras de menú "Tienda" y "Delivery" (solo las descargan los menús que las usan).
     path.join(root, 'src/menus/store/store.css'),

@@ -24,6 +24,8 @@ export const SITE_MASTERS: MasterInfo[] = [
   { slug: 'aurea', name: 'Aurea', style: 'Cinematográfica · lujo', fits: 'Spa, estética, hoteles, restaurantes de alta gama' },
   { slug: 'pulso', name: 'Pulso', style: 'Futurista · experimental', fits: 'Gimnasios, tecnología, estudios creativos' },
   { slug: 'barro', name: 'Barro', style: 'Editorial · interactiva', fits: 'Talleres, cafés de autor, marcas artesanales' },
+  { slug: 'sole', name: 'SOLE', style: 'Vidriera · comercial', fits: 'Locales de venta: ropa, calzado, herramientas, vapes, tecnología' },
+  { slug: 'velvet', name: 'Velvet', style: 'Turnos · pedido de cita', fits: 'Barberías, peluquerías, uñas, estética, talleres con turno' },
 ];
 
 export const MENU_MASTERS: MasterInfo[] = [

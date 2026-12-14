@@ -4,6 +4,19 @@
  * del panel de los menús (ED_DICT) no se repite acá. Los demás idiomas se traducen solos.
  */
 export const SITE_HE: Record<string, string> = {
+  'Frases de la cinta debajo de la portada': 'משפטים בסרט הנע מתחת לשער',
+  'Agregar frase': 'הוספת משפט',
+  'Fotos del estante (se alternan)': 'תמונות המדף (מתחלפות)',
+  'Foto al lado del pedido de turno': 'תמונה ליד טופס קביעת התור',
+  'Cinta en movimiento debajo de la portada': 'סרט נע מתחת לשער',
+  'Azul eléctrico': 'כחול חשמלי',
+  'Menta': 'מנטה',
+  'Coral': 'קורל',
+  'Lila': 'לילך',
+  'Rosa noche': 'ורוד לילה',
+  'Oro y negro': 'זהב ושחור',
+  'Barbería roja': 'מספרה אדומה',
+  'Azul hielo': 'כחול קרח',
   'Estilos listos': 'סגנונות מוכנים',
   'Colores, letras y formas que combinan, en un toque. Después podés ajustar cualquier color.': 'צבעים, גופנים וצורות שמתאימים זה לזה, בנגיעה אחת. אחר כך אפשר לשנות כל צבע.',
   'Oro de noche': 'זהב לילה',

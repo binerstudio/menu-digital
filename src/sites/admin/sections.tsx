@@ -84,16 +84,17 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
               <Text label={t('Título principal')} value={s.title} onChange={(v) => set({ title: v })} maxLength={80} hint={tpl === 'futurist' ? t('La primera palabra va arriba y el resto abajo, con las palabras que rotan en el medio.') : undefined} />
               <Text label={t('Descripción')} value={s.subtitle} onChange={(v) => set({ subtitle: v })} multiline rows={3} />
               {tpl === 'futurist' && <Strings label={t('Palabras que rotan')} value={s.words ?? []} onChange={(v) => set({ words: v })} addLabel={t('Agregar palabra')} />}
+              {tpl === 'showcase' && <Strings label={t('Frases de la cinta debajo de la portada')} value={s.words ?? []} onChange={(v) => set({ words: v })} addLabel={t('Agregar frase')} />}
               {tpl === 'futurist' && <Strings label={t('Etiquetas que giran alrededor de la foto')} value={s.badges ?? []} onChange={(v) => set({ badges: v })} addLabel={t('Agregar etiqueta')} />}
             </Card>
             <Card title={t('Fotos y video')}>
               <Images
-                label={tpl === 'cinematic' ? t('Fotos de fondo (se van alternando)') : tpl === 'futurist' ? t('Fotos de la tarjeta 3D (se alternan)') : t('Fotos del collage (las 3 primeras)')}
+                label={tpl === 'cinematic' || tpl === 'service' ? t('Fotos de fondo (se van alternando)') : tpl === 'futurist' ? t('Fotos de la tarjeta 3D (se alternan)') : tpl === 'showcase' ? t('Fotos del estante (se alternan)') : t('Fotos del collage (las 3 primeras)')}
                 value={s.images}
                 onChange={(v) => set({ images: v })}
                 max={tpl === 'editorial' ? 3 : 6}
               />
-              {tpl !== 'editorial' && (
+              {(tpl === 'cinematic' || tpl === 'futurist') && (
                 <Text label={t('Video de portada (opcional)')} value={s.video} onChange={(v) => set({ video: v.trim() || undefined })} dir="ltr" placeholder="https://…/video.mp4" hint={t('Enlace directo a un archivo .mp4 o .webm. Si hay video, reemplaza a las fotos (la primera foto se usa mientras carga).')} />
               )}
             </Card>
@@ -388,6 +389,7 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
                 )}
               />
               {tpl === 'cinematic' && <ImageField label={t('Foto de fondo')} value={s.image} onChange={(v) => set({ image: v })} hint={t('Si no elegís una, se usa una foto de la portada.')} />}
+              {tpl === 'service' && <ImageField label={t('Foto al lado del pedido de turno')} value={s.image} onChange={(v) => set({ image: v })} />}
             </Card>
           </>
         );

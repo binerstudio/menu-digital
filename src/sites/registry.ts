@@ -14,6 +14,8 @@ export const TEMPLATE_COMPONENTS: Record<SiteTemplateId, ComponentType<TemplateP
   cinematic: lazy(() => import('./templates/cinematic/Cinematic')),
   futurist: lazy(() => import('./templates/futurist/Futurist')),
   editorial: lazy(() => import('./templates/editorial/Editorial')),
+  showcase: lazy(() => import('./templates/showcase/Showcase')),
+  service: lazy(() => import('./templates/service/Service')),
 };
 
 export interface FontPair {
@@ -51,6 +53,16 @@ export const FONT_PAIRS: Record<SiteTemplateId, FontPair[]> = {
     { id: 'fraunces', name: 'Fraunces · Inter Tight', url: `${G}Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Inter+Tight:wght@400;500;600&display=swap`, display: "'Fraunces', Georgia, serif", body: "'Inter Tight', system-ui, sans-serif", ru: { url: `${G}Literata:ital,opsz,wght@0,7..72,300..700;1,7..72,300..600&display=swap`, display: "'Literata', Georgia, serif" } },
     { id: 'dmserif', name: 'DM Serif · DM Sans', url: `${G}DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap`, display: "'DM Serif Display', Georgia, serif", body: "'DM Sans', system-ui, sans-serif", ru: { url: `${G}Playfair+Display:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&display=swap`, display: RU.playfair.display, body: RU.manrope.body } },
     { id: 'instrument', name: 'Instrument Serif · Sans', url: `${G}Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap`, display: "'Instrument Serif', Georgia, serif", body: "'Instrument Sans', system-ui, sans-serif", ru: { url: `${G}Cormorant:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600&display=swap`, display: "'Cormorant', Georgia, serif", body: "'Inter Tight', system-ui, sans-serif" } },
+  ],
+  showcase: [
+    { id: 'jakarta', name: 'Plus Jakarta Sans', url: `${G}Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap`, display: "'Plus Jakarta Sans', system-ui, sans-serif", body: "'Plus Jakarta Sans', system-ui, sans-serif", ru: { url: `${G}Manrope:wght@400;500;600;700;800&display=swap`, display: "'Manrope', system-ui, sans-serif", body: "'Manrope', system-ui, sans-serif" } },
+    { id: 'outfit', name: 'Outfit · Inter', url: `${G}Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap`, display: "'Outfit', system-ui, sans-serif", body: "'Inter', system-ui, sans-serif", ru: { url: `${G}Manrope:wght@600;700;800&display=swap`, display: "'Manrope', system-ui, sans-serif" } },
+    { id: 'sora', name: 'Sora · DM Sans', url: `${G}Sora:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap`, display: "'Sora', system-ui, sans-serif", body: "'DM Sans', system-ui, sans-serif", ru: { url: `${G}Manrope:wght@400;500;600;700;800&display=swap`, display: "'Manrope', system-ui, sans-serif", body: "'Manrope', system-ui, sans-serif" } },
+  ],
+  service: [
+    { id: 'bebas', name: 'Bebas Neue · Barlow', url: `${G}Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap`, display: "'Bebas Neue', Impact, sans-serif", body: "'Barlow', system-ui, sans-serif", ru: { url: `${G}Oswald:wght@400;500;600&family=PT+Sans:wght@400;700&display=swap`, display: "'Oswald', Impact, sans-serif", body: "'PT Sans', system-ui, sans-serif" } },
+    { id: 'oswald', name: 'Oswald · Inter', url: `${G}Oswald:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap`, display: "'Oswald', Impact, sans-serif", body: "'Inter', system-ui, sans-serif" },
+    { id: 'anton', name: 'Anton · Manrope', url: `${G}Anton&family=Manrope:wght@400;500;600;700&display=swap`, display: "'Anton', Impact, sans-serif", body: "'Manrope', system-ui, sans-serif", ru: { url: `${G}Oswald:wght@400;500;600&display=swap`, display: "'Oswald', Impact, sans-serif" } },
   ],
 };
 

@@ -10,7 +10,7 @@
  */
 import type { DayHours, Locale, TranslationCache } from '../domain/types';
 
-export type SiteTemplateId = 'cinematic' | 'futurist' | 'editorial';
+export type SiteTemplateId = 'cinematic' | 'futurist' | 'editorial' | 'showcase' | 'service';
 
 /** Idiomas de las páginas web (hebreo primero: idioma por defecto del visitante nuevo). */
 export const SITE_LOCALES: Locale[] = ['he', 'es', 'en', 'ru', 'fr', 'ar'];
@@ -279,6 +279,8 @@ export const SITE_TEMPLATES: Record<SiteTemplateId, { name: string; description:
   cinematic: { name: 'Cinemático / Luxury', description: 'Fotografía protagonista, tipografía elegante y transiciones de cine.' },
   futurist: { name: 'Futurista / Experimental', description: 'Tipografía gigante, efectos interactivos y estética tecnológica.' },
   editorial: { name: 'Editorial / Interactivo', description: 'Composición de revista, asimetría y piezas que se transforman.' },
+  showcase: { name: 'Vidriera / Comercio', description: 'Luminosa y comercial: estante de fotos, vitrina deslizable, catálogo y consulta rápida.' },
+  service: { name: 'Turnos / Servicios', description: 'Oscura y con carácter: carta de precios, equipo y pedido de turno paso a paso.' },
 };
 
 export function siteLanguages(c: SiteContent): SiteLanguages {

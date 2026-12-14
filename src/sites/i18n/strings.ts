@@ -78,6 +78,23 @@ const es = {
   stats: 'En números',
   translating: 'Traduciendo…',
   hello: 'Hola {name},',
+  call: 'Llamar',
+  book: 'Reservar turno',
+  bookWith: 'Reservar con {x}',
+  stepService: 'Servicio',
+  stepPro: 'Con quién',
+  anyPro: 'Cualquiera',
+  stepDay: 'Día',
+  stepTime: 'Horario',
+  stepName: 'Tu nombre',
+  nameShort: 'Nombre',
+  noSlots: 'Ese día no hay horarios. Elegí otro día.',
+  bookSend: 'Pedir turno por WhatsApp',
+  bookNote: 'Es un pedido de turno: te confirmamos por WhatsApp.',
+  bookMsg: 'Quiero pedir un turno:',
+  pickFirst: 'Elegí día y horario',
+  viewAll: 'Ver todo',
+  featured: 'Destacado',
 };
 type Key = keyof typeof es;
 
@@ -97,6 +114,7 @@ const en: Record<Key, string> = {
   flipHint: 'Tap a card to see the profile.', flipBack: 'Tap to go back', profile: 'Profile', back: 'Back', restart: 'Start over',
   nextLetter: 'Next letter', letterHint: 'Swipe the letter or tap the button', letterNo: 'Letter No. {n}', issue: 'No.', page: 'p.',
   printed: 'Printed on screen.', online: 'Online', stats: 'In numbers', translating: 'Translating…', hello: 'Hello {name},',
+  call: 'Call', book: 'Book an appointment', bookWith: 'Book with {x}', stepService: 'Service', stepPro: 'With', anyPro: 'Anyone', stepDay: 'Day', stepTime: 'Time', stepName: 'Your name', nameShort: 'Name', noSlots: 'No times available that day. Choose another day.', bookSend: 'Request it on WhatsApp', bookNote: 'This is a request: we\'ll confirm your appointment on WhatsApp.', bookMsg: 'I\'d like to book an appointment:', pickFirst: 'Choose a day and time', viewAll: 'See all', featured: 'Featured',
 };
 
 const he: Record<Key, string> = {
@@ -115,6 +133,7 @@ const he: Record<Key, string> = {
   flipHint: 'הקישו על כרטיס כדי לראות את הפרופיל.', flipBack: 'הקישו כדי לחזור', profile: 'פרופיל', back: 'חזרה', restart: 'להתחיל מחדש',
   nextLetter: 'למכתב הבא', letterHint: 'החליקו את המכתב או הקישו על הכפתור', letterNo: 'מכתב מס׳ {n}', issue: 'גיליון', page: 'עמ׳',
   printed: 'הודפס על המסך.', online: 'מחובר', stats: 'במספרים', translating: 'מתרגם…', hello: 'שלום {name},',
+  call: 'התקשרות', book: 'קביעת תור', bookWith: 'לקבוע תור אצל {x}', stepService: 'שירות', stepPro: 'אצל מי', anyPro: 'לא משנה', stepDay: 'יום', stepTime: 'שעה', stepName: 'השם שלך', nameShort: 'שם', noSlots: 'אין שעות פנויות ביום הזה. בחרו יום אחר.', bookSend: 'שליחת בקשה לתור בוואטסאפ', bookNote: 'זו בקשה לתור: נאשר לכם בוואטסאפ.', bookMsg: 'אשמח לקבוע תור:', pickFirst: 'בחרו יום ושעה', viewAll: 'לכל המוצרים', featured: 'מומלץ',
 };
 
 const fr: Record<Key, string> = {
@@ -133,6 +152,7 @@ const fr: Record<Key, string> = {
   flipHint: 'Touchez une carte pour voir le profil.', flipBack: 'Touchez pour revenir', profile: 'Profil', back: 'Retour', restart: 'Recommencer',
   nextLetter: 'Lettre suivante', letterHint: 'Faites glisser la lettre ou touchez le bouton', letterNo: 'Lettre n° {n}', issue: 'N°', page: 'p.',
   printed: 'Imprimé sur écran.', online: 'En ligne', stats: 'En chiffres', translating: 'Traduction…', hello: 'Bonjour {name},',
+  call: 'Appeler', book: 'Prendre rendez-vous', bookWith: 'Réserver avec {x}', stepService: 'Prestation', stepPro: 'Avec qui', anyPro: 'Peu importe', stepDay: 'Jour', stepTime: 'Heure', stepName: 'Votre nom', nameShort: 'Nom', noSlots: 'Aucun créneau ce jour-là. Choisissez un autre jour.', bookSend: 'Demander le rendez-vous sur WhatsApp', bookNote: 'C’est une demande : nous confirmons le rendez-vous sur WhatsApp.', bookMsg: 'Je voudrais prendre rendez-vous :', pickFirst: 'Choisissez un jour et une heure', viewAll: 'Tout voir', featured: 'À la une',
 };
 
 const ar: Record<Key, string> = {
@@ -151,6 +171,7 @@ const ar: Record<Key, string> = {
   flipHint: 'اضغط على بطاقة لرؤية الملف.', flipBack: 'اضغط للعودة', profile: 'الملف', back: 'رجوع', restart: 'البدء من جديد',
   nextLetter: 'الرسالة التالية', letterHint: 'اسحب الرسالة أو اضغط على الزر', letterNo: 'رسالة رقم {n}', issue: 'العدد', page: 'ص',
   printed: 'طُبع على الشاشة.', online: 'متصل', stats: 'بالأرقام', translating: 'جارٍ الترجمة…', hello: 'مرحبًا {name}،',
+  call: 'اتصال', book: 'احجز موعدًا', bookWith: 'احجز مع {x}', stepService: 'الخدمة', stepPro: 'مع مَن', anyPro: 'أي شخص', stepDay: 'اليوم', stepTime: 'الوقت', stepName: 'اسمك', nameShort: 'الاسم', noSlots: 'لا توجد مواعيد في هذا اليوم. اختر يومًا آخر.', bookSend: 'اطلب الموعد عبر واتساب', bookNote: 'هذا طلب حجز: سنؤكد موعدك عبر واتساب.', bookMsg: 'أود حجز موعد:', pickFirst: 'اختر اليوم والوقت', viewAll: 'عرض الكل', featured: 'مميّز',
 };
 
 const ru: Record<Key, string> = {
@@ -169,6 +190,7 @@ const ru: Record<Key, string> = {
   flipHint: 'Нажмите на карточку, чтобы увидеть профиль.', flipBack: 'Нажмите, чтобы вернуться', profile: 'Профиль', back: 'Назад', restart: 'Начать заново',
   nextLetter: 'Следующее письмо', letterHint: 'Смахните письмо или нажмите кнопку', letterNo: 'Письмо № {n}', issue: '№', page: 'с.',
   printed: 'Напечатано на экране.', online: 'Онлайн', stats: 'В цифрах', translating: 'Переводим…', hello: 'Здравствуйте, {name}!',
+  call: 'Позвонить', book: 'Записаться', bookWith: 'Записаться к {x}', stepService: 'Услуга', stepPro: 'К кому', anyPro: 'Любой мастер', stepDay: 'День', stepTime: 'Время', stepName: 'Ваше имя', nameShort: 'Имя', noSlots: 'В этот день нет свободного времени. Выберите другой день.', bookSend: 'Отправить запрос в WhatsApp', bookNote: 'Это запрос: мы подтвердим запись в WhatsApp.', bookMsg: 'Хочу записаться:', pickFirst: 'Выберите день и время', viewAll: 'Смотреть всё', featured: 'Хит',
 };
 
 const DICT: Partial<Record<Locale, Record<Key, string>>> = { es, en, he, fr, ar, ru };

@@ -14,8 +14,10 @@ import { normalizeSite } from './normalize';
 import { aurea } from './data/aurea';
 import { pulso } from './data/pulso';
 import { barro } from './data/barro';
+import { sole } from './data/sole';
+import { velvet } from './data/velvet';
 
-export const DEMO_SITES: SiteRecord[] = [aurea, pulso, barro];
+export const DEMO_SITES: SiteRecord[] = [aurea, pulso, barro, sole, velvet];
 
 export interface SiteState {
   draft: SiteContent | null;

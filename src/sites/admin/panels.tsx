@@ -89,6 +89,8 @@ const EFFECTS: Record<SiteContent['template'], { key: keyof NonNullable<SiteDesi
     { key: 'marquee', label: 'Cintas en movimiento debajo de la portada' },
   ],
   editorial: [{ key: 'tones', label: 'El fondo cambia de color entre capítulos' }],
+  showcase: [{ key: 'marquee', label: 'Cinta en movimiento debajo de la portada' }],
+  service: [],
 };
 
 export function DesignPanel({ c, up }: { c: SiteContent; up: Up }) {
@@ -108,12 +110,12 @@ export function DesignPanel({ c, up }: { c: SiteContent; up: Up }) {
         <Choice label={t('Tamaño de los textos')} value={d.scale ?? 'm'} onChange={(v) => setD({ scale: v })} options={[{ value: 's', label: t('Chico') }, { value: 'm', label: t('Normal') }, { value: 'l', label: t('Grande') }]} />
       </Card>
       <Card title={t('Formas')}>
-        <Choice label={t('Botones')} value={d.buttons ?? 'pill'} onChange={(v) => setD({ buttons: v })} options={[
+        <Choice label={t('Botones')} value={d.buttons ?? (c.template === 'service' ? 'square' : 'pill')} onChange={(v) => setD({ buttons: v })} options={[
           { value: 'pill', label: t('Redondos'), preview: <i className="sa-shape" style={{ borderRadius: 99 }} /> },
           { value: 'rounded', label: t('Suaves'), preview: <i className="sa-shape" style={{ borderRadius: 6 }} /> },
           { value: 'square', label: t('Rectos'), preview: <i className="sa-shape" style={{ borderRadius: 0 }} /> },
         ]} />
-        <Choice label={t('Bordes de fotos y tarjetas')} value={d.radius ?? (c.template === 'futurist' ? 'round' : 'square')} onChange={(v) => setD({ radius: v })} options={[
+        <Choice label={t('Bordes de fotos y tarjetas')} value={d.radius ?? (c.template === 'futurist' || c.template === 'showcase' ? 'round' : 'square')} onChange={(v) => setD({ radius: v })} options={[
           { value: 'square', label: t('Rectos') }, { value: 'soft', label: t('Suaves') }, { value: 'round', label: t('Redondeados') },
         ]} />
         <Choice label={t('Espacio entre secciones')} value={d.spacing ?? 'normal'} onChange={(v) => setD({ spacing: v })} options={[

@@ -32,6 +32,18 @@ export const SITE_PRESETS: Record<SiteTemplateId, SitePreset[]> = {
     { id: 'tinta', name: 'Tinta azul', colors: { primary: '#2D4BA0', secondary: '#A8823A', background: '#F3F1EC', text: '#14161C' }, design: { font: 'instrument', buttons: 'square', radius: 'square' } },
     { id: 'rosa', name: 'Rosa viejo', colors: { primary: '#B0566B', secondary: '#3C3A5C', background: '#F5ECE9', text: '#221A1C' }, design: { font: 'fraunces', buttons: 'pill', radius: 'soft' } },
   ],
+  showcase: [
+    { id: 'azul', name: 'Azul eléctrico', colors: { primary: '#2E5BFF', secondary: '#111318', background: '#F6F7FB', text: '#111318' }, design: { font: 'jakarta', buttons: 'pill', radius: 'round' } },
+    { id: 'menta', name: 'Menta', colors: { primary: '#0E9F6E', secondary: '#0B3B2E', background: '#F3F8F5', text: '#10231C' }, design: { font: 'outfit', buttons: 'rounded', radius: 'soft' } },
+    { id: 'coral', name: 'Coral', colors: { primary: '#F2542D', secondary: '#1E1B18', background: '#FBF6F1', text: '#1E1B18' }, design: { font: 'sora', buttons: 'pill', radius: 'round' } },
+    { id: 'lila', name: 'Lila', colors: { primary: '#7A4DFF', secondary: '#1B1530', background: '#F7F5FD', text: '#1B1530' }, design: { font: 'jakarta', buttons: 'rounded', radius: 'round' } },
+  ],
+  service: [
+    { id: 'rosa', name: 'Rosa noche', colors: { primary: '#E7A6B5', secondary: '#6E3B4A', background: '#120E10', text: '#F5EEF0' }, design: { font: 'oswald', buttons: 'square', radius: 'square' } },
+    { id: 'oro', name: 'Oro y negro', colors: { primary: '#C9A15A', secondary: '#8B6B3A', background: '#0F0F0F', text: '#F2EEE8' }, design: { font: 'bebas', buttons: 'square', radius: 'square' } },
+    { id: 'rojo', name: 'Barbería roja', colors: { primary: '#E0403A', secondary: '#F2EEE8', background: '#121212', text: '#F4F1EC' }, design: { font: 'oswald', buttons: 'square', radius: 'square' } },
+    { id: 'hielo', name: 'Azul hielo', colors: { primary: '#7FC8F8', secondary: '#2B4A66', background: '#0C1117', text: '#EAF2F8' }, design: { font: 'anton', buttons: 'rounded', radius: 'soft' } },
+  ],
 };
 
 export function presetsFor(c: SiteContent): SitePreset[] {

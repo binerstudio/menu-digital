@@ -289,3 +289,18 @@ Sin el paso 3 el panel funciona, pero no las invitaciones ni el ingreso con nomb
 - **Notas internas** (se guardan solas) e **historial** automático.
 
 **Ingreso con nombre de usuario:** en todos los paneles el campo dice "Correo o usuario". Con usuario, el servidor busca el correo con la clave secreta (nadie puede averiguarlo desde afuera).
+
+## 13. Maestros nuevos: menús "Tienda" y "Delivery", páginas "Vidriera" y "Turnos"
+
+**Cargarlos (una sola vez):** Supabase → SQL Editor → pegar y ejecutar `supabase/masters.sql`.
+Solo agrega negocios nuevos (si ya existen no los cambia) y te deja como dueño:
+- Menú **SOLE** (`/m/sole`) — estructura **Tienda**: buscador siempre visible, categorías como filtro, orden por precio, "en oferta", "disponibles" y variantes (talles, colores) a la vista. Para locales de venta (ropa, herramientas, vapes, tecnología…).
+- Menú **Chispa** (`/m/chispa`) — estructura **Delivery**: el cliente agrega productos con "+", elige opción y cantidad, retiro o envío, nombre, dirección y comentarios, y el pedido llega armado al WhatsApp del negocio en el idioma del cliente. El negocio confirma. Hace falta el número de WhatsApp en "Local".
+- Página **SOLE** (`/w/sole`) — plantilla **Vidriera**: estante de fotos, vitrina deslizable con filtros y consulta por WhatsApp, banner al catálogo (`/m/sole`), reseñas en movimiento y consulta con opciones.
+- Página **Velvet** (`/w/velvet`) — plantilla **Turnos**: carta de precios, equipo con "Reservar con…" y pedido de turno paso a paso (servicio → con quién → día → horario → nombre). Muestra solo los días y horas en que el negocio abre; es un pedido por WhatsApp, el negocio confirma.
+
+Los demos están escritos solo en hebreo: los demás idiomas los traduce la IA (igual que todo lo que escribe un dueño).
+
+**Cambiar la estructura de cualquier menú:** panel del menú → Diseño → "Estructura del menú" (clásica, tienda o delivery). Los productos, fotos y traducciones no cambian.
+
+**Estilos listos de las páginas:** panel de la página → Diseño → "Estilos listos" (4 por plantilla). Después se puede ajustar cualquier color.
