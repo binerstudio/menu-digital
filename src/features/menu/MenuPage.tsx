@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import type { Business, Locale, MenuContent } from '@/domain/types';
 import { Link, useBase } from '@/app/router';
 import { LOCALE_META, useLocale } from '@/i18n';
@@ -16,6 +16,7 @@ import { HoursSheet, HoursTable, OpenBadge, QuickActions, useHoursSheet } from '
 import { SearchSheet } from './SearchSheet';
 import { LocationReviews } from './LocationReviews';
 import { StudioSignature } from './StudioSignature';
+import { useLayoutCss } from '@/menus/useLayoutCss';
 
 type View = 'grid' | 'list';
 const VIEW_KEY = 'menu.view';
@@ -42,12 +43,28 @@ export function MenuPage({ business }: { business: Business }) {
       </main>
     );
   }
+  if (menu.branding.layout === 'store' || menu.branding.layout === 'express') {
+    return (
+      <Suspense fallback={<MenuSkeleton />}>
+        <LayoutView layout={menu.branding.layout} menu={menu} sections={data.sections} locales={data.languages.enabled} business={business} />
+      </Suspense>
+    );
+  }
   return <MenuView menu={menu} sections={data.sections} locales={data.languages.enabled} />;
+}
+
+const StoreView = lazy(() => import('@/menus/store/StoreView'));
+const ExpressView = lazy(() => import('@/menus/express/ExpressView'));
+
+/** Estructuras "Tienda" y "Delivery": código y estilos aparte (los menús clásicos no los descargan). */
+function LayoutView({ layout, ...p }: { layout: 'store' | 'express'; menu: MenuContent; sections: MenuSection[]; locales: Locale[]; business: Business }) {
+  const ready = useLayoutCss(layout);
+  if (!ready) return <MenuSkeleton />;
+  return layout === 'store' ? <StoreView {...p} /> : <ExpressView {...p} />;
 }
 
 function MenuView({ menu, sections, locales }: { menu: MenuContent; sections: MenuSection[]; locales: Locale[] }) {
   const { t } = useLocale();
-  const base = useBase();
   const { branding, info } = menu;
   const [view, setView] = useState<View>(readView);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -74,7 +91,6 @@ function MenuView({ menu, sections, locales }: { menu: MenuContent; sections: Me
 
   const featured = menu.products.filter((p) => p.featured && !p.soldOut).sort((a, b) => a.sortOrder - b.sortOrder);
   const hasCategories = sections.some((s) => s.category);
-  const total = menu.products.length;
 
   return (
     <div className="theme menu" style={themeVars(branding)} data-mode={branding.mode} data-type={branding.typeStyle}>
@@ -161,44 +177,55 @@ function MenuView({ menu, sections, locales }: { menu: MenuContent; sections: Me
         <LocationReviews info={info} businessName={branding.name} />
       </div>
 
-      <footer className="footer">
-        <div className="footer__grid">
-          <div className="footer__brand">
-            {branding.logo && <SmartImage src={branding.logo.url} alt="" className="footer__logo" />}
-            <strong>{branding.name}</strong>
-            {info.tagline && <p>{info.tagline}</p>}
-            <p className="footer__meta">{total} {t('items')} · {locales.map((l) => LOCALE_META[l].native).join(' · ')}</p>
-          </div>
-          {info.hours.some(Boolean) && (
-            <div className="footer__col">
-              <h3>{t('hours')}</h3>
-              <HoursTable info={info} />
-            </div>
-          )}
-          {(info.address || info.phone || info.whatsapp || info.instagram) && (
-            <div className="footer__col">
-              <h3>{t('contact')}</h3>
-              {info.address && <p className="footer__address">{info.address}</p>}
-              <QuickActions info={info} variant="stack" />
-            </div>
-          )}
-        </div>
-        <div className="footer__studio">
-          <StudioSignature />
-        </div>
-        <div className="footer__bottom">
-          <span>© {new Date().getFullYear()} {branding.name}</span>
-          <Link to={`${base}/admin`} className="footer__admin" rel="nofollow">
-            <IconLock size={12} />
-            <span>{t('manage')}</span>
-          </Link>
-        </div>
-      </footer>
+      <MenuFooter menu={menu} locales={locales} />
 
 
       <SearchSheet menu={menu} open={searchOpen} onClose={() => setSearchOpen(false)} />
       <HoursSheet info={info} open={hours.open} onClose={hours.hide} />
     </div>
+  );
+}
+
+/** Pie de página común a las tres estructuras. */
+export function MenuFooter({ menu, locales }: { menu: MenuContent; locales: Locale[] }) {
+  const { t } = useLocale();
+  const base = useBase();
+  const { branding, info } = menu;
+  const total = menu.products.length;
+  return (
+    <footer className="footer">
+      <div className="footer__grid">
+        <div className="footer__brand">
+          {branding.logo && <SmartImage src={branding.logo.url} alt="" className="footer__logo" />}
+          <strong>{branding.name}</strong>
+          {info.tagline && <p>{info.tagline}</p>}
+          <p className="footer__meta">{total} {t('items')} · {locales.map((l) => LOCALE_META[l].native).join(' · ')}</p>
+        </div>
+        {info.hours.some(Boolean) && (
+          <div className="footer__col">
+            <h3>{t('hours')}</h3>
+            <HoursTable info={info} />
+          </div>
+        )}
+        {(info.address || info.phone || info.whatsapp || info.instagram) && (
+          <div className="footer__col">
+            <h3>{t('contact')}</h3>
+            {info.address && <p className="footer__address">{info.address}</p>}
+            <QuickActions info={info} variant="stack" />
+          </div>
+        )}
+      </div>
+      <div className="footer__studio">
+        <StudioSignature />
+      </div>
+      <div className="footer__bottom">
+        <span>© {new Date().getFullYear()} {branding.name}</span>
+        <Link to={`${base}/admin`} className="footer__admin" rel="nofollow">
+          <IconLock size={12} />
+          <span>{t('manage')}</span>
+        </Link>
+      </div>
+    </footer>
   );
 }
 
@@ -274,7 +301,7 @@ function MenuNav({ sections, view, onView, label }: { sections: MenuSection[]; v
   );
 }
 
-function MenuSkeleton() {
+export function MenuSkeleton() {
   return (
     <div className="skeleton" aria-busy="true">
       <div className="sk sk--hero" />

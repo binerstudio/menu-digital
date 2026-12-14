@@ -30,6 +30,8 @@ export const MENU_MASTERS: MasterInfo[] = [
   { slug: 'cafe-luna', name: 'Café Luna', style: 'Clásico · cálido', fits: 'Cafés, panaderías, brunch' },
   { slug: 'ember', name: 'Ember', style: 'Clásico · oscuro', fits: 'Parrillas, bares, restaurantes de noche' },
   { slug: 'botanica', name: 'Botánica', style: 'Clásico · natural', fits: 'Florerías, cosmética, tiendas pequeñas' },
+  { slug: 'sole', name: 'SOLE', style: 'Tienda · buscador y filtros', fits: 'Locales de venta: ropa, herramientas, vapes, tecnología' },
+  { slug: 'chispa', name: 'Chispa', style: 'Delivery · pedido por WhatsApp', fits: 'Pizzerías, hamburgueserías, comida rápida' },
 ];
 
 /** Registra maestros nuevos (los suman las plantillas y los menús que se agreguen). */

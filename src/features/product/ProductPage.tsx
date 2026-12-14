@@ -13,6 +13,8 @@ import { LanguageSwitcher } from '@/features/menu/LanguageSwitcher';
 import { Price, Tags, discountPercent } from '@/features/menu/bits';
 import { ProductCard } from '@/features/menu/ProductCard';
 import { Gallery } from './Gallery';
+import { useLayoutCss } from '@/menus/useLayoutCss';
+import { AddToOrder, CartDock, cartEnabled } from '@/menus/express/CartUI';
 
 /** Pantalla dedicada a un producto (ruta propia, no un modal). */
 export function ProductPage({ business, productId }: { business: Business; productId: string }) {
@@ -26,8 +28,11 @@ export function ProductPage({ business, productId }: { business: Business; produ
   const category = product?.categoryId ? menu?.categories.find((c) => c.id === product.categoryId) : undefined;
   const [toast, setToast] = useState<string | null>(null);
   useBrandDocument(menu?.branding, product?.name);
+  // Delivery: la ficha también suma al pedido (estilos de esa estructura).
+  const cssReady = useLayoutCss(menu?.branding.layout);
+  const ordering = !!menu && menu.branding.layout === 'express' && cartEnabled(menu);
 
-  if (data.status === 'loading') return <div className="boot" aria-busy="true" />;
+  if (data.status === 'loading' || !cssReady) return <div className="boot" aria-busy="true" />;
   const back = () => goBack(base || '/');
 
   const related = product && menu
@@ -58,7 +63,7 @@ export function ProductPage({ business, productId }: { business: Business; produ
   const off = product ? discountPercent(product) : 0;
 
   return (
-    <div className="theme product" style={menu ? themeVars(menu.branding) : undefined} data-mode={menu?.branding.mode} data-type={menu?.branding.typeStyle}>
+    <div className={`theme product${ordering ? ' ex has-cart' : ''}`} style={menu ? themeVars(menu.branding) : undefined} data-mode={menu?.branding.mode} data-type={menu?.branding.typeStyle}>
       <div className="product__nav">
         <button type="button" className="round-btn round-btn--glass" onClick={back} aria-label={t('back')}>
           <IconBack size={20} className="flip-rtl" />
@@ -96,7 +101,9 @@ export function ProductPage({ business, productId }: { business: Business; produ
               <Price product={product} size="lg" />
               {product.description && <p className="product__desc">{product.description}</p>}
 
-              {product.options && product.options.length > 0 && (
+              {ordering && <AddToOrder key={product.id} product={product} businessId={business.id} />}
+
+              {!ordering && product.options && product.options.length > 0 && (
                 <div className="options">
                   <h2 className="options__title">{t('options')}</h2>
                   <ul>
@@ -137,6 +144,7 @@ export function ProductPage({ business, productId }: { business: Business; produ
         </>
       )}
       <Toast text={toast} />
+      {ordering && menu && <CartDock menu={menu} businessId={business.id} />}
     </div>
   );
 }

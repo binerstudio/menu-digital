@@ -22,6 +22,15 @@ export const IconLock = ({ size, ...p }: P) => (
 export const IconPlus = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M12 5v14M5 12h14" /></svg>
 );
+export const IconMinus = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M5 12h14" /></svg>
+);
+export const IconBag = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M5.5 8h13l-1 12h-11z" /><path d="M9 10V7a3 3 0 0 1 6 0v3" /></svg>
+);
+export const IconSliders = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+);
 export const IconGrip = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p} fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.5" /><circle cx="15" cy="6" r="1.5" /><circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" /><circle cx="9" cy="18" r="1.5" /><circle cx="15" cy="18" r="1.5" /></svg>
 );

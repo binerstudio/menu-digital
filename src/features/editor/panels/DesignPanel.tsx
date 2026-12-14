@@ -1,4 +1,4 @@
-import type { Branding, TypeStyle } from '@/domain/types';
+import type { Branding, MenuLayout, TypeStyle } from '@/domain/types';
 import { useT } from '@/features/editor/i18n';
 import { themeVars } from '@/theme/theme';
 import { PALETTES, getPalette } from '@/theme/palettes';
@@ -12,6 +12,46 @@ const TYPE_STYLES: { id: TypeStyle; name: string; hint: string }[] = [
   { id: 'modern', name: 'Moderno', hint: 'Limpio y geométrico · catálogos, tiendas' },
   { id: 'bold', name: 'Fuerte', hint: 'Condensado y con carácter · hamburgueserías, bares' },
 ];
+
+const LAYOUTS: { id: MenuLayout; name: string; hint: string }[] = [
+  { id: 'classic', name: 'Carta clásica', hint: 'Categorías en orden, cuadrícula o lista · cafés y restaurantes' },
+  { id: 'store', name: 'Tienda', hint: 'Buscador, filtros, orden por precio y variantes · locales de venta' },
+  { id: 'express', name: 'Delivery', hint: 'El cliente arma el pedido y lo envía a tu WhatsApp · comida rápida' },
+];
+
+/** Dibujo esquemático de cada estructura. */
+function LayoutSketch({ id }: { id: MenuLayout }) {
+  if (id === 'store')
+    return (
+      <svg viewBox="0 0 60 44" aria-hidden className="layout-sketch">
+        <rect x="4" y="4" width="52" height="7" rx="3.5" className="ls-line" />
+        <rect x="4" y="14" width="12" height="4" rx="2" className="ls-accent" /><rect x="18" y="14" width="12" height="4" rx="2" className="ls-line" /><rect x="32" y="14" width="12" height="4" rx="2" className="ls-line" />
+        {[0, 1, 2, 3].map((i) => <rect key={i} x={4 + i * 13.5} y="22" width="11" height="11" rx="2" className="ls-fill" />)}
+        {[0, 1, 2, 3].map((i) => <rect key={i} x={4 + i * 13.5} y="35" width="8" height="2.5" rx="1" className="ls-line" />)}
+      </svg>
+    );
+  if (id === 'express')
+    return (
+      <svg viewBox="0 0 60 44" aria-hidden className="layout-sketch">
+        <rect x="0" y="0" width="60" height="15" className="ls-fill" />
+        <rect x="4" y="18" width="14" height="5" rx="2.5" className="ls-accent" /><rect x="20" y="18" width="14" height="5" rx="2.5" className="ls-line" />
+        {[0, 1].map((i) => (
+          <g key={i}>
+            <rect x="4" y={26 + i * 9} width="30" height="3" rx="1.5" className="ls-line" />
+            <rect x="44" y={25 + i * 9} width="8" height="7" rx="2" className="ls-fill" />
+            <circle cx="54" cy={31 + i * 9} r="2.6" className="ls-accent" />
+          </g>
+        ))}
+      </svg>
+    );
+  return (
+    <svg viewBox="0 0 60 44" aria-hidden className="layout-sketch">
+      <rect x="0" y="0" width="60" height="13" className="ls-fill" />
+      <rect x="4" y="16" width="10" height="3" rx="1.5" className="ls-accent" /><rect x="16" y="16" width="10" height="3" rx="1.5" className="ls-line" />
+      {[0, 1].map((i) => <rect key={i} x={4 + i * 27} y="23" width="25" height="15" rx="3" className="ls-fill" />)}
+    </svg>
+  );
+}
 
 export function DesignPanel() {
   const t = useT();
@@ -54,6 +94,26 @@ export function DesignPanel() {
       </div>
 
       <div className="form">
+        <div className="ed-card">
+          <h3 className="ed-card__title">{t("Estructura del menú")}</h3>
+          <p className="ed-muted">{t("Cambia cómo se recorre el menú. Los productos, fotos y traducciones son los mismos.")}</p>
+          <div className="layouts">
+            {LAYOUTS.map((l) => {
+              const on = (b.layout ?? 'classic') === l.id;
+              return (
+                <button key={l.id} type="button" className={`layout-opt${on ? ' is-active' : ''}`} aria-pressed={on} onClick={() => set({ layout: l.id })}>
+                  <LayoutSketch id={l.id} />
+                  <span className="layout-opt__name">{t(l.name)}</span>
+                  <span className="layout-opt__hint">{t(l.hint)}</span>
+                </button>
+              );
+            })}
+          </div>
+          {b.layout === 'express' && !draft.info.whatsapp.trim() && (
+            <p className="note note--warn">{t("Para recibir pedidos, cargá el número de WhatsApp en la pestaña “Local”.")}</p>
+          )}
+        </div>
+
         <div className="ed-card">
           <h3 className="ed-card__title">{t("Identidad")}</h3>
           <label className="field">

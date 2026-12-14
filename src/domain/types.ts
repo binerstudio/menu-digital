@@ -13,6 +13,8 @@ export const DISPLAY_DEFAULT_LOCALE: Locale = 'he';
 export type ThemeMode = 'light' | 'dark';
 /** Estilo tipográfico del menú. */
 export type TypeStyle = 'editorial' | 'modern' | 'bold';
+/** Estructura del menú: carta clásica, tienda/catálogo (buscador y filtros) o delivery (pedido por WhatsApp). */
+export type MenuLayout = 'classic' | 'store' | 'express';
 
 export interface ImageAsset {
   id: string;
@@ -141,6 +143,8 @@ export interface Branding {
   secondaryColor: string;
   mode: ThemeMode;
   typeStyle: TypeStyle;
+  /** Si falta: 'classic' (los menús existentes no cambian). */
+  layout?: MenuLayout;
 }
 
 /** Horario de un día: null = cerrado. Formato "HH:MM". */

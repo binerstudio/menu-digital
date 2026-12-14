@@ -33,6 +33,9 @@ const options = {
     path.join(root, 'src/sites/templates/futurist/futurist.css'),
     path.join(root, 'src/sites/templates/editorial/editorial.css'),
     path.join(root, 'src/sites/admin/admin.css'),
+    // Estructuras de menú "Tienda" y "Delivery" (solo las descargan los menús que las usan).
+    path.join(root, 'src/menus/store/store.css'),
+    path.join(root, 'src/menus/express/express.css'),
     // Panel de RosenStudio y Business Dashboard.
     path.join(root, 'src/platform/panel/panel.css'),
   ],
@@ -66,7 +69,7 @@ async function writeHtml(metafile) {
   // Hojas de estilo de las plantillas de páginas web, por nombre (cinematic, futurist, editorial).
   const siteCss = {};
   for (const [k, o] of entries) {
-    const m = o.entryPoint?.match(/src\/(?:sites\/(?:templates\/)?|platform\/|dashboard\/)?([a-z]+)\/[a-z]+\.css$/);
+    const m = o.entryPoint?.match(/src\/(?:sites\/(?:templates\/)?|platform\/|dashboard\/|menus\/)?([a-z]+)\/[a-z]+\.css$/);
     if (m) siteCss[m[1]] = url(k);
   }
   // Trozos compartidos que el menú importa directamente: se precargan para no sumar demora.

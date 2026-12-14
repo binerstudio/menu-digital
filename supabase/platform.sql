@@ -267,5 +267,5 @@ insert into public.rs_admins (user_id)
 insert into public.menu_owners (business_id, user_id)
   select b.id, a.user_id from public.menu_businesses b cross join public.rs_admins a
   where b.id in ('biz_luna','biz_ember','biz_botanica','biz_aurea','biz_pulso','biz_barro',
-                 'biz_taller','biz_chispa','biz_nova','biz_filo')
+                 'biz_sole','biz_chispa','biz_nova','biz_filo')
   on conflict do nothing;

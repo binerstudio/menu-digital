@@ -2,6 +2,15 @@
 type Tr = { he: string; en: string; ru: string };
 
 export const ED_DICT: Record<string, Tr> = {
+  'Estructura del menú': { he: 'מבנה התפריט', en: 'Menu layout', ru: 'Структура меню' },
+  'Cambia cómo se recorre el menú. Los productos, fotos y traducciones son los mismos.': { he: 'משנה את אופן הגלישה בתפריט. המוצרים, התמונות והתרגומים נשארים אותו דבר.', en: 'Changes how the menu is browsed. Products, photos and translations stay the same.', ru: 'Меняет то, как просматривают меню. Товары, фото и переводы остаются прежними.' },
+  'Carta clásica': { he: 'תפריט קלאסי', en: 'Classic menu', ru: 'Классическое меню' },
+  'Categorías en orden, cuadrícula o lista · cafés y restaurantes': { he: 'קטגוריות לפי הסדר, רשת או רשימה · בתי קפה ומסעדות', en: 'Categories in order, grid or list · cafés and restaurants', ru: 'Категории по порядку, плитка или список · кафе и рестораны' },
+  'Tienda': { he: 'חנות', en: 'Store', ru: 'Магазин' },
+  'Buscador, filtros, orden por precio y variantes · locales de venta': { he: 'חיפוש, סינון, מיון לפי מחיר ואפשרויות · חנויות', en: 'Search, filters, price sorting and variants · retail shops', ru: 'Поиск, фильтры, сортировка по цене и варианты · магазины' },
+  'Delivery': { he: 'משלוחים', en: 'Delivery', ru: 'Доставка' },
+  'El cliente arma el pedido y lo envía a tu WhatsApp · comida rápida': { he: 'הלקוח מרכיב הזמנה ושולח לוואטסאפ שלך · מזון מהיר', en: 'Customers build an order and send it to your WhatsApp · fast food', ru: 'Клиент собирает заказ и отправляет вам в WhatsApp · фастфуд' },
+  'Para recibir pedidos, cargá el número de WhatsApp en la pestaña “Local”.': { he: 'כדי לקבל הזמנות, הוסיפו מספר וואטסאפ בלשונית „העסק”.', en: 'To receive orders, add your WhatsApp number in the “Business” tab.', ru: 'Чтобы получать заказы, укажите номер WhatsApp на вкладке «Заведение».' },
   ', pero esta cuenta todavía no tiene permiso para editar': { he: ', אבל לחשבון הזה עדיין אין הרשאה לערוך את', en: ', but this account is not yet allowed to edit', ru: ', но у этого аккаунта пока нет прав на редактирование' },
   '. Abrilo para verificar el correo y crear tu contraseña.': { he: '. פתחו אותו כדי לאמת את המייל וליצור סיסמה.', en: '. Open it to verify your email and create your password.', ru: '. Откройте её, чтобы подтвердить почту и создать пароль.' },
   'Acceso del dueño': { he: 'כניסת בעלים', en: 'Owner access', ru: 'Вход для владельца' },

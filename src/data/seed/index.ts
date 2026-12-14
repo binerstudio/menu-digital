@@ -9,6 +9,8 @@ import type { Business, MenuContent } from '@/domain/types';
 import { cafeLuna } from './cafe-luna';
 import { ember } from './ember';
 import { botanica } from './botanica';
+import { sole } from './sole';
+import { chispa } from './chispa';
 
 export interface SeedBusiness {
   business: Business;
@@ -19,4 +21,4 @@ export interface SeedBusiness {
 /** Contraseña pública de demostración (se muestra en pantalla). No es un secreto. */
 export const DEMO_PASSWORD = 'demo1234';
 
-export const SEED_BUSINESSES: SeedBusiness[] = [cafeLuna, ember, botanica];
+export const SEED_BUSINESSES: SeedBusiness[] = [cafeLuna, ember, botanica, sole, chispa];

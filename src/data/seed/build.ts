@@ -70,3 +70,27 @@ export const withOrder = <T extends { sortOrder: number }>(items: T[]) => items.
 export function demoActions(on: Partial<Record<ActionType, Partial<ActionDef>>>): ActionsConfig {
   return { enabled: true, actions: ACTION_TYPES.map((t) => ({ ...newAction(t, !!on[t]), ...(on[t] ?? {}) })) };
 }
+
+/**
+ * Demos nuevos: solo el texto original (sin traducciones escritas a mano).
+ * Los demás idiomas los completa el traductor automático real.
+ */
+export function cat1(id: string, name: string, sortOrder: number): Category {
+  return { id, name, sortOrder };
+}
+
+export function prod1(
+  id: string,
+  categoryId: string | null,
+  price: number,
+  photos: ImageAsset[],
+  [name, description]: [string, string],
+  extra: Partial<Product> & { opts?: { id: string; price: number; label: string }[] } = {},
+): Product {
+  const { opts, ...rest } = extra;
+  return {
+    id, categoryId, name, description, priceAgorot: price * 100, images: photos, soldOut: false, sortOrder: 0,
+    options: opts?.map((o) => ({ id: o.id, label: o.label, priceAgorot: o.price * 100 })),
+    ...rest,
+  };
+}
