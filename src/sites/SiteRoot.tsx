@@ -19,9 +19,13 @@ import { siteT } from './i18n/strings';
 import { publicView, scrollToId } from './shared/helpers';
 import { SiteUiContext, TranslatingNote } from './SiteUi';
 
+import { siteBase } from './hostBase';
+import { publicStatus, isOffline } from '@/platform/status';
+import { Maintenance } from '@/platform/Maintenance';
+
 const SiteAdmin = lazy(() => import('./admin/SiteAdmin'));
 
-type State = { status: 'loading' } | { status: 'ready'; site: SiteRecord } | { status: 'missing'; slug: string };
+type State = { status: 'loading' } | { status: 'ready'; site: SiteRecord } | { status: 'missing'; slug: string } | { status: 'offline'; name: string };
 
 /** Mapa de hojas de estilo por plantilla que escribe el build en index.html. */
 function cssFor(template: string): string | null {
@@ -96,6 +100,11 @@ export default function SiteRoot({ pathname }: { pathname: string }) {
     siteRepository.getPublic(slug).then(async (site) => {
       if (!alive) return;
       if (!site) return setState({ status: 'missing', slug });
+      // Cliente suspendido o dado de baja en RosenStudio: el público ve "en mantenimiento".
+      if (!isAdmin && !new URLSearchParams(location.search).has('preview') && isOffline(await publicStatus(site.businessId))) {
+        if (alive) setState({ status: 'offline', name: site.content.brand.name });
+        return;
+      }
       if (!isAdmin) await loadSiteAssets(site.content);
       if (alive) setState({ status: 'ready', site });
     });
@@ -106,6 +115,7 @@ export default function SiteRoot({ pathname }: { pathname: string }) {
 
   if (state.status === 'loading') return <div className="boot" aria-busy="true" style={{ background: '#0b0b0b' }} />;
   if (state.status === 'missing') return <SiteMissing slug={state.slug} />;
+  if (state.status === 'offline') return <Maintenance name={state.name} />;
   if (isAdmin)
     return (
       <Suspense fallback={<div className="boot" aria-busy="true" />}>
@@ -235,7 +245,7 @@ function PublicSite({ record }: { record: SiteRecord }) {
       setLocale,
       t: siteT(locale),
       dir: LOCALE_META[locale].dir,
-      adminHref: `/w/${record.slug}/admin`,
+      adminHref: `${siteBase(record.slug)}/admin`,
       translating,
       preview,
     }),

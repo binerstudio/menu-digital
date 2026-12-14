@@ -28,6 +28,7 @@ export const ED_DICT: Record<string, Tr> = {
   'Con los horarios, el menú muestra “Abierto ahora” o “Cerrado”. Si cierra después de medianoche, poné por ejemplo 20:00 a 02:00.': { he: 'עם שעות הפתיחה התפריט מציג “פתוח עכשיו” או “סגור”. אם סוגרים אחרי חצות, כתבו למשל 20:00 עד 02:00.', en: 'With opening hours, the menu shows “Open now” or “Closed”. If you close after midnight, enter e.g. 20:00 to 02:00.', ru: 'По часам работы меню показывает «Сейчас открыто» или «Закрыто». Если закрываетесь после полуночи, укажите, например, 20:00–02:00.' },
   'Condensado y con carácter · hamburgueserías, bares': { he: 'צר ועם אופי · המבורגריות, ברים', en: 'Condensed, with character · burger joints, bars', ru: 'Узкий и с характером · бургерные, бары' },
   'Confirmar: eliminar producto': { he: 'אישור: מחיקת המוצר', en: 'Confirm: delete product', ru: 'Подтвердить удаление товара' },
+  'Correo o usuario': { he: 'מייל או שם משתמש', en: 'Email or username', ru: 'Email или имя пользователя' },
   'Contacto': { he: 'יצירת קשר', en: 'Contact', ru: 'Контакты' },
   'Contraseña': { he: 'סיסמה', en: 'Password', ru: 'Пароль' },
   'Contraseña actualizada.': { he: 'הסיסמה עודכנה.', en: 'Password updated.', ru: 'Пароль обновлён.' },

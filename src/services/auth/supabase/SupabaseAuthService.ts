@@ -53,7 +53,9 @@ export class SupabaseAuthService implements AuthService {
 
   async signIn(email: string, password: string): Promise<AuthResult> {
     try {
-      const r = await authFetch('/token?grant_type=password', { email: email.trim(), password });
+      const login = email.trim();
+      // Sin "@" es un nombre de usuario de RosenStudio: lo resuelve el servidor (/api/rs/login).
+      const r = login.includes('@') ? await authFetch('/token?grant_type=password', { email: login, password }) : await usernameLogin(login, password);
       const s = sessionFromTokenResponse(r);
       saveSession(s);
       this.emit(await this.buildSession(s, s.access_token));
@@ -134,6 +136,13 @@ export class SupabaseAuthService implements AuthService {
   }
 }
 
+async function usernameLogin(login: string, password: string) {
+  const res = await fetch('/api/rs/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ login, password }) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new SupabaseError(res.status, data.error === 'not_configured' ? 'not_configured' : data.error === 'rate_limited' ? 'over_request_rate_limit' : 'invalid_credentials', data.error ?? 'error');
+  return data;
+}
+
 function decodeJwt(t: string): { sub: string; email?: string } {
   try {
     return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
@@ -145,6 +154,7 @@ function decodeJwt(t: string): { sub: string; email?: string } {
 function mapError(e: unknown): AuthError {
   if (!(e instanceof SupabaseError)) return 'network';
   const c = e.code.toLowerCase();
+  if (c === 'not_configured') return 'not_configured';
   if (c.includes('invalid_credentials') || c === 'invalid_grant') return 'invalid_credentials';
   if (c.includes('email_not_confirmed')) return 'email_not_verified';
   if (c.includes('weak_password') || c.includes('same_password')) return 'weak_password';

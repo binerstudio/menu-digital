@@ -43,8 +43,8 @@ export function LoginPage({ business, wrongAccount }: { business: Business; wron
       )}
       <form className="form" onSubmit={submit}>
         <label className="field">
-          <span>{t("Correo")}</span>
-          <input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <span>{t("Correo o usuario")}</span>
+          <input type="text" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <label className="field">
           <span>{t("Contraseña")}</span>

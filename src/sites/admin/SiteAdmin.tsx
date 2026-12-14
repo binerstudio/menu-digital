@@ -15,6 +15,7 @@ import { EditorLocaleProvider } from '@/features/editor/i18n';
 import { AuthLayout, authMessage } from '@/features/editor/auth/AuthLayout';
 import { ForgotPage, RegisterPage, ResetPage, SetPasswordPage } from '@/features/editor/auth/AuthPages';
 import type { SiteRecord } from '../types';
+import { siteBase } from '../hostBase';
 import { SiteEditorProvider } from './store';
 import { SiteEditorShell } from './Shell';
 import { useAT, useATFill } from './i18n';
@@ -41,7 +42,7 @@ export default function SiteAdmin({ record, subpath }: { record: SiteRecord; sub
     document.head.appendChild(l);
   }, []);
   return (
-    <BaseContext.Provider value={`/w/${record.slug}`}>
+    <BaseContext.Provider value={siteBase(record.slug)}>
       <EditorLocaleProvider storageKey="site-editor.locale" fallback="he">
         <AdminRoutes record={record} subpath={subpath} />
       </EditorLocaleProvider>
@@ -50,7 +51,7 @@ export default function SiteAdmin({ record, subpath }: { record: SiteRecord; sub
 }
 
 function AdminRoutes({ record, subpath }: { record: SiteRecord; subpath: string }) {
-  const base = `/w/${record.slug}`;
+  const base = siteBase(record.slug);
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   useATFill();
 
@@ -108,7 +109,7 @@ function useGoogleEnabled() {
 
 function SiteLogin({ record }: { record: SiteRecord }) {
   const t = useAT();
-  const base = `/w/${record.slug}`;
+  const base = siteBase(record.slug);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(() => {
@@ -152,8 +153,8 @@ function SiteLogin({ record }: { record: SiteRecord }) {
       )}
       <form className="form" onSubmit={submit}>
         <label className="field">
-          <span>{t('Correo')}</span>
-          <input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <span>{t('Correo o usuario')}</span>
+          <input type="text" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <label className="field">
           <span>{t('Contraseña')}</span>
@@ -174,7 +175,7 @@ function SiteLogin({ record }: { record: SiteRecord }) {
 function NoAccess({ email, record }: { email: string; record: SiteRecord }) {
   const t = useAT();
   return (
-    <AuthLayout title={t('Sin acceso a esta página')} backTo={`/w/${record.slug}`}>
+    <AuthLayout title={t('Sin acceso a esta página')} backTo={siteBase(record.slug) || '/'}>
       <p>
         {t('Entraste como')} <strong>{email}</strong>{t(', pero esta cuenta no administra')} <strong>{record.content.brand.name}</strong>.
       </p>

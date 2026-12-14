@@ -1,3 +1,4 @@
+import { menuPath } from '../hostBase';
 import type { DayHours } from '@/domain/types';
 import { openStatus } from '@/lib/hours';
 import { instagramHref, telHref, whatsappHref } from '@/lib/contact';
@@ -31,7 +32,7 @@ export function catalogHref(c: SiteCatalog) {
   if (!c.enabled) return '';
   const url = c.url?.trim() ?? '';
   if (url) return /^https?:\/\/[^/\s]+\.[^\s]+$/i.test(url) ? url : '';
-  return c.menuSlug?.trim() ? `/m/${c.menuSlug.trim()}` : '';
+  return c.menuSlug?.trim() ? menuPath(c.menuSlug.trim()) : '';
 }
 
 const isUrl = (s?: string) => !!s && /^https?:\/\//i.test(s.trim());

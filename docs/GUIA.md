@@ -264,3 +264,28 @@ Quien entra con Google igual necesita que su correo esté asignado con `menu_add
 **Idiomas.** Hebreo, español, inglés, ruso, francés y árabe (cada uno se activa o desactiva por página en Local → Idiomas); hebreo y árabe de derecha a izquierda, el resto de izquierda a derecha. En ruso, las tipografías sin letras cirílicas se reemplazan por una parecida que sí las tiene. Al entrar, los visitantes ven la página en hebreo (si está activo); otro idioma solo si lo eligen en el selector, y vale durante esa visita. El panel también abre en hebreo y el dueño lo cambia con su selector de idioma.
 
 **Traducciones automáticas.** Usan el mismo motor que los menús (Cloudflare Workers AI, `/api/translate`). Cada texto guarda su original y el idioma detectado; si el dueño cambia un texto, la traducción vieja deja de usarse y se vuelve a traducir (unos segundos después de escribir, y siempre antes de publicar). Los textos repetidos se traducen una sola vez. Las correcciones manuales (Idiomas → Revisar y corregir) no se pisan nunca; "Volver a automática" las borra para regenerarlas. Si un visitante pide un idioma que todavía no está traducido, `/api/site-i18n` lo traduce desde la versión publicada (solo esos textos, con tope de uso) y mientras tanto se avisa "Traduciendo…".
+
+## 12. Panel de RosenStudio (tus clientes)
+
+Dirección: **`/panel`** (hoy: https://menu-digital-3v2.pages.dev/panel). Solo lo ve el administrador.
+
+**Puesta en marcha (una sola vez):**
+1. Supabase → SQL Editor → pegar y ejecutar `supabase/platform.sql`. Solo agrega tablas nuevas (empiezan con `rs_`); no toca menús ni páginas. En la parte 9 figura el correo del administrador (`iairisrael7703@gmail.com`); si usás otro, cambialo antes de ejecutar.
+2. Supabase → Project Settings → API Keys → **Secret keys** → crear una clave nueva y copiarla. Si la clave que se pegó en el chat al principio del proyecto sigue activa, borrala.
+3. Cloudflare → Workers & Pages → **menu-digital** → Settings → Variables and Secrets → Add: tipo **Secret**, nombre **`SUPABASE_SECRET_KEY`**, valor: la clave del paso 2. Guardar y volver a publicar el último deploy (Deployments → ⋯ → Retry deployment).
+
+Sin el paso 3 el panel funciona, pero no las invitaciones ni el ingreso con nombre de usuario (el panel lo avisa).
+
+**Alta de un cliente:** "Agregar cliente" → nombre, dirección corta, dueño (nombre, WhatsApp, correo opcional), página maestra, menú maestro, precio y fecha. Se copian los maestros con el nombre y el teléfono del negocio (los datos de contacto de la demo no se copian) y vos quedás como co-dueño para abrir su panel.
+
+**Ficha del cliente:**
+- Abrir el panel de su página o de su menú, y verlos publicados.
+- **Invitación:** "Crear invitación" → "Enviar por WhatsApp" (mensaje en hebreo, español, inglés o ruso). El dueño abre `/i/<código>`, elige usuario y contraseña, acepta las condiciones y entra solo a su negocio. Vale 30 días y una sola vez.
+- **Personas con acceso:** cambiar contraseña (si alguien la olvida) o quitar el acceso.
+- **Dominio propio:** comprarlo en Cloudflare, agregarlo como "Custom domain" del proyecto menu-digital (con y sin `www.`) y escribirlo acá. Si el cliente tiene página, la página queda en `dominio.com` y el menú en `dominio.com/menu`; si solo tiene menú, el menú queda en la raíz.
+- **NFC:** los tres enlaces listos para copiar y grabar (Instagram, página o menú, reseñas de Google), con "Entregada".
+- **Pagos:** un cuadro por mes desde el inicio; tocar = pagado / pendiente. La lista muestra quién debe.
+- **Estado:** en preparación → activo; **suspender** muestra "en mantenimiento" en su página y su menú (al reactivar vuelven tal cual); dar de baja.
+- **Notas internas** (se guardan solas) e **historial** automático.
+
+**Ingreso con nombre de usuario:** en todos los paneles el campo dice "Correo o usuario". Con usuario, el servidor busca el correo con la clave secreta (nadie puede averiguarlo desde afuera).

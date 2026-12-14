@@ -17,6 +17,7 @@ import { IconBack, IconChevron, IconEye, IconLogout, IconPlus, IconTrash } from 
 import { Icon } from '../shared/Icon';
 import { siteLanguages, siteDefaultLocale, type SiteSection, type SiteSectionType } from '../types';
 import { useSiteEditor } from './store';
+import { siteBase } from '../hostBase';
 import { useAT } from './i18n';
 import { ActionsCards, ColorsCard, ContactPanel, DesignPanel, FooterPanel, IdentityCards, LanguagesCard, TranslationsCards, sectionOptions } from './panels';
 import { SECTION_HELP, SECTION_ICON, SECTION_NAME, SectionEditor, newSection } from './sections';
@@ -79,7 +80,7 @@ export function SiteEditorShell({ session, subpath }: { session: Session; subpat
           </div>
           <div className="ed-top__actions">
             <EdLangSwitch />
-            <a href={`/w/${st.record.slug}`} target="_blank" rel="noopener noreferrer" className="ed-icon-btn" aria-label={t('Ver página publicada')} title={t('Ver página publicada')}>
+            <a href={siteBase(st.record.slug) || '/'} target="_blank" rel="noopener noreferrer" className="ed-icon-btn" aria-label={t('Ver página publicada')} title={t('Ver página publicada')}>
               <IconEye size={19} />
             </a>
             <button type="button" className="ed-icon-btn" aria-label={t('Cerrar sesión')} title={`${t('Cerrar sesión')} (${session.email})`} onClick={() => services.auth.signOut()}>
@@ -416,7 +417,7 @@ const Preview = forwardRef<PreviewHandle, { onClose: () => void }>(function Prev
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
   const ready = useRef(false);
-  const src = useMemo(() => `/w/${st.record.slug}?preview=1`, [st.record.slug]);
+  const src = useMemo(() => `${siteBase(st.record.slug) || '/'}?preview=1`, [st.record.slug]);
   const W = device === 'mobile' ? 390 : 1280;
   const H = device === 'mobile' ? 844 : 860;
 
