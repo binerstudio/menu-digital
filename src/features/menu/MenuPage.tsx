@@ -1,5 +1,5 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import type { Business, Locale, MenuContent } from '@/domain/types';
+import { Suspense, lazy, useEffect, useRef, useState, type ComponentType, type LazyExoticComponent } from 'react';
+import type { Business, Locale, MenuContent, MenuLayout } from '@/domain/types';
 import { Link, useBase } from '@/app/router';
 import { LOCALE_META, useLocale } from '@/i18n';
 import { themeVars } from '@/theme/theme';
@@ -43,24 +43,35 @@ export function MenuPage({ business }: { business: Business }) {
       </main>
     );
   }
-  if (menu.branding.layout === 'store' || menu.branding.layout === 'express') {
+  const layout = menu.branding.layout;
+  if (layout && layout !== 'classic' && LAYOUT_VIEWS[layout]) {
     return (
       <Suspense fallback={<MenuSkeleton />}>
-        <LayoutView layout={menu.branding.layout} menu={menu} sections={data.sections} locales={data.languages.enabled} business={business} />
+        <LayoutView layout={layout} menu={menu} sections={data.sections} locales={data.languages.enabled} business={business} />
       </Suspense>
     );
   }
   return <MenuView menu={menu} sections={data.sections} locales={data.languages.enabled} />;
 }
 
-const StoreView = lazy(() => import('@/menus/store/StoreView'));
-const ExpressView = lazy(() => import('@/menus/express/ExpressView'));
+type LayoutProps = { menu: MenuContent; sections: MenuSection[]; locales: Locale[]; business: Business };
+/** Estructuras y menús combinados: código y estilos aparte (los menús clásicos no los descargan). */
+const LAYOUT_VIEWS: Partial<Record<MenuLayout, LazyExoticComponent<ComponentType<LayoutProps>>>> = {
+  store: lazy(() => import('@/menus/store/StoreView')),
+  express: lazy(() => import('@/menus/express/ExpressView')),
+  cinema: lazy(() => import('@/menus/cinema/CinemaView')),
+  neon: lazy(() => import('@/menus/neon/NeonView')),
+  magazine: lazy(() => import('@/menus/magazine/MagazineView')),
+  salon: lazy(() => import('@/menus/salon/SalonView')),
+  pizza: lazy(() => import('@/menus/pizza/PizzaView')),
+  bakery: lazy(() => import('@/menus/bakery/BakeryView')),
+};
 
-/** Estructuras "Tienda" y "Delivery": código y estilos aparte (los menús clásicos no los descargan). */
-function LayoutView({ layout, ...p }: { layout: 'store' | 'express'; menu: MenuContent; sections: MenuSection[]; locales: Locale[]; business: Business }) {
+function LayoutView({ layout, ...p }: { layout: MenuLayout } & LayoutProps) {
   const ready = useLayoutCss(layout);
+  const View = LAYOUT_VIEWS[layout]!;
   if (!ready) return <MenuSkeleton />;
-  return layout === 'store' ? <StoreView {...p} /> : <ExpressView {...p} />;
+  return <View {...p} />;
 }
 
 function MenuView({ menu, sections, locales }: { menu: MenuContent; sections: MenuSection[]; locales: Locale[] }) {

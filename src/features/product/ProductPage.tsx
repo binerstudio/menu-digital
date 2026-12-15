@@ -2,7 +2,11 @@ import { useState } from 'react';
 import type { Business } from '@/domain/types';
 import { goBack, useBase } from '@/app/router';
 import { formatPrice, useLocale } from '@/i18n';
-import { themeVars } from '@/theme/theme';
+import { modeOf } from '@/theme/theme';
+import { usePairStyle } from '@/menus/pair/kit';
+import type { Branding } from '@/domain/types';
+
+const EMPTY_BRANDING = { name: '', logo: null, cover: null, paletteId: 'lino', primaryColor: '#000000', secondaryColor: '#000000', mode: 'light', typeStyle: 'modern' } as unknown as Branding;
 import { ActionButtons } from '@/features/actions/ActionUI';
 import { productActions } from '@/features/actions/templates';
 import { IconBack, IconShare } from '@/ui/icons';
@@ -30,7 +34,8 @@ export function ProductPage({ business, productId }: { business: Business; produ
   useBrandDocument(menu?.branding, product?.name);
   // Delivery: la ficha también suma al pedido (estilos de esa estructura).
   const cssReady = useLayoutCss(menu?.branding.layout);
-  const ordering = !!menu && menu.branding.layout === 'express' && cartEnabled(menu);
+  const ordering = !!menu && ['express', 'pizza', 'bakery'].includes(menu.branding.layout ?? '') && cartEnabled(menu);
+  const pairStyle = usePairStyle(menu?.branding ?? EMPTY_BRANDING, locale);
 
   if (data.status === 'loading' || !cssReady) return <div className="boot" aria-busy="true" />;
   const back = () => goBack(base || '/');
@@ -63,7 +68,12 @@ export function ProductPage({ business, productId }: { business: Business; produ
   const off = product ? discountPercent(product) : 0;
 
   return (
-    <div className={`theme product${ordering ? ' ex has-cart' : ''}`} style={menu ? themeVars(menu.branding) : undefined} data-mode={menu?.branding.mode} data-type={menu?.branding.typeStyle}>
+    <div
+      className={`theme product${ordering ? ' ex has-cart' : ''}${menu?.branding.pair ? ` pm pm--${menu.branding.layout}` : ''}`}
+      style={menu ? pairStyle : undefined}
+      data-mode={menu ? modeOf(menu.branding) : undefined}
+      data-type={menu?.branding.typeStyle}
+    >
       <div className="product__nav">
         <button type="button" className="round-btn round-btn--glass" onClick={back} aria-label={t('back')}>
           <IconBack size={20} className="flip-rtl" />

@@ -36,7 +36,7 @@ export const barro: SiteRecord = {
     footer: { showHours: true, text: 'Taller abierto de martes a domingo.', links: [] },
     languages: { enabled: ['he', 'es', 'en', 'ru', 'fr', 'ar'], primary: 'es' },
     design: {},
-    catalog: { enabled: false, label: 'Ver catálogo' },
+    catalog: { enabled: true, label: 'Ver la carta', menuSlug: 'barro' },
     seo: { title: 'Barro · Estudio de cerámica en Jaffa', description: 'Clases de torno, piezas de autor y vajilla a medida hechas a mano en Jaffa.' },
     sections: [
       {

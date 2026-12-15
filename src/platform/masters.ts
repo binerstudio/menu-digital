@@ -18,23 +18,41 @@ export interface MasterInfo {
   style: string;
   /** Para qué rubros conviene. */
   fits: string;
+  /** Página: el menú gemelo que viene combinado. Menú: la página con la que combina. */
+  pair?: string;
 }
 
+/** Cada página trae su menú gemelo (mismos colores y letras, con su propio movimiento). */
 export const SITE_MASTERS: MasterInfo[] = [
-  { slug: 'aurea', name: 'Aurea', style: 'Cinematográfica · lujo', fits: 'Spa, estética, hoteles, restaurantes de alta gama' },
-  { slug: 'pulso', name: 'Pulso', style: 'Futurista · experimental', fits: 'Gimnasios, tecnología, estudios creativos' },
-  { slug: 'barro', name: 'Barro', style: 'Editorial · interactiva', fits: 'Talleres, cafés de autor, marcas artesanales' },
-  { slug: 'sole', name: 'SOLE', style: 'Vidriera · comercial', fits: 'Locales de venta: ropa, calzado, herramientas, vapes, tecnología' },
-  { slug: 'velvet', name: 'Velvet', style: 'Turnos · pedido de cita', fits: 'Barberías, peluquerías, uñas, estética, talleres con turno' },
+  { slug: 'aurea', name: 'Aurea', style: 'Cinematográfica · lujo', fits: 'Spa, estética, hoteles, restaurantes de alta gama', pair: 'aurea' },
+  { slug: 'pulso', name: 'Pulso', style: 'Futurista · experimental', fits: 'Gimnasios, tecnología, estudios creativos', pair: 'pulso' },
+  { slug: 'barro', name: 'Barro', style: 'Editorial · interactiva', fits: 'Talleres, cafés de autor, marcas artesanales', pair: 'barro' },
+  { slug: 'sole', name: 'SOLE', style: 'Vidriera · comercial', fits: 'Locales de venta: ropa, calzado, herramientas, vapes, tecnología', pair: 'sole' },
+  { slug: 'velvet', name: 'Velvet', style: 'Turnos · pedido de cita', fits: 'Barberías, peluquerías, uñas, estética, talleres con turno', pair: 'velvet' },
+  { slug: 'chispa', name: 'Chispa', style: 'Pizzería · pedido por WhatsApp', fits: 'Pizzerías, hamburgueserías, comida rápida, delivery', pair: 'chispa' },
+  { slug: 'dulce', name: 'Dulce', style: 'Pastelería · encargos', fits: 'Panaderías, pastelerías, heladerías, chocolaterías', pair: 'dulce' },
 ];
 
+/** Los 3 menús solos (sin página) y, después, los menús gemelos de cada página. */
 export const MENU_MASTERS: MasterInfo[] = [
   { slug: 'cafe-luna', name: 'Café Luna', style: 'Clásico · cálido', fits: 'Cafés, panaderías, brunch' },
   { slug: 'ember', name: 'Ember', style: 'Clásico · oscuro', fits: 'Parrillas, bares, restaurantes de noche' },
   { slug: 'botanica', name: 'Botánica', style: 'Clásico · natural', fits: 'Florerías, cosmética, tiendas pequeñas' },
-  { slug: 'sole', name: 'SOLE', style: 'Tienda · buscador y filtros', fits: 'Locales de venta: ropa, herramientas, vapes, tecnología' },
-  { slug: 'chispa', name: 'Chispa', style: 'Delivery · pedido por WhatsApp', fits: 'Pizzerías, hamburgueserías, comida rápida' },
+  { slug: 'aurea', name: 'Aurea', style: 'Combinado · carta de capítulos', fits: 'Va con la página Aurea', pair: 'aurea' },
+  { slug: 'pulso', name: 'Pulso', style: 'Combinado · tablero neón', fits: 'Va con la página Pulso', pair: 'pulso' },
+  { slug: 'barro', name: 'Barro', style: 'Combinado · revista', fits: 'Va con la página Barro', pair: 'barro' },
+  { slug: 'sole', name: 'SOLE', style: 'Combinado · tienda con buscador', fits: 'Va con la página SOLE', pair: 'sole' },
+  { slug: 'velvet', name: 'Velvet', style: 'Combinado · mahirón con turnos', fits: 'Va con la página Velvet', pair: 'velvet' },
+  { slug: 'chispa', name: 'Chispa', style: 'Combinado · pedido por WhatsApp', fits: 'Va con la página Chispa', pair: 'chispa' },
+  { slug: 'dulce', name: 'Dulce', style: 'Combinado · vitrina de encargos', fits: 'Va con la página Dulce', pair: 'dulce' },
 ];
+
+/** Menús que se pueden elegir: los 3 solos y, si hay página, su gemelo primero. */
+export function menuChoices(siteMaster: string | null): MasterInfo[] {
+  const solo = MENU_MASTERS.filter((m) => !m.pair);
+  const twin = siteMaster ? MENU_MASTERS.find((m) => m.pair === siteMaster) : undefined;
+  return twin ? [twin, ...solo] : solo;
+}
 
 /** Registra maestros nuevos (los suman las plantillas y los menús que se agreguen). */
 export function registerMasters(kind: 'site' | 'menu', list: MasterInfo[]) {
@@ -99,10 +117,17 @@ export function siteCopy(master: SiteContent, name: string, owner: Owner, menuSl
   return c;
 }
 
-/** Copia de un menú maestro para un cliente nuevo. */
-export function menuCopy(master: MenuContent, name: string, owner: Owner): MenuContent {
+/** Copia de un menú maestro para un cliente nuevo.
+ *  Si viene con su página, toma los colores y la tipografía de esa página (siguen combinados). */
+export function menuCopy(master: MenuContent, name: string, owner: Owner, site?: SiteContent | null): MenuContent {
   const m = structuredClone(master);
   m.branding = { ...m.branding, name, logo: null };
+  if (m.branding.pair && site && site.template === m.branding.pair.template) {
+    const col = site.brand.colors;
+    m.branding.primaryColor = col.primary;
+    m.branding.secondaryColor = col.secondary;
+    m.branding.pair = { template: site.template, bg: col.background ?? m.branding.pair.bg, ink: col.text ?? m.branding.pair.ink, font: site.design?.font };
+  }
   const phone = owner.phone.trim();
   m.info = { ...m.info, phone, whatsapp: phone, instagram: '', address: '', mapsUrl: '', reviewsUrl: '' };
   return m;

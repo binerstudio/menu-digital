@@ -16,8 +16,10 @@ import { pulso } from './data/pulso';
 import { barro } from './data/barro';
 import { sole } from './data/sole';
 import { velvet } from './data/velvet';
+import { chispa } from './data/chispa';
+import { dulce } from './data/dulce';
 
-export const DEMO_SITES: SiteRecord[] = [aurea, pulso, barro, sole, velvet];
+export const DEMO_SITES: SiteRecord[] = [aurea, pulso, barro, sole, velvet, chispa, dulce];
 
 export interface SiteState {
   draft: SiteContent | null;

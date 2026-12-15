@@ -20,6 +20,12 @@ function cache(src: SeedLocale, fields: Record<string, L4>): TranslationCache {
   return out;
 }
 
+/** Fotos de Unsplash por su código (las mismas verificadas de las páginas de demostración). */
+export function photos(prefix: string, ...ids: string[]): ImageAsset[] {
+  return ids.map((id, k) => ({ id: `${prefix}_${id.slice(0, 13)}_${k}`, url: `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1000&q=72` }));
+}
+export const photoUrl = (id: string, w = 1800) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=72`;
+
 export function imgs(prefix: string, ...n: number[]): ImageAsset[] {
   return n.map((i, k) => ({ id: `${prefix}_${i}_${k}`, url: unsplash(i) }));
 }

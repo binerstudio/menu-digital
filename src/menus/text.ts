@@ -7,6 +7,8 @@ import { useLocale } from '@/i18n';
 
 const T = {
   es: {
+    page: 'pág.',
+    site: 'Página', menuWord: 'Carta', contents: 'Índice', house: 'De la casa', book: 'Reservar', scroll: 'Deslizá', issue: 'Edición', chapter: 'Capítulo', min: 'min', orderWord: 'Pedí', hot: 'Recién salido', all: 'Todo', top: 'Arriba', more: 'Ver', perUnit: 'c/u',
     nameShort: 'Nombre', addressShort: 'Dirección',
     searchProducts: 'Buscar productos…', sort: 'Ordenar', sortFeatured: 'Destacados', sortPriceAsc: 'Menor precio', sortPriceDesc: 'Mayor precio', sortName: 'Nombre',
     onSale: 'En oferta', inStock: 'Disponibles', clearFilters: 'Limpiar filtros', count: '{n} productos', seeAll: 'Todo', variants: '{n} opciones',
@@ -18,6 +20,8 @@ const T = {
     msgHello: '¡Hola! Quiero hacer este pedido:', receive: 'Entrega', less: 'Quitar uno', more: 'Agregar uno',
   },
   he: {
+    page: 'עמ׳',
+    site: 'לאתר', menuWord: 'תפריט', contents: 'תוכן', house: 'הבחירות שלנו', book: 'לקביעת תור', scroll: 'גללו', issue: 'גיליון', chapter: 'פרק', min: 'דק׳', orderWord: 'הזמינו', hot: 'יצא עכשיו מהתנור', all: 'הכל', top: 'למעלה', more: 'לצפייה', perUnit: 'ליח׳',
     nameShort: 'שם', addressShort: 'כתובת',
     searchProducts: 'חיפוש מוצרים…', sort: 'מיון', sortFeatured: 'מומלצים', sortPriceAsc: 'מחיר: מהנמוך לגבוה', sortPriceDesc: 'מחיר: מהגבוה לנמוך', sortName: 'שם',
     onSale: 'במבצע', inStock: 'במלאי', clearFilters: 'ניקוי סינון', count: '{n} מוצרים', seeAll: 'הכל', variants: '{n} אפשרויות',
@@ -29,6 +33,8 @@ const T = {
     msgHello: 'שלום! אני רוצה להזמין:', receive: 'קבלה', less: 'אחד פחות', more: 'עוד אחד',
   },
   en: {
+    page: 'p.',
+    site: 'Website', menuWord: 'Menu', contents: 'Contents', house: 'House favorites', book: 'Book', scroll: 'Scroll', issue: 'Issue', chapter: 'Chapter', min: 'min', orderWord: 'Order', hot: 'Fresh from the oven', all: 'All', top: 'Top', more: 'View', perUnit: 'each',
     nameShort: 'Name', addressShort: 'Address',
     searchProducts: 'Search products…', sort: 'Sort', sortFeatured: 'Featured', sortPriceAsc: 'Price: low to high', sortPriceDesc: 'Price: high to low', sortName: 'Name',
     onSale: 'On sale', inStock: 'In stock', clearFilters: 'Clear filters', count: '{n} products', seeAll: 'All', variants: '{n} options',
@@ -40,6 +46,8 @@ const T = {
     msgHello: 'Hi! I’d like to place this order:', receive: 'Fulfillment', less: 'One less', more: 'One more',
   },
   ru: {
+    page: 'с.',
+    site: 'Сайт', menuWord: 'Меню', contents: 'Содержание', house: 'Фирменное', book: 'Записаться', scroll: 'Листайте', issue: 'Выпуск', chapter: 'Глава', min: 'мин', orderWord: 'Закажите', hot: 'Только из печи', all: 'Всё', top: 'Наверх', more: 'Смотреть', perUnit: 'шт.',
     nameShort: 'Имя', addressShort: 'Адрес',
     searchProducts: 'Поиск товаров…', sort: 'Сортировка', sortFeatured: 'Рекомендуем', sortPriceAsc: 'Сначала дешевле', sortPriceDesc: 'Сначала дороже', sortName: 'По названию',
     onSale: 'Со скидкой', inStock: 'В наличии', clearFilters: 'Сбросить фильтры', count: 'Товаров: {n}', seeAll: 'Все', variants: 'Вариантов: {n}',
@@ -51,6 +59,8 @@ const T = {
     msgHello: 'Здравствуйте! Хочу сделать заказ:', receive: 'Получение', less: 'Убрать один', more: 'Добавить ещё',
   },
   fr: {
+    page: 'p.',
+    site: 'Site', menuWord: 'Carte', contents: 'Sommaire', house: 'Incontournables', book: 'Réserver', scroll: 'Défiler', issue: 'Numéro', chapter: 'Chapitre', min: 'min', orderWord: 'Commandez', hot: 'Tout juste sorti du four', all: 'Tout', top: 'Haut', more: 'Voir', perUnit: 'pièce',
     nameShort: 'Nom', addressShort: 'Adresse',
     searchProducts: 'Rechercher un produit…', sort: 'Trier', sortFeatured: 'À la une', sortPriceAsc: 'Prix croissant', sortPriceDesc: 'Prix décroissant', sortName: 'Nom',
     onSale: 'En promo', inStock: 'Disponibles', clearFilters: 'Effacer les filtres', count: '{n} produits', seeAll: 'Tout', variants: '{n} options',
@@ -62,6 +72,8 @@ const T = {
     msgHello: 'Bonjour ! Je voudrais passer cette commande :', receive: 'Retrait', less: 'Un de moins', more: 'Un de plus',
   },
   ar: {
+    page: 'ص',
+    site: 'الموقع', menuWord: 'القائمة', contents: 'المحتويات', house: 'المميزة', book: 'احجز', scroll: 'مرّر', issue: 'عدد', chapter: 'فصل', min: 'د', orderWord: 'اطلب', hot: 'خرج للتو من الفرن', all: 'الكل', top: 'للأعلى', more: 'عرض', perUnit: 'للقطعة',
     nameShort: 'الاسم', addressShort: 'العنوان',
     searchProducts: 'ابحث عن منتج…', sort: 'ترتيب', sortFeatured: 'المختارات', sortPriceAsc: 'السعر: من الأقل', sortPriceDesc: 'السعر: من الأعلى', sortName: 'الاسم',
     onSale: 'عروض', inStock: 'متوفر', clearFilters: 'مسح الفلاتر', count: '{n} منتجات', seeAll: 'الكل', variants: '{n} خيارات',

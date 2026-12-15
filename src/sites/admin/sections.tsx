@@ -84,7 +84,7 @@ export function SectionEditor({ s, site, set, sections }: { s: SiteSection; site
               <Text label={t('Título principal')} value={s.title} onChange={(v) => set({ title: v })} maxLength={80} hint={tpl === 'futurist' ? t('La primera palabra va arriba y el resto abajo, con las palabras que rotan en el medio.') : undefined} />
               <Text label={t('Descripción')} value={s.subtitle} onChange={(v) => set({ subtitle: v })} multiline rows={3} />
               {tpl === 'futurist' && <Strings label={t('Palabras que rotan')} value={s.words ?? []} onChange={(v) => set({ words: v })} addLabel={t('Agregar palabra')} />}
-              {tpl === 'showcase' && <Strings label={t('Frases de la cinta debajo de la portada')} value={s.words ?? []} onChange={(v) => set({ words: v })} addLabel={t('Agregar frase')} />}
+              {(tpl === 'showcase' || tpl === 'pizza' || tpl === 'bakery') && <Strings label={t('Frases de la cinta debajo de la portada')} value={s.words ?? []} onChange={(v) => set({ words: v })} addLabel={t('Agregar frase')} />}
               {tpl === 'futurist' && <Strings label={t('Etiquetas que giran alrededor de la foto')} value={s.badges ?? []} onChange={(v) => set({ badges: v })} addLabel={t('Agregar etiqueta')} />}
             </Card>
             <Card title={t('Fotos y video')}>

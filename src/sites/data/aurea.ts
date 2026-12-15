@@ -37,7 +37,7 @@ export const aurea: SiteRecord = {
     footer: { showHours: true, text: 'Rituales de autor desde 2014.', links: [] },
     languages: { enabled: ['he', 'es', 'en', 'ru', 'fr', 'ar'], primary: 'es' },
     design: {},
-    catalog: { enabled: true, label: 'Ver productos', menuSlug: 'botanica' },
+    catalog: { enabled: true, label: 'Ver la carta', menuSlug: 'aurea' },
     seo: { title: 'Aurea · Spa & Estética en Tel Aviv', description: 'Rituales de spa, faciales de autor y medicina estética en Rothschild 88, Tel Aviv.' },
     sections: [
       {

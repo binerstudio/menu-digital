@@ -123,3 +123,11 @@
 }
 
 .st-quick .qa--bar { margin-top: 0; }
+
+/* Tienda combinada con su página (SOLE): letras de la página y su link de vuelta. */
+:root .theme.pm--store { --fd: var(--pd, var(--fd)); --fb: var(--pb, var(--fb)); font-family: var(--fb); }
+:root[lang='he'] .theme.pm--store { --fd: 'Rubik', sans-serif; --fb: 'Heebo', sans-serif; }
+.product.pm--store .product__name { font-family: var(--fd); letter-spacing: -.02em; }
+.st-back { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); font-size: 13px; font-weight: 600; color: var(--text); text-decoration: none; }
+.st-back:hover { border-color: var(--brand); color: var(--accent-text); }
+.st-brand__tools { display: flex; align-items: center; gap: 8px; }

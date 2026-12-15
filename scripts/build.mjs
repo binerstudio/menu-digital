@@ -4,6 +4,7 @@
 import * as esbuild from 'esbuild';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { existsSync } from 'node:fs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const dist = path.join(root, 'dist');
@@ -34,10 +35,13 @@ const options = {
     path.join(root, 'src/sites/templates/editorial/editorial.css'),
     path.join(root, 'src/sites/templates/showcase/showcase.css'),
     path.join(root, 'src/sites/templates/service/service.css'),
+    path.join(root, 'src/sites/templates/pizza/pizza.css'),
+    path.join(root, 'src/sites/templates/bakery/bakery.css'),
     path.join(root, 'src/sites/admin/admin.css'),
     // Estructuras de menú "Tienda" y "Delivery" (solo las descargan los menús que las usan).
     path.join(root, 'src/menus/store/store.css'),
     path.join(root, 'src/menus/express/express.css'),
+    ...['cinema', 'neon', 'magazine', 'salon', 'pizza', 'bakery'].map((n) => path.join(root, `src/menus/${n}/${n}.css`)).filter((f) => existsSync(f)),
     // Panel de RosenStudio y Business Dashboard.
     path.join(root, 'src/platform/panel/panel.css'),
     path.join(root, 'src/dashboard/dashboard.css'),
@@ -72,8 +76,9 @@ async function writeHtml(metafile) {
   // Hojas de estilo de las plantillas de páginas web, por nombre (cinematic, futurist, editorial).
   const siteCss = {};
   for (const [k, o] of entries) {
-    const m = o.entryPoint?.match(/src\/(?:sites\/(?:templates\/)?|platform\/|dashboard\/|menus\/)?([a-z]+)\/[a-z]+\.css$/);
-    if (m) siteCss[m[1]] = url(k);
+    const m = o.entryPoint?.match(/src\/(?:sites\/(?:templates\/)?|platform\/|dashboard\/|(menus)\/)?([a-z]+)\/[a-z]+\.css$/);
+    // Los menús llevan el prefijo "menu-": una página y su menú gemelo pueden llamarse igual (pizza, bakery).
+    if (m) siteCss[m[1] ? `menu-${m[2]}` : m[2]] = url(k);
   }
   // Trozos compartidos que el menú importa directamente: se precargan para no sumar demora.
   const preload = jsOut.imports

@@ -13,8 +13,18 @@ export const DISPLAY_DEFAULT_LOCALE: Locale = 'he';
 export type ThemeMode = 'light' | 'dark';
 /** Estilo tipográfico del menú. */
 export type TypeStyle = 'editorial' | 'modern' | 'bold';
-/** Estructura del menú: carta clásica, tienda/catálogo (buscador y filtros) o delivery (pedido por WhatsApp). */
-export type MenuLayout = 'classic' | 'store' | 'express';
+/** Estructura del menú: carta clásica, tienda/catálogo (buscador y filtros) o delivery (pedido por WhatsApp).
+ *  Las demás son los menús "gemelos" de cada plantilla de página (mismo estilo que su página). */
+export type MenuLayout = 'classic' | 'store' | 'express' | 'cinema' | 'neon' | 'magazine' | 'salon' | 'pizza' | 'bakery';
+/** Menús que van combinados con una página: colores y letras de la página. */
+export interface MenuPair {
+  /** Plantilla de la página (para sus tipografías). */
+  template: string;
+  bg: string;
+  ink: string;
+  /** Tipografía elegida en la página (id de la lista de esa plantilla). */
+  font?: string;
+}
 
 export interface ImageAsset {
   id: string;
@@ -145,6 +155,8 @@ export interface Branding {
   typeStyle: TypeStyle;
   /** Si falta: 'classic' (los menús existentes no cambian). */
   layout?: MenuLayout;
+  /** Solo en menús combinados con una página. */
+  pair?: MenuPair;
 }
 
 /** Horario de un día: null = cerrado. Formato "HH:MM". */

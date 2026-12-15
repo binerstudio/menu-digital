@@ -36,7 +36,7 @@ export const pulso: SiteRecord = {
     footer: { showHours: true, text: 'Primera clase sin costo.', links: [] },
     languages: { enabled: ['he', 'es', 'en', 'ru', 'fr', 'ar'], primary: 'es' },
     design: {},
-    catalog: { enabled: false, label: 'Ver tienda' },
+    catalog: { enabled: true, label: 'Ver el fuel bar', menuSlug: 'pulso' },
     seo: { title: 'Pulso · Performance Lab en Tel Aviv', description: 'Entrenamiento de fuerza, HIIT y movilidad medido con datos. Primera clase gratis.' },
     sections: [
       {

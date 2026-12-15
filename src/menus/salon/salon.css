@@ -1,0 +1,106 @@
+@import '../pair/base.css';
+
+/* ═══════════ Menú "Estudio" · gemelo de la página de turnos (Velvet) ═══════════
+   Letra condensada enorme, sello que gira, collage que flota, filas que se llenan de color
+   y un botón fijo para reservar. */
+:root .theme.pm--salon { --pad: clamp(18px, 5vw, 64px); --ease: cubic-bezier(.2, .8, .2, 1); --acc: var(--accent-text); }
+:root[lang='he'] .theme.pm--salon { --fd: 'Secular One', 'Rubik', sans-serif; --fb: 'Rubik', sans-serif; }
+.pm--salon ::selection { background: var(--brand); color: var(--on-brand); }
+.sl-wrap { max-width: 1180px; margin: 0 auto; padding: 0 var(--pad); }
+.sl-kicker { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--acc); }
+:root[lang='he'] .sl-kicker { letter-spacing: .06em; font-size: 14px; }
+
+.pm--salon [data-r] { opacity: 0; transform: translateX(-28px); transition: opacity .7s var(--ease) calc(var(--i, 0) * 60ms), transform .9s var(--ease) calc(var(--i, 0) * 60ms); }
+[dir='rtl'] .pm--salon [data-r] { transform: translateX(28px); }
+.pm--salon [data-r].in { opacity: 1; transform: none; }
+
+/* Barra */
+.sl-top { position: sticky; top: 0; z-index: 60; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 10px var(--pad); background: color-mix(in srgb, var(--bg) 84%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.sl-top > :last-child { justify-self: end; }
+.sl-back { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-weight: 600; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+.sl-back:hover { color: var(--acc); }
+.sl-top__name { font-family: var(--fd); font-size: 22px; letter-spacing: .08em; text-transform: uppercase; }
+.pm--salon .lang__btn { background: transparent; border-color: var(--line-strong); }
+
+/* Portada */
+.sl-hero { max-width: 1180px; margin: 0 auto; padding: 46px var(--pad) 20px; display: grid; gap: 34px; align-items: center; }
+@media (min-width: 900px) { .sl-hero { grid-template-columns: 1.1fr 1fr; padding-top: 80px; } }
+.sl-hero__text { display: grid; gap: 18px; justify-items: start; }
+.sl-hero__name { position: relative; margin: 0; font-family: var(--fd); font-weight: 400; font-size: clamp(70px, 21vw, 200px); line-height: .82; max-width: 100%; letter-spacing: .01em; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1.5px var(--text); }
+.sl-hero__name::after { content: attr(data-text); position: absolute; inset: 0; color: var(--brand); -webkit-text-stroke: 0; clip-path: inset(100% 0 0 0); animation: sl-fill 1.6s var(--ease) .3s forwards; }
+@keyframes sl-fill { to { clip-path: inset(0 0 0 0); } }
+.sl-hero__tag { margin: 0; max-width: 36ch; font-size: 17px; line-height: 1.6; color: var(--muted); }
+.pm--salon .open-badge { margin: 0; background: var(--surface); border-color: var(--line-strong); }
+
+.sl-collage { position: relative; height: clamp(320px, 88vw, 520px); }
+.sl-collage__p { position: absolute; overflow: hidden; border-radius: 999px 999px 18px 18px; background: var(--surface); box-shadow: var(--shadow); }
+.sl-collage__p img { width: 100%; height: 100%; object-fit: cover; }
+.sl-collage__p--0 { inset-inline-start: 0; top: 4%; width: 54%; height: 84%; transform: translateY(calc(var(--sy, 0) * -.06px)); animation: sl-float 7s ease-in-out infinite alternate; }
+.sl-collage__p--1 { inset-inline-end: 0; top: 0; width: 40%; height: 46%; border-radius: 18px; transform: translateY(calc(var(--sy, 0) * .05px)); animation: sl-float 6s ease-in-out -2s infinite alternate; }
+.sl-collage__p--2 { inset-inline-end: 6%; bottom: 0; width: 36%; height: 42%; border-radius: 50%; transform: translateY(calc(var(--sy, 0) * -.1px)); animation: sl-float 8s ease-in-out -4s infinite alternate; }
+@keyframes sl-float { to { translate: 0 -12px; } }
+.sl-seal { position: absolute; inset-inline-start: 42%; bottom: 6%; width: 124px; height: 124px; padding: 8px; border-radius: 50%; background: var(--brand); color: var(--on-brand); animation: sl-spin 14s linear infinite; box-shadow: 0 16px 40px -14px var(--brand); }
+.sl-seal text { direction: ltr; unicode-bidi: plaintext; font-family: var(--fd); font-size: 17px; letter-spacing: 3px; fill: currentColor; }
+@keyframes sl-spin { to { rotate: 360deg; } }
+
+.sl-note { max-width: 1180px; margin: 20px auto 0; padding: 14px var(--pad); font-family: var(--fd); font-size: 20px; letter-spacing: .03em; color: var(--acc); }
+.sl-quick { display: grid; gap: 12px; margin-top: 24px; }
+.pm--salon .qa--bar { background: var(--surface); border-color: var(--line); }
+
+/* Tablero: categorías al costado en pantallas grandes */
+.sl-board { display: grid; gap: 0; margin-top: 50px; }
+@media (min-width: 900px) { .sl-board { grid-template-columns: 240px 1fr; gap: 50px; align-items: start; } }
+.sl-cats { position: sticky; top: 61px; z-index: 40; display: flex; gap: 6px; overflow-x: auto; padding: 10px 0; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); scrollbar-width: none; }
+.sl-cats::-webkit-scrollbar { display: none; }
+@media (min-width: 900px) { .sl-cats { top: 90px; flex-direction: column; margin: 0; padding: 0; background: none; backdrop-filter: none; } }
+.sl-cats button { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; cursor: pointer; font-family: var(--fd); font-size: 17px; letter-spacing: .04em; text-transform: uppercase; transition: background .35s, color .35s, border-color .35s; }
+.sl-cats button small { font-family: var(--fb); font-size: 11px; opacity: .6; }
+.sl-cats button.is-on { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+@media (min-width: 900px) { .sl-cats button { border-radius: 12px; min-height: 52px; } }
+
+.sl-sec { padding-top: 34px; scroll-margin-top: 130px; }
+.sl-sec__title { margin: 0 0 10px; font-family: var(--fd); font-weight: 400; font-size: clamp(40px, 10vw, 76px); line-height: .95; letter-spacing: .01em; text-transform: uppercase; color: var(--acc); }
+.sl-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
+.sl-row { position: relative; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line-strong); isolation: isolate; }
+.sl-row::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--brand); transform: scaleY(0); transform-origin: bottom; transition: transform .45s var(--ease); }
+.sl-row:hover::before { transform: scaleY(1); }
+.sl-row:hover, .sl-row:hover .sl-row__desc, .sl-row:hover .price__now, .sl-row:hover .sl-row__mins { color: var(--on-brand); }
+.sl-row__main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 18px 6px; }
+.sl-row__img { flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; background: var(--surface); }
+.sl-row__img img { width: 100%; height: 100%; object-fit: cover; }
+.sl-row__body { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.sl-row__name { font-family: var(--fd); font-size: clamp(22px, 5.4vw, 30px); line-height: 1; letter-spacing: .02em; text-transform: uppercase; }
+.sl-row__desc { font-size: 13.5px; line-height: 1.45; color: var(--muted); transition: color .3s; }
+.sl-row__mins { flex: none; padding: 4px 10px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: color .3s; }
+.sl-row__price { flex: none; }
+.pm--salon .price__now { font-family: var(--fd); font-size: 24px; font-weight: 400; letter-spacing: .02em; transition: color .3s; }
+.pm .sl-row__book { flex: none; margin-inline-end: 6px; padding: 9px 14px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; transition: transform .3s var(--ease); }
+.sl-row__book:hover { transform: scale(1.06); }
+.sl-row.is-out { opacity: .5; }
+@media (max-width: 560px) {
+  .sl-row { display: block; }
+  .sl-row__main { display: grid; grid-template-columns: 56px 1fr; gap: 10px 14px; align-items: center; padding: 16px 4px; }
+  .sl-row__img { grid-row: span 2; align-self: start; }
+  .sl-row__body, .sl-row__mins, .sl-row__price { grid-column: 2; }
+  .sl-row__main:not(:has(.sl-row__img)) { grid-template-columns: 1fr; }
+  .sl-row__main:not(:has(.sl-row__img)) > * { grid-column: 1; }
+  .sl-row__mins { grid-row: 2; justify-self: start; }
+  .sl-row__price { grid-row: 2; justify-self: start; }
+  .sl-row__main:has(.sl-row__mins) .sl-row__price { margin-inline-start: 78px; }
+  .sl-row__main:not(:has(.sl-row__img)) .sl-row__mins, .sl-row__main:not(:has(.sl-row__img)) .sl-row__price { grid-row: 2; }
+  .pm .sl-row__book { position: absolute; inset-inline-end: 4px; bottom: 16px; }
+}
+
+/* Botón fijo para reservar */
+.pm .sl-dock { position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); inset-inline-end: 16px; z-index: 55; display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 24px; border-radius: 999px; background: var(--brand); color: var(--on-brand); font-family: var(--fd); font-size: 20px; letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 18px 40px -12px var(--brand); animation: sl-pop .7s var(--ease) 1.4s both; }
+.sl-dock i { font-style: normal; transition: transform .3s; }
+[dir='rtl'] .sl-dock i { transform: scaleX(-1); }
+.sl-dock:hover i { transform: translateX(4px); }
+@keyframes sl-pop { from { opacity: 0; transform: translateY(30px) scale(.8); } }
+
+.sl-after { margin-top: 80px; padding-bottom: 60px; }
+
+/* Página del producto en este estilo */
+.product.pm--salon .product__name { text-transform: uppercase; letter-spacing: .02em; font-weight: 400; line-height: .95; font-size: clamp(44px, 12vw, 80px); }
+.product.pm--salon .price__now { font-family: var(--fd); font-weight: 400; color: var(--accent-text); }
+.product.pm--salon .btn--primary { border-radius: 999px; text-transform: uppercase; letter-spacing: .06em; }

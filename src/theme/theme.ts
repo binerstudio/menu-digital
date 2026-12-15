@@ -7,7 +7,14 @@ import { getPalette } from './palettes';
  * Toda la interfaz pública usa estas variables: cambiar paleta, colores,
  * modo o estilo tipográfico no requiere tocar código.
  */
-export function themeVars(b: Pick<Branding, 'primaryColor' | 'secondaryColor' | 'mode' | 'paletteId'>): CSSProperties {
+/** Claro u oscuro: en los menús combinados lo decide el color de fondo de la página. */
+export function modeOf(b: Pick<Branding, 'mode' | 'pair'>): 'light' | 'dark' {
+  if (b.pair && /^#[0-9a-f]{6}$/i.test(b.pair.bg)) return luminance(b.pair.bg) < 0.3 ? 'dark' : 'light';
+  return b.mode;
+}
+
+export function themeVars(b: Pick<Branding, 'primaryColor' | 'secondaryColor' | 'mode' | 'paletteId' | 'pair'>): CSSProperties {
+  if (b.pair) return pairVars(b);
   const dark = b.mode === 'dark';
   const pal = getPalette(b.paletteId);
   const t = dark ? pal.dark : pal.light;
@@ -32,6 +39,41 @@ export function themeVars(b: Pick<Branding, 'primaryColor' | 'secondaryColor' | 
     '--tint': mix(t.bg, primary, dark ? 0.12 : 0.08),
     '--tint-2': mix(t.bg, secondary, dark ? 0.14 : 0.1),
     '--shadow': dark ? '0 18px 40px -12px rgba(0,0,0,.6)' : '0 18px 40px -16px rgba(40,26,14,.28)',
+  };
+  return vars as CSSProperties;
+}
+
+/** Variables del menú a partir de los colores de su página (fondo, texto, principal, secundario). */
+function pairVars(b: Pick<Branding, 'primaryColor' | 'secondaryColor' | 'pair' | 'mode'>): CSSProperties {
+  const bg = safeHex(b.pair!.bg, '#111111');
+  const ink = safeHex(b.pair!.ink, '#F4F1EC');
+  const dark = modeOf(b) === 'dark';
+  const primary = safeHex(b.primaryColor, '#C9A979');
+  const secondary = safeHex(b.secondaryColor, primary);
+  const surface = dark ? mix(bg, '#FFFFFF', 0.05) : mix(bg, '#FFFFFF', 0.6);
+  const vars: Record<string, string> = {
+    '--brand': primary,
+    '--brand-2': secondary,
+    '--on-brand': readableOn(primary),
+    '--on-brand-2': readableOn(secondary),
+    '--bg': bg,
+    '--surface': surface,
+    '--surface-2': dark ? mix(bg, '#FFFFFF', 0.09) : mix(bg, ink, 0.05),
+    '--text': ink,
+    '--muted': alpha(ink, dark ? 0.64 : 0.62),
+    '--faint': alpha(ink, dark ? 0.42 : 0.4),
+    '--line': alpha(ink, dark ? 0.13 : 0.12),
+    '--line-strong': alpha(ink, dark ? 0.24 : 0.22),
+    '--accent-text': readableAccent(primary, bg),
+    '--accent-2-text': readableAccent(secondary, bg),
+    '--tint': mix(bg, primary, dark ? 0.14 : 0.1),
+    '--tint-2': mix(bg, secondary, dark ? 0.16 : 0.1),
+    '--shadow': dark ? '0 24px 50px -18px rgba(0,0,0,.7)' : '0 22px 44px -20px rgba(30,20,10,.3)',
+    // Los colores de la página, tal cual, para las hojas de estilo de cada menú combinado.
+    '--p-bg': bg,
+    '--p-ink': ink,
+    '--p-1': primary,
+    '--p-2': secondary,
   };
   return vars as CSSProperties;
 }

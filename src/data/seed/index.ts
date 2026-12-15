@@ -11,6 +11,11 @@ import { ember } from './ember';
 import { botanica } from './botanica';
 import { sole } from './sole';
 import { chispa } from './chispa';
+import { aurea } from './aurea';
+import { pulso } from './pulso';
+import { barro } from './barro';
+import { velvet } from './velvet';
+import { dulce } from './dulce';
 
 export interface SeedBusiness {
   business: Business;
@@ -21,4 +26,4 @@ export interface SeedBusiness {
 /** Contraseña pública de demostración (se muestra en pantalla). No es un secreto. */
 export const DEMO_PASSWORD = 'demo1234';
 
-export const SEED_BUSINESSES: SeedBusiness[] = [cafeLuna, ember, botanica, sole, chispa];
+export const SEED_BUSINESSES: SeedBusiness[] = [cafeLuna, ember, botanica, sole, chispa, aurea, pulso, barro, velvet, dulce];

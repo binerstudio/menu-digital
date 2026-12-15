@@ -3,7 +3,7 @@ import type { MenuContent } from '@/domain/types';
 import { Link, navigate } from '@/app/router';
 import type { SiteContent } from '@/sites/types';
 import { platform, type ClientRow, type ClientStatus, type PaymentRow } from '../service';
-import { MENU_MASTERS, SITE_MASTERS, loadMenuMaster, loadSiteMaster, menuCopy, menuThumb, siteCopy, siteThumb, slugify, type MasterInfo } from '../masters';
+import { MENU_MASTERS, SITE_MASTERS, loadMenuMaster, loadSiteMaster, menuChoices, menuCopy, menuThumb, siteCopy, siteThumb, slugify, type MasterInfo } from '../masters';
 import { Card, StatusBadge, errorText, masterName, monthLabel, owes, paidMonths, thisMonth } from './ui';
 
 /* ───────── Lista de clientes ───────── */
@@ -108,7 +108,7 @@ export function NewClientPage() {
   const [ownerPhone, setOwnerPhone] = useState('');
   const [ownerEmail, setOwnerEmail] = useState('');
   const [siteMaster, setSiteMaster] = useState<string | null>('aurea');
-  const [menuMaster, setMenuMaster] = useState<string | null>('cafe-luna');
+  const [menuMaster, setMenuMaster] = useState<string | null>('aurea');
   const [price, setPrice] = useState(480);
   const [start, setStart] = useState(new Date().toISOString().slice(0, 10));
   const [notes, setNotes] = useState('');
@@ -125,6 +125,14 @@ export function NewClientPage() {
   useEffect(() => {
     if (!slugTouched) setSlug(slugify(name));
   }, [name, slugTouched]);
+
+  // Al elegir una página, su menú gemelo queda elegido (se puede cambiar o quitar).
+  function pickSite(v: string | null) {
+    const prevTwin = SITE_MASTERS.find((m) => m.slug === siteMaster)?.pair;
+    const twin = SITE_MASTERS.find((m) => m.slug === v)?.pair ?? null;
+    setSiteMaster(v);
+    if (!menuMaster || menuMaster === prevTwin) setMenuMaster(twin);
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -151,7 +159,7 @@ export function NewClientPage() {
         siteMaster,
         siteContent: siteSrc ? siteCopy(siteSrc, name.trim(), owner, menuMaster ? s : null) : null,
         menuMaster,
-        menuContent: menuSrc ? menuCopy(menuSrc, name.trim(), owner) : null,
+        menuContent: menuSrc ? menuCopy(menuSrc, name.trim(), owner, siteSrc) : null,
         priceIls: price,
         start,
         notes,
@@ -204,11 +212,14 @@ export function NewClientPage() {
       </Card>
 
       <Card title="3 · Página web">
-        <MasterPicker list={SITE_MASTERS} value={siteMaster} onChange={setSiteMaster} thumb={(slug) => siteThumb(sites[slug] ?? null)} noneLabel="Sin página web" />
+        <MasterPicker list={SITE_MASTERS} value={siteMaster} onChange={pickSite} thumb={(slug) => siteThumb(sites[slug] ?? null)} noneLabel="Sin página web" />
       </Card>
 
       <Card title="4 · Menú o catálogo">
-        <MasterPicker list={MENU_MASTERS} value={menuMaster} onChange={setMenuMaster} thumb={(slug) => menuThumb(menus[slug] ?? null)} noneLabel="Sin menú" />
+        {siteMaster && menuMaster === SITE_MASTERS.find((m) => m.slug === siteMaster)?.pair && (
+          <p className="rs-pairnote">✓ Viene combinado con la página: mismos colores y letras. Si cambiás los colores, te pregunta si van para los dos.</p>
+        )}
+        <MasterPicker list={menuChoices(siteMaster)} value={menuMaster} onChange={setMenuMaster} thumb={(slug) => menuThumb(menus[slug] ?? null)} noneLabel="Sin menú" />
       </Card>
 
       <Card title="5 · Plan">

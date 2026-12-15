@@ -1,0 +1,18 @@
+/* ═══════════ Base de los menús combinados con una página ═══════════
+   Letras de la página (--pd títulos, --pb texto) y sus colores (themeVars con "pair").
+   Cada menú (cinema, neon, magazine, salon, pizza, bakery) la importa y suma lo suyo. */
+:root .theme.pm { --fd: var(--pd, var(--fd)); --fb: var(--pb, var(--fb)); --fd-scale: 1; --fd-track: 0; --ease: cubic-bezier(.19, 1, .22, 1); font-family: var(--fb); background: var(--bg); color: var(--text); overflow-x: clip; }
+.pm *, .pm *::before, .pm *::after { box-sizing: border-box; }
+.pm a { color: inherit; text-decoration: none; }
+.pm button { font: inherit; color: inherit; }
+.pm .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pm :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+/* Árabe y hebreo: sin espaciado entre letras (en árabe se rompería la escritura). */
+:root[lang='ar'] .pm *, :root[lang='he'] .pm .pm-track { letter-spacing: 0 !important; }
+:root[lang='ar'] .pm { --fd: 'Amiri', serif; --fb: 'IBM Plex Sans Arabic', 'Heebo', sans-serif; }
+/* Página del producto: mismas letras y colores que su menú. */
+.theme.product.pm .product__name { font-family: var(--fd); }
+@media (prefers-reduced-motion: reduce) {
+  .pm *, .pm *::before, .pm *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .pm [data-r] { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }
+}

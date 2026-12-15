@@ -15,6 +15,7 @@ export const sole: SeedBusiness = {
       logo: { id: 'sole_logo', url: '/demo/sole-logo.svg' },
       cover: { id: 'sole_cover', url: unsplash(100, 1800) },
       paletteId: 'mar', primaryColor: '#2E5BFF', secondaryColor: '#111318', mode: 'light', typeStyle: 'modern', layout: 'store',
+      pair: { template: 'showcase', bg: '#F6F7FB', ink: '#111318', font: 'jakarta' },
     },
     languages: { enabled: [...LOCALES], primary: 'he' },
     info: {

@@ -44,6 +44,18 @@ export const SITE_PRESETS: Record<SiteTemplateId, SitePreset[]> = {
     { id: 'rojo', name: 'Barbería roja', colors: { primary: '#E0403A', secondary: '#F2EEE8', background: '#121212', text: '#F4F1EC' }, design: { font: 'oswald', buttons: 'square', radius: 'square' } },
     { id: 'hielo', name: 'Azul hielo', colors: { primary: '#7FC8F8', secondary: '#2B4A66', background: '#0C1117', text: '#EAF2F8' }, design: { font: 'anton', buttons: 'rounded', radius: 'soft' } },
   ],
+  pizza: [
+    { id: 'chispa', name: 'Tomate y queso', colors: { primary: '#E63A1F', secondary: '#FFC83D', background: '#FFF6E9', text: '#1C1410' }, design: { font: 'bricolage', buttons: 'pill', radius: 'round' } },
+    { id: 'verde', name: 'Albahaca', colors: { primary: '#1F8A4C', secondary: '#FFD23F', background: '#FBF7EC', text: '#13201A' }, design: { font: 'titan', buttons: 'pill', radius: 'round' } },
+    { id: 'noche', name: 'Burger nocturna', colors: { primary: '#FF5A1F', secondary: '#FFD23F', background: '#FFF1DE', text: '#16110E' }, design: { font: 'bowlby', buttons: 'rounded', radius: 'soft' } },
+    { id: 'azul', name: 'Diner azul', colors: { primary: '#2F5BEA', secondary: '#FF8FB1', background: '#F4F6FF', text: '#121633' }, design: { font: 'bricolage', buttons: 'pill', radius: 'round' } },
+  ],
+  bakery: [
+    { id: 'frambuesa', name: 'Frambuesa y cacao', colors: { primary: '#D9738B', secondary: '#6B3F2A', background: '#FFF7F1', text: '#3A2418' }, design: { font: 'yeseva', buttons: 'pill', radius: 'round' } },
+    { id: 'pistacho', name: 'Pistacho', colors: { primary: '#7FA65A', secondary: '#4E3B2C', background: '#F8F6EC', text: '#2C2418' }, design: { font: 'playfair', buttons: 'pill', radius: 'round' } },
+    { id: 'lavanda', name: 'Lavanda', colors: { primary: '#9C7BD4', secondary: '#3F3356', background: '#FAF6FF', text: '#2A2238' }, design: { font: 'caprasimo', buttons: 'pill', radius: 'round' } },
+    { id: 'caramelo', name: 'Caramelo', colors: { primary: '#D98C3D', secondary: '#5A3A22', background: '#FFF8EE', text: '#33220F' }, design: { font: 'playfair', buttons: 'rounded', radius: 'soft' } },
+  ],
 };
 
 export function presetsFor(c: SiteContent): SitePreset[] {

@@ -50,7 +50,9 @@ function createAuth(): AuthService {
         [
           ...SEED_BUSINESSES.map((s) => ({ email: s.demoOwnerEmail, businessId: s.business.id })),
           // Solo en modo demostración: dueños de prueba de las páginas web (nunca en producción).
-          ...['aurea', 'pulso', 'barro', 'sole', 'velvet'].map((s) => ({ email: `${s}@demo.rosenstudio`, businessId: `biz_${s}` })),
+          ...['aurea', 'pulso', 'barro', 'sole', 'velvet', 'chispa', 'dulce']
+            .filter((s) => !SEED_BUSINESSES.some((b) => b.demoOwnerEmail === `${s}@demo.rosenstudio`))
+            .map((s) => ({ email: `${s}@demo.rosenstudio`, businessId: `biz_${s}` })),
           // Solo en modo demostración: administrador de prueba del panel de RosenStudio.
           { email: 'admin@demo.rosenstudio', businessId: 'biz_luna' },
         ],

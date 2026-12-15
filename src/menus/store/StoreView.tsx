@@ -8,7 +8,7 @@ import type { Business, Locale, MenuContent, Product } from '@/domain/types';
 import { Link, useBase } from '@/app/router';
 import { TAG_LABELS, useLocale } from '@/i18n';
 import { SmartImage } from '@/ui/SmartImage';
-import { IconMegaphone, IconSearch, IconSliders, IconX } from '@/ui/icons';
+import { IconBack, IconMegaphone, IconSearch, IconSliders, IconX } from '@/ui/icons';
 import { ActionButtons } from '@/features/actions/ActionUI';
 import { homeActions } from '@/features/actions/templates';
 import { LanguageSwitcher } from '@/features/menu/LanguageSwitcher';
@@ -17,7 +17,8 @@ import { LocationReviews } from '@/features/menu/LocationReviews';
 import { MenuFooter } from '@/features/menu/MenuPage';
 import { Price, discountPercent } from '@/features/menu/bits';
 import type { MenuSection } from '@/features/menu/usePublicMenu';
-import { themeVars } from '@/theme/theme';
+import { modeOf } from '@/theme/theme';
+import { siteHref, usePairStyle } from '../pair/kit';
 import { useLT } from '../text';
 
 type Sort = 'featured' | 'priceAsc' | 'priceDesc' | 'name';
@@ -27,11 +28,12 @@ const PER_SECTION = 8;
 const fold = (s: string) => s.toLocaleLowerCase().normalize('NFD').replace(/[̀-֑ͯ-ׇ]/g, '');
 const minPrice = (p: Product) => (p.options?.length ? Math.min(...p.options.map((o) => o.priceAgorot)) : p.priceAgorot);
 
-export default function StoreView({ menu, sections, locales }: Props) {
+export default function StoreView({ menu, sections, locales, business }: Props) {
   const { locale } = useLocale();
   const lt = useLT();
   const { branding, info } = menu;
   const hours = useHoursSheet();
+  const pairStyle = usePairStyle(branding, locale);
   const [query, setQuery] = useState('');
   const q = useDeferredValue(query);
   const [cat, setCat] = useState('all');
@@ -91,7 +93,7 @@ export default function StoreView({ menu, sections, locales }: Props) {
   }, [cat]);
 
   return (
-    <div className="theme menu st" style={themeVars(branding)} data-mode={branding.mode} data-type={branding.typeStyle}>
+    <div className={`theme menu st${branding.pair ? ' pm pm--store' : ''}`} style={pairStyle} data-mode={modeOf(branding)} data-type={branding.typeStyle}>
       {info.announcement && (
         <div className="st-strip" aria-label={info.announcement}>
           <div className="st-strip__track" aria-hidden>
@@ -108,7 +110,12 @@ export default function StoreView({ menu, sections, locales }: Props) {
             {branding.logo && <SmartImage src={branding.logo.url} alt="" className="st-brand__logo" eager />}
             <strong>{branding.name}</strong>
           </div>
-          <LanguageSwitcher locales={locales} />
+          <div className="st-brand__tools">
+            {branding.pair && (
+              <a className="st-back" href={siteHref(business)}><IconBack size={14} className="flip-rtl" />{lt('site')}</a>
+            )}
+            <LanguageSwitcher locales={locales} />
+          </div>
         </div>
       </header>
 

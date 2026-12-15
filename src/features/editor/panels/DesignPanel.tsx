@@ -1,6 +1,9 @@
 import type { Branding, MenuLayout, TypeStyle } from '@/domain/types';
 import { useT } from '@/features/editor/i18n';
-import { themeVars } from '@/theme/theme';
+import { modeOf, themeVars } from '@/theme/theme';
+import { FONT_PAIRS } from '@/sites/registry';
+import type { SiteTemplateId } from '@/sites/types';
+import { MenuPairAsk } from '@/features/pair/PairAsk';
 import { PALETTES, getPalette } from '@/theme/palettes';
 import { SmartImage } from '@/ui/SmartImage';
 import { IconImage } from '@/ui/icons';
@@ -70,7 +73,7 @@ export function DesignPanel() {
         </div>
       </div>
 
-      <div className="preview theme" style={themeVars(b)} data-mode={b.mode} data-type={b.typeStyle} aria-label={t("Vista previa")}>
+      <div className="preview theme" style={themeVars(b)} data-mode={modeOf(b)} data-type={b.typeStyle} aria-label={t("Vista previa")}>
         <div className={`preview__hero${b.cover ? ' has-cover' : ''}`}>
           {b.cover && <SmartImage src={b.cover.url} alt="" className="preview__cover" />}
           <div className="preview__content">
@@ -94,6 +97,21 @@ export function DesignPanel() {
       </div>
 
       <div className="form">
+        {b.pair ? (
+          <div className="ed-card">
+            <h3 className="ed-card__title">{t("Menú combinado con tu página")}</h3>
+            <p className="ed-muted">{t("Tiene los mismos colores y letras que tu página web, con su propio movimiento. Los productos, fotos y traducciones se editan igual que siempre.")}</p>
+            <button
+              type="button"
+              className="ed-btn ed-btn--ghost ed-btn--sm"
+              onClick={() => {
+                if (confirm(t('¿Separar el menú de la página? Vas a poder elegir otra estructura y otra paleta. Los productos no cambian.'))) set({ layout: 'classic', pair: undefined, paletteId: 'lino' });
+              }}
+            >
+              {t("Separar de la página y elegir otra estructura")}
+            </button>
+          </div>
+        ) : (
         <div className="ed-card">
           <h3 className="ed-card__title">{t("Estructura del menú")}</h3>
           <p className="ed-muted">{t("Cambia cómo se recorre el menú. Los productos, fotos y traducciones son los mismos.")}</p>
@@ -113,6 +131,7 @@ export function DesignPanel() {
             <p className="note note--warn">{t("Para recibir pedidos, cargá el número de WhatsApp en la pestaña “Local”.")}</p>
           )}
         </div>
+        )}
 
         <div className="ed-card">
           <h3 className="ed-card__title">{t("Identidad")}</h3>
@@ -148,6 +167,7 @@ export function DesignPanel() {
           </div>
         </div>
 
+        {b.pair ? <PairColorsCard /> : (
         <div className="ed-card">
           <h3 className="ed-card__title">{t("Paleta")}</h3>
           <div className="palettes">
@@ -188,7 +208,9 @@ export function DesignPanel() {
             {t("Restaurar colores de la paleta")}
           </button>
         </div>
+        )}
 
+        {!b.pair && (
         <div className="ed-card">
           <h3 className="ed-card__title">{t("Tipografía")}</h3>
           <div className="type-styles">
@@ -201,8 +223,44 @@ export function DesignPanel() {
             ))}
           </div>
         </div>
+        )}
       </div>
     </section>
+  );
+}
+
+/** Colores del menú combinado: los mismos cuatro de la página, y sus letras. */
+function PairColorsCard() {
+  const t = useT();
+  const { draft, update, business } = useEditor();
+  const b = draft.branding;
+  const pair = b.pair!;
+  const set = (patch: Partial<Branding>) => update((d) => ({ ...d, branding: { ...d.branding, ...patch } }));
+  const setPair = (patch: Partial<NonNullable<Branding['pair']>>) => update((d) => ({ ...d, branding: { ...d.branding, pair: { ...d.branding.pair!, ...patch } } }));
+  const fonts = FONT_PAIRS[pair.template as SiteTemplateId] ?? [];
+  return (
+    <div className="ed-card">
+      <h3 className="ed-card__title">{t("Colores (los mismos de tu página)")}</h3>
+      <MenuPairAsk
+        menu={draft}
+        businessId={business.id}
+        slug={business.slug}
+        t={t}
+        revert={(c) => update((d) => ({ ...d, branding: { ...d.branding, primaryColor: c.primary, secondaryColor: c.secondary, pair: { ...d.branding.pair!, bg: c.background, ink: c.text, font: c.font ?? d.branding.pair!.font } } }))}
+      />
+      <ColorField label={t("Color principal")} value={b.primaryColor} onChange={(v) => set({ primaryColor: v })} />
+      <ColorField label={t("Color secundario")} value={b.secondaryColor} onChange={(v) => set({ secondaryColor: v })} />
+      <ColorField label={t("Fondo")} value={pair.bg} onChange={(v) => setPair({ bg: v })} />
+      <ColorField label={t("Texto")} value={pair.ink} onChange={(v) => setPair({ ink: v })} />
+      {fonts.length > 1 && (
+        <label className="field">
+          <span>{t("Tipografía")}</span>
+          <select value={pair.font ?? fonts[0].id} onChange={(e) => setPair({ font: e.target.value })}>
+            {fonts.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+          </select>
+        </label>
+      )}
+    </div>
   );
 }
 

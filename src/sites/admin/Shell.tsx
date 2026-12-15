@@ -19,6 +19,7 @@ import { siteLanguages, siteDefaultLocale, type SiteSection, type SiteSectionTyp
 import { useSiteEditor } from './store';
 import { siteBase } from '../hostBase';
 import { useAT } from './i18n';
+import { SitePairAsk } from '@/features/pair/PairAsk';
 import { ActionsCards, ColorsCard, PresetsCard, ContactPanel, DesignPanel, FooterPanel, IdentityCards, LanguagesCard, TranslationsCards, sectionOptions } from './panels';
 import { SECTION_HELP, SECTION_ICON, SECTION_NAME, SectionEditor, newSection } from './sections';
 import { Card, Text, Toggle } from './ui';
@@ -375,6 +376,13 @@ function DesignTab() {
         </div>
       </div>
       <div className="sa-form">
+        <SitePairAsk c={st.draft} businessId={st.record.businessId} t={t} revert={(cols) => st.update((d) => {
+          d.brand.colors.primary = cols.primary;
+          d.brand.colors.secondary = cols.secondary;
+          d.brand.colors.background = cols.background;
+          d.brand.colors.text = cols.text;
+          if (cols.font) d.design = { ...(d.design ?? {}), font: cols.font };
+        })} />
         <PresetsCard c={st.draft} up={st.update} />
         <ColorsCard c={st.draft} up={st.update} />
         <DesignPanel c={st.draft} up={st.update} />

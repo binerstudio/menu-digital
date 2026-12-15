@@ -5,7 +5,7 @@ import { unsplash } from './images';
 
 const im = (...n: number[]) => imgs('chispa', ...n);
 
-/** Demo de la estructura "Delivery": pizzería y comida rápida con pedido por WhatsApp. Escrito en hebreo (el resto lo traduce la IA). */
+/** Menú gemelo de la página Chispa (plantilla Pizzería): pedido por WhatsApp con carrito. Escrito en hebreo (el resto lo traduce la IA). */
 export const chispa: SeedBusiness = {
   demoOwnerEmail: 'chispa@demo.menu',
   business: { id: 'biz_chispa', slug: 'chispa', domains: [], sourceLocale: 'he', defaultLocale: 'he', enabledLocales: [...LOCALES] },
@@ -14,7 +14,8 @@ export const chispa: SeedBusiness = {
       name: 'CHISPA',
       logo: { id: 'chispa_logo', url: '/demo/chispa-logo.svg' },
       cover: { id: 'chispa_cover', url: unsplash(36, 1800) },
-      paletteId: 'brasa', primaryColor: '#E63322', secondaryColor: '#FFC531', mode: 'light', typeStyle: 'bold', layout: 'express',
+      paletteId: 'brasa', primaryColor: '#E63A1F', secondaryColor: '#FFC83D', mode: 'light', typeStyle: 'bold', layout: 'pizza',
+      pair: { template: 'pizza', bg: '#FFF6E9', ink: '#1C1410' },
     },
     languages: { enabled: [...LOCALES], primary: 'he' },
     info: {
@@ -29,7 +30,7 @@ export const chispa: SeedBusiness = {
         { open: '11:00', close: '23:30' }, { open: '11:00', close: '01:00' }, { open: '10:00', close: '15:00' }, { open: '19:30', close: '01:00' },
       ],
     },
-    // El pedido se arma con el carrito de la estructura Delivery; no hacen falta botones de acción.
+    // El pedido se arma con el carrito; no hacen falta botones de acción.
     actions: demoActions({}),
     categories: [
       cat1('x_pizza', 'פיצות', 0),

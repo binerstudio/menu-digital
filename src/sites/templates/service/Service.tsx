@@ -36,6 +36,15 @@ export default function Service({ site }: TemplateProps) {
   useScrollProgress(root);
   const bookingId = findSection(site, 'contact')?.id;
 
+  // Desde el menú combinado: ?book=<nombre del servicio> abre el turno con ese servicio elegido.
+  useEffect(() => {
+    const want = new URLSearchParams(location.search).get('book');
+    if (!want || !bookingId) return;
+    if (want !== '*') setPick((x) => ({ service: want, n: x.n + 1 }));
+    const id = setTimeout(() => scrollToId(bookingId, 70, true), 700);
+    return () => clearTimeout(id);
+  }, [bookingId]);
+
   useEffect(() => {
     document.body.style.overflow = menu ? 'hidden' : '';
     return () => {

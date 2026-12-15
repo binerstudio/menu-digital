@@ -7,3 +7,6 @@ const IDS = `1509042239860-f550ce710b93 1541167760496-1628856ab772 1495474472287
 export function unsplash(n: number, w = 1000) {
   return `https://images.unsplash.com/photo-${IDS[n]}?auto=format&fit=crop&w=${w}&q=72`;
 }
+
+/** Código de la foto n (para las páginas web, que arman su propio tamaño). */
+export const photoId = (n: number) => IDS[n];

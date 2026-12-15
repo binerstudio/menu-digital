@@ -91,6 +91,8 @@ const EFFECTS: Record<SiteContent['template'], { key: keyof NonNullable<SiteDesi
   editorial: [{ key: 'tones', label: 'El fondo cambia de color entre capítulos' }],
   showcase: [{ key: 'marquee', label: 'Cinta en movimiento debajo de la portada' }],
   service: [],
+  pizza: [{ key: 'marquee', label: 'Cinta en movimiento debajo de la portada' }],
+  bakery: [{ key: 'marquee', label: 'Cinta en movimiento debajo de la portada' }],
 };
 
 export function DesignPanel({ c, up }: { c: SiteContent; up: Up }) {

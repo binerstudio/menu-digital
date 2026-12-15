@@ -4,7 +4,7 @@ import { navigate } from '@/app/router';
 import type { MenuContent } from '@/domain/types';
 import type { SiteContent } from '@/sites/types';
 import { platform, type BusinessUser, type ClientRow, type ClientStatus, type EventRow, type NfcKey, type NfcState, type PaymentRow } from '../service';
-import { MENU_MASTERS, SITE_MASTERS, loadMenuMaster, loadSiteMaster, menuCopy, menuThumb, siteCopy, siteThumb } from '../masters';
+import { SITE_MASTERS, loadMenuMaster, menuChoices, loadSiteMaster, menuCopy, menuThumb, siteCopy, siteThumb } from '../masters';
 import { MasterPicker } from './clients';
 import { Card, STATUS_LABEL, StatusBadge, copyText, errorText, masterName, monthLabel, monthsSince, paidMonths, publicUrls, thisMonth } from './ui';
 
@@ -244,7 +244,7 @@ function ServicesCard({ c, onAdded }: { c: ClientRow; onAdded: () => void }) {
   const [err, setErr] = useState('');
   useEffect(() => {
     if (adding === 'site') SITE_MASTERS.forEach((m) => loadSiteMaster(m.slug).then((x) => setThumbs((t) => ({ ...t, [m.slug]: siteThumb(x) }))));
-    if (adding === 'menu') MENU_MASTERS.forEach((m) => loadMenuMaster(m.slug).then((x) => setThumbs((t) => ({ ...t, [m.slug]: menuThumb(x) }))));
+    if (adding === 'menu') menuChoices(c.site_master).forEach((m) => loadMenuMaster(m.slug).then((x) => setThumbs((t) => ({ ...t, [m.slug]: menuThumb(x) }))));
   }, [adding]);
   async function add() {
     if (!adding || !pick) return;
@@ -257,7 +257,9 @@ function ServicesCard({ c, onAdded }: { c: ClientRow; onAdded: () => void }) {
         await platform.addService(c.business_id, 'site', pick, siteCopy(src, c.name, owner, c.menu_master ? c.slug : null));
       } else {
         const src = (await loadMenuMaster(pick)) as MenuContent;
-        await platform.addService(c.business_id, 'menu', pick, menuCopy(src, c.name, owner));
+        // Si ya tiene página, el menú gemelo toma sus colores y su tipografía.
+        const site = c.site_master ? await loadSiteMaster(c.slug).catch(() => null) : null;
+        await platform.addService(c.business_id, 'menu', pick, menuCopy(src, c.name, owner, site));
       }
       setAdding(null);
       onAdded();
@@ -276,7 +278,7 @@ function ServicesCard({ c, onAdded }: { c: ClientRow; onAdded: () => void }) {
       </ul>
       {adding && (
         <div className="rs-add">
-          <MasterPicker list={adding === 'site' ? SITE_MASTERS : MENU_MASTERS} value={pick} onChange={setPick} thumb={(s) => thumbs[s]} noneLabel="Cancelar" />
+          <MasterPicker list={adding === 'site' ? SITE_MASTERS : menuChoices(c.site_master)} value={pick} onChange={setPick} thumb={(s) => thumbs[s]} noneLabel="Cancelar" />
           {err && <p className="form__error">{err}</p>}
           <button type="button" className="ed-btn ed-btn--primary" disabled={!pick || busy} onClick={add}>{busy ? 'Agregando…' : 'Agregar'}</button>
         </div>

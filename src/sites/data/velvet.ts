@@ -34,7 +34,7 @@ export const velvet: SiteRecord = {
     footer: { showHours: true, text: 'ביטול או שינוי תור — עד 24 שעות לפני.', links: [] },
     languages: { enabled: ['he', 'es', 'en', 'ru', 'fr', 'ar'], primary: 'he' },
     design: { font: 'oswald', buttons: 'square', radius: 'square' },
-    catalog: { enabled: false, label: 'למוצרים' },
+    catalog: { enabled: true, label: 'למחירון המלא', menuSlug: 'velvet' },
     seo: { title: 'VELVET · סטודיו ליופי ברמת גן', description: 'ציפורניים, גבות, ריסים וטיפולי פנים. קביעת תור אונליין ואישור בוואטסאפ.' },
     sections: [
       {
