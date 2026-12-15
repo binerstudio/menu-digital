@@ -55,7 +55,9 @@ let sql = `-- ══════════════════════
 --
 --  1. Borrar clientes desde el panel (solo administradores).
 --  2. Business Dashboard: empleados y pagos de sueldos.
---  3. Maestros: cada página con su menú gemelo, y las páginas nuevas
+--  3. Memoria de traducciones: lo traducido queda guardado y el cambio
+--     de idioma es instantáneo para todos los visitantes.
+--  4. Maestros: cada página con su menú gemelo, y las páginas nuevas
 --     Chispa (pizzería) y Dulce (pastelería).
 --  Solo toca los maestros: ${ids.join(', ')}.
 --  NO toca clientes ni los menús Café Luna, Ember y Botánica.
@@ -67,7 +69,10 @@ ${(await readFile(path.join(root, 'supabase/parts/delete-client.sql'), 'utf8')).
 -- ─────────── 2. Dashboard: empleados ───────────
 ${(await readFile(path.join(root, 'supabase/parts/dash-employees.sql'), 'utf8')).trim()}
 
--- ─────────── 3. Maestros ───────────
+-- ─────────── 3. Memoria de traducciones (cambio de idioma al instante) ───────────
+${(await readFile(path.join(root, 'supabase/parts/i18n-cache.sql'), 'utf8')).trim()}
+
+-- ─────────── 4. Maestros ───────────
 -- Menús gemelos nuevos (si ya existen, se actualizan: son demostraciones).
 `;
 for (const { business: b, menu } of newMenus) {

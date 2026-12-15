@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { navigate } from '@/app/router';
 import type { TemplateProps } from '../../registry';
 import type { SectionOf, SiteContent, SiteSection } from '../../types';
+import { Intro, useIntro } from '../../shared/Intro';
 import { Icon } from '../../shared/Icon';
 import { playTransition, reducedMotion, useReveal, useScrollProgress, useScrollState } from '../../shared/motion';
 import { catalogHref, img, navItems, navVisible, openLabel, scrollToId, srcSet, telHref, visibleSections, waHref, shekel } from '../../shared/helpers';
@@ -23,6 +24,7 @@ const SPRINKLES = Array.from({ length: 16 }, (_, k) => k);
 
 export default function Bakery({ site }: TemplateProps) {
   const root = useRef<HTMLDivElement>(null);
+  const [intro, endIntro] = useIntro(site);
   const sections = visibleSections(site);
   const [menu, setMenu] = useState(false);
   const { t } = useSiteUi();
@@ -50,6 +52,7 @@ export default function Bakery({ site }: TemplateProps) {
   return (
     <div ref={root} className="bk">
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); scrollToId('main'); }}>{t('skip')}</a>
+      {intro && <Intro kind="bakery" name={site.brand.name} onDone={endIntro} />}
       <Header {...c} open={menu} onMenu={setMenu} />
       <main id="main">
         {sections.map((s) => <SectionView key={s.id} s={s} c={c} />)}

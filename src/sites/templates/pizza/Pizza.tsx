@@ -8,6 +8,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { navigate } from '@/app/router';
 import type { TemplateProps } from '../../registry';
 import type { SectionOf, SiteContent, SiteSection } from '../../types';
+import { Intro, useIntro } from '../../shared/Intro';
 import { Icon } from '../../shared/Icon';
 import { playTransition, reducedMotion, useReveal, useScrollProgress, useScrollState } from '../../shared/motion';
 import { catalogHref, img, navItems, navVisible, openLabel, scrollToId, srcSet, telHref, visibleSections, waHref, shekel } from '../../shared/helpers';
@@ -22,6 +23,7 @@ const P = 'pz';
 
 export default function Pizza({ site }: TemplateProps) {
   const root = useRef<HTMLDivElement>(null);
+  const [intro, endIntro] = useIntro(site);
   const sections = visibleSections(site);
   const [menu, setMenu] = useState(false);
   const { t } = useSiteUi();
@@ -49,6 +51,7 @@ export default function Pizza({ site }: TemplateProps) {
   return (
     <div ref={root} className="pz">
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); scrollToId('main'); }}>{t('skip')}</a>
+      {intro && <Intro kind="pizza" name={site.brand.name} onDone={endIntro} />}
       <Header {...c} open={menu} onMenu={setMenu} />
       <main id="main">
         {sections.map((s) => <SectionView key={s.id} s={s} c={c} />)}

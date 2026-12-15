@@ -152,3 +152,11 @@
 /* Accesos rápidos: debajo de la cinta, sin superponerse a la portada */
 .ex-quick .qa--bar { margin-top: 0; }
 .ex-ticker + .ex-quick { margin-top: 30px; }
+
+/* Confites que caen (adorno opcional de pastelerías) */
+.ex-sprinkles { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+.ex-sprinkles i { position: absolute; left: var(--x); top: -20px; width: 5px; height: 14px; border-radius: 5px; background: var(--brand); opacity: .55; animation: ex-fall var(--d) linear calc(var(--k) * -1.3s) infinite; }
+.ex-sprinkles i:nth-child(3n) { background: var(--brand-2); opacity: .35; }
+.ex-sprinkles i:nth-child(4n) { width: 7px; height: 7px; background: #F6C445; }
+@keyframes ex-fall { to { transform: translateY(105vh) rotate(300deg); } }
+@media (prefers-reduced-motion: reduce) { .ex-sprinkles { display: none; } }

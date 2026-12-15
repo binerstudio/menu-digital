@@ -5,6 +5,7 @@
  * vitrina deslizable con filtros y botón de consulta, banner al catálogo/menú online,
  * reseñas que corren en dos cintas y un formulario de consulta con opciones en chips.
  */
+import { Intro, useIntro } from '../../shared/Intro';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { navigate } from '@/app/router';
 import type { TemplateProps } from '../../registry';
@@ -25,6 +26,7 @@ type Ctx = { site: SiteContent; go: Go; toCatalog: ToCat };
 
 export default function Showcase({ site }: TemplateProps) {
   const root = useRef<HTMLDivElement>(null);
+  const [intro, endIntro] = useIntro(site);
   const sections = visibleSections(site);
   const [menu, setMenu] = useState(false);
   const { t } = useSiteUi();
@@ -51,6 +53,7 @@ export default function Showcase({ site }: TemplateProps) {
   return (
     <div ref={root} className="sc">
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); scrollToId('main'); }}>{t('skip')}</a>
+      {intro && <Intro kind="showcase" name={site.brand.name} onDone={endIntro} />}
       <Header site={site} open={menu} onMenu={setMenu} go={go} toCatalog={toCatalog} />
       <main id="main">
         {sections.map((s) => <SectionView key={s.id} s={s} site={site} go={go} toCatalog={toCatalog} />)}

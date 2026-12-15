@@ -157,6 +157,8 @@ export interface Branding {
   layout?: MenuLayout;
   /** Solo en menús combinados con una página. */
   pair?: MenuPair;
+  /** Adorno animado opcional: confites que caen (pastelerías). */
+  decor?: 'sprinkles';
 }
 
 /** Horario de un día: null = cerrado. Formato "HH:MM". */

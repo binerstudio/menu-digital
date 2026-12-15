@@ -1,0 +1,99 @@
+/* ═════════ Animaciones de entrada (una por plantilla) ═════════ */
+.wi { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; overflow: hidden; cursor: pointer; background: var(--bg); color: var(--ink); }
+.wi-name { position: relative; z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .2em; max-width: 90vw; text-align: center; font-family: var(--fd); line-height: 1; }
+.wi-word { display: inline-flex; white-space: nowrap; }
+.wi-word > span { display: inline-block; }
+@media (prefers-reduced-motion: reduce) { .wi { display: none; } }
+
+/* ── Pastelería: se abre la caja, saltan confites y aparece el nombre ── */
+.wi--bakery { background: radial-gradient(70% 60% at 50% 40%, color-mix(in srgb, var(--c1) 14%, var(--bg)), var(--bg)); transition: clip-path .8s cubic-bezier(.7, 0, .2, 1); clip-path: ellipse(150% 150% at 50% 0%); }
+.wi--bakery.is-out { clip-path: ellipse(150% 0% at 50% 0%); }
+.wi-box { position: absolute; top: 50%; left: 50%; width: 120px; height: 96px; translate: -50% -10%; animation: wi-box-out .5s ease 1.2s forwards; }
+.wi-box__body { position: absolute; inset: 22px 0 0; border-radius: 10px; background: var(--c1); box-shadow: inset 0 -12px 0 rgba(0,0,0,.08), 0 20px 40px -20px var(--c2); animation: wi-pop .6s cubic-bezier(.34, 1.56, .64, 1) both; }
+.wi-box__lid { position: absolute; z-index: 2; left: -8px; right: -8px; top: 6px; height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--c1) 80%, #fff); box-shadow: 0 4px 0 rgba(0,0,0,.08); transform-origin: 0 100%; animation: wi-pop .6s cubic-bezier(.34, 1.56, .64, 1) both, wi-lid .7s cubic-bezier(.5, 0, .2, 1) .65s forwards; }
+.wi-box__bow { position: absolute; z-index: 3; left: 50%; top: 0; width: 34px; height: 20px; translate: -50% 0; border-radius: 50% 50% 4px 4px; background: var(--c2); animation: wi-pop .6s cubic-bezier(.34, 1.56, .64, 1) .1s both, wi-lid .7s cubic-bezier(.5, 0, .2, 1) .65s forwards; }
+@keyframes wi-pop { from { transform: scale(.3); opacity: 0; } }
+@keyframes wi-lid { to { transform: translate(60px, -90px) rotate(55deg); opacity: 0; } }
+@keyframes wi-box-out { to { transform: translateY(60px) scale(.7); opacity: 0; } }
+.wi-burst { position: absolute; top: 50%; left: 50%; }
+.wi-burst i { position: absolute; width: 6px; height: 14px; border-radius: 6px; background: var(--c1); opacity: 0; animation: wi-burst 1.2s cubic-bezier(.2, .7, .3, 1) .85s forwards; transform: rotate(var(--a)); }
+.wi-burst i:nth-child(3n) { background: var(--c2); }
+.wi-burst i:nth-child(4n) { background: #F6C445; width: 8px; height: 8px; }
+@keyframes wi-burst { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -2.2)) rotate(180deg); } }
+.wi--bakery .wi-name { font-size: clamp(56px, 16vw, 140px); color: var(--c2); font-style: italic; }
+.wi--bakery[dir='rtl'] .wi-name, .ws[lang='he'] .wi--bakery .wi-name { font-style: normal; }
+.wi--bakery .wi-word > span { opacity: 0; transform: translateY(40px) scale(.6) rotate(-8deg); animation: wi-sweet .8s cubic-bezier(.34, 1.56, .64, 1) calc(1.1s + var(--i) * 60ms) forwards; }
+@keyframes wi-sweet { to { opacity: 1; transform: none; } }
+.wi-scallop { position: absolute; left: 0; right: 0; bottom: -1px; height: 14px; background: radial-gradient(circle at 12px 14px, transparent 11.5px, var(--c1) 12px) 0 0 / 24px 14px repeat-x; opacity: .5; }
+
+/* ── Pizzería: la pizza entra girando, se corta en porciones y rebota el nombre ── */
+.wi--pizza { background: var(--c2); transition: transform .8s cubic-bezier(.7, 0, .2, 1); }
+.wi--pizza.is-out { transform: translateY(105%); }
+.wi-check { position: absolute; left: 0; right: 0; top: 0; height: 22px; background: repeating-conic-gradient(var(--c1) 0 25%, #fff 0 50%) 0 0 / 22px 22px; }
+.wi-pizza { position: absolute; width: min(64vw, 300px); aspect-ratio: 1; animation: wi-roll 1s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes wi-roll { from { transform: translateX(-120vw) rotate(-540deg); } }
+.wi-slice { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--ink);
+  background:
+    radial-gradient(circle at 30% 32%, #B72E1D 0 6%, transparent 6.5%), radial-gradient(circle at 64% 28%, #B72E1D 0 6%, transparent 6.5%),
+    radial-gradient(circle at 70% 64%, #B72E1D 0 6%, transparent 6.5%), radial-gradient(circle at 36% 70%, #B72E1D 0 6%, transparent 6.5%),
+    radial-gradient(circle at 50% 50%, #B72E1D 0 5%, transparent 5.5%),
+    radial-gradient(circle, #F7D16B 0 62%, #E2492C 62% 72%, #E8B464 72% 100%);
+  animation: wi-cut .55s cubic-bezier(.34, 1.56, .64, 1) 1.05s forwards; }
+.wi-slice--0 { clip-path: polygon(50% 50%, 50% -10%, 110% -10%, 110% 50%); --tx: 26px; --ty: -26px; }
+.wi-slice--1 { clip-path: polygon(50% 50%, 110% 50%, 110% 110%, 50% 110%); --tx: 26px; --ty: 26px; }
+.wi-slice--2 { clip-path: polygon(50% 50%, 50% 110%, -10% 110%, -10% 50%); --tx: -26px; --ty: 26px; }
+.wi-slice--3 { clip-path: polygon(50% 50%, -10% 50%, -10% -10%, 50% -10%); --tx: -26px; --ty: -26px; }
+@keyframes wi-cut { to { transform: translate(var(--tx), var(--ty)); } }
+.wi--pizza .wi-name { font-size: clamp(60px, 18vw, 160px); font-weight: 800; text-transform: uppercase; letter-spacing: -.03em; color: var(--c1); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 6px 6px 0 var(--ink); }
+.wi--pizza .wi-word > span { opacity: 0; transform: translateY(-120%) rotate(-14deg); animation: wi-drop .7s cubic-bezier(.34, 1.56, .64, 1) calc(1.35s + var(--i) * 70ms) forwards; }
+@keyframes wi-drop { to { opacity: 1; transform: none; } }
+
+/* ── Editorial: el barro sube en el torno y la tapa se da vuelta como una revista ── */
+.wi--editorial { background: var(--c1); color: var(--bg); perspective: 1600px; transform-origin: 0 50%; transition: transform 1s cubic-bezier(.7, 0, .2, 1), opacity .9s ease .2s; }
+.wi--editorial.is-out { transform: rotateY(-100deg); opacity: 0; }
+.wi-wheel { position: absolute; top: 50%; left: 50%; translate: -50% 10px; width: 180px; height: 150px; }
+.wi-wheel__plate { position: absolute; bottom: 0; left: 0; right: 0; height: 40px; border-radius: 50%; background: repeating-conic-gradient(color-mix(in srgb, var(--bg) 35%, transparent) 0 10deg, transparent 10deg 20deg), color-mix(in srgb, var(--ink) 40%, var(--c1)); animation: wi-spin 1s linear infinite; }
+@keyframes wi-spin { to { background-position: 0 0, 0 0; filter: hue-rotate(0deg); transform: rotateZ(0); } }
+.wi-wheel__clay { position: absolute; left: 50%; bottom: 20px; width: 60px; height: 30px; translate: -50% 0; background: color-mix(in srgb, var(--bg) 82%, var(--c1)); border-radius: 40% 40% 12px 12px; animation: wi-clay 1.4s cubic-bezier(.4, 0, .2, 1) .1s forwards, wi-fade .5s ease 1.5s forwards; }
+@keyframes wi-clay { 50% { width: 80px; height: 70px; border-radius: 45% 45% 20px 20px; } 100% { width: 64px; height: 120px; border-radius: 30% 30% 40% 40% / 18% 18% 50% 50%; } }
+@keyframes wi-fade { to { opacity: 0; transform: translateY(-20px); } }
+.wi--editorial .wi-name { font-size: clamp(70px, 20vw, 190px); font-weight: 350; letter-spacing: -.045em; }
+.wi--editorial .wi-word > span { opacity: 0; transform: translateY(.6em); clip-path: inset(0 0 100% 0); animation: wi-rise .9s cubic-bezier(.22, 1, .36, 1) calc(1.5s + var(--i) * 55ms) forwards; }
+@keyframes wi-rise { to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
+.wi-issue { position: absolute; bottom: 32px; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 600; letter-spacing: .3em; opacity: 0; animation: wi-in .6s ease 1.9s forwards; }
+@keyframes wi-in { to { opacity: .8; } }
+
+/* ── Vidriera: se prenden las luces, brilla el vidrio y se abren las puertas ── */
+.wi--showcase { background: #0d0f14; color: #fff; }
+.wi-lights { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, 1fr); }
+.wi-lights i { background: linear-gradient(to bottom, color-mix(in srgb, var(--c1) 30%, transparent), transparent 60%); opacity: 0; animation: wi-flick .5s steps(3) calc(.2s + var(--k) * 90ms) forwards; }
+@keyframes wi-flick { 0% { opacity: 0; } 30% { opacity: .9; } 50% { opacity: .2; } 100% { opacity: 1; } }
+.wi--showcase .wi-name { font-size: clamp(64px, 18vw, 170px); font-weight: 800; letter-spacing: -.04em; text-transform: uppercase; }
+.wi--showcase .wi-word > span { opacity: 0; filter: blur(12px); animation: wi-focus .8s ease calc(.9s + var(--i) * 50ms) forwards; }
+@keyframes wi-focus { to { opacity: 1; filter: none; } }
+.wi-glass { position: absolute; inset: 0; z-index: 4; background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,.35) 50%, transparent 60%); transform: translateX(-100%); animation: wi-sweep 1s ease 1.4s forwards; }
+@keyframes wi-sweep { to { transform: translateX(100%); } }
+.wi-door { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 2; background: linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.1)); border-inline: 1px solid rgba(255,255,255,.12); transition: transform .9s cubic-bezier(.7, 0, .2, 1); }
+.wi-door--l { left: 0; } .wi-door--r { right: 0; }
+.wi--showcase { transition: opacity .6s ease .35s; }
+.wi--showcase.is-out { opacity: 0; }
+.wi--showcase.is-out .wi-door--l { transform: translateX(-100%); }
+.wi--showcase.is-out .wi-door--r { transform: translateX(100%); }
+
+/* ── Turnos (estudio): cortinas de terciopelo, brillo sobre el nombre ── */
+.wi--service { background: var(--bg); color: var(--ink); transition: opacity .5s ease .45s; }
+.wi--service.is-out { opacity: 0; }
+.wi-curtain { position: absolute; top: 0; bottom: 0; width: 51%; z-index: 4; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--c2) 100%, #000 0%) 0 22px, color-mix(in srgb, var(--c2) 70%, #000) 22px 30px, var(--c2) 30px 44px); box-shadow: inset 0 -40px 60px -30px rgba(0,0,0,.6); transition: transform 1.1s cubic-bezier(.7, 0, .2, 1); }
+.wi-curtain--l { left: 0; transform-origin: 0 0; animation: wi-open-l 1.2s cubic-bezier(.7, 0, .2, 1) .5s forwards; }
+.wi-curtain--r { right: 0; transform-origin: 100% 0; animation: wi-open-r 1.2s cubic-bezier(.7, 0, .2, 1) .5s forwards; }
+@keyframes wi-open-l { to { transform: translateX(-92%) skewX(-4deg); } }
+@keyframes wi-open-r { to { transform: translateX(92%) skewX(4deg); } }
+.wi--service .wi-name { font-size: clamp(70px, 22vw, 200px); letter-spacing: .02em; text-transform: uppercase; background: linear-gradient(100deg, var(--ink) 30%, var(--c1) 45%, #fff 50%, var(--c1) 55%, var(--ink) 70%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: wi-shimmer 2s ease 1s forwards; }
+.wi--service .wi-word > span { opacity: 0; transform: scale(1.3); animation: wi-settle .9s cubic-bezier(.2, .8, .2, 1) calc(.9s + var(--i) * 50ms) forwards; }
+@keyframes wi-settle { to { opacity: 1; transform: none; } }
+@keyframes wi-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.wi-shine { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c1) 30%, transparent), transparent 60%); opacity: 0; animation: wi-in 1.4s ease 1s forwards; }
+.wi--pizza .wi-pizza { animation: wi-roll 1s cubic-bezier(.2, .8, .2, 1) both, wi-lift .6s cubic-bezier(.5, 0, .2, 1) 1.25s forwards; }
+@keyframes wi-lift { to { transform: translateY(-34%) scale(.72); } }
+.wi--pizza .wi-name { translate: 0 min(30vw, 150px); }
+.wi-wheel__plate { animation: wi-fade .5s ease 1.5s forwards; }

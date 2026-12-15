@@ -44,7 +44,7 @@ export const MENU_MASTERS: MasterInfo[] = [
   { slug: 'sole', name: 'SOLE', style: 'Combinado · tienda con buscador', fits: 'Va con la página SOLE', pair: 'sole' },
   { slug: 'velvet', name: 'Velvet', style: 'Combinado · lista de precios con turnos', fits: 'Va con la página Velvet', pair: 'velvet' },
   { slug: 'chispa', name: 'Chispa', style: 'Delivery · pedido por WhatsApp', fits: 'Va con la página Chispa', pair: 'chispa' },
-  { slug: 'dulce', name: 'Dulce', style: 'Combinado · vitrina de encargos', fits: 'Va con la página Dulce', pair: 'dulce' },
+  { slug: 'dulce', name: 'Dulce', style: 'Delivery · encargos con confites', fits: 'Va con la página Dulce', pair: 'dulce' },
 ];
 
 /** Menús que se pueden elegir: los 3 solos y, si hay página, su gemelo primero. */

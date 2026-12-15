@@ -5,6 +5,7 @@
  * paso a paso (servicio → con quién → día → horario → nombre) que llega armado al
  * WhatsApp del negocio. Barra fija abajo en el teléfono con "Reservar turno".
  */
+import { Intro, useIntro } from '../../shared/Intro';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { navigate } from '@/app/router';
 import type { TemplateProps } from '../../registry';
@@ -28,6 +29,7 @@ type Ctx = { site: SiteContent; go: Go; toCatalog: ToCat; book: Book };
 
 export default function Service({ site }: TemplateProps) {
   const root = useRef<HTMLDivElement>(null);
+  const [intro, endIntro] = useIntro(site);
   const sections = visibleSections(site);
   const [menu, setMenu] = useState(false);
   const [pick, setPick] = useState<{ service?: string; pro?: string; n: number }>({ n: 0 });
@@ -74,6 +76,9 @@ export default function Service({ site }: TemplateProps) {
   return (
     <div ref={root} className="sv">
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); scrollToId('main'); }}>{t('skip')}</a>
+      {intro && <Intro kind="service" name={site.brand.name} onDone={endIntro} />}
+      <div className="sv-ambient" aria-hidden="true"><i className="sv-orb sv-orb--a" /><i className="sv-orb sv-orb--b" /><i className="sv-grain" /></div>
+      <Glow />
       <Header {...c} open={menu} onMenu={setMenu} />
       <main id="main">
         {sections.map((s) => <SectionView key={s.id} s={s} c={c} pick={pick} />)}
@@ -176,6 +181,7 @@ function Hero({ s, site, go, toCatalog }: Ctx & { s: SectionOf<'hero'> }) {
   const [i, setI] = useState(0);
   const n = s.images.length;
   const status = openLabel(site.hours, t, locale);
+  const ribbon = site.design?.effects?.marquee === false ? [] : s.words?.length ? s.words : s.badges?.length ? s.badges : (s.eyebrow ?? '').split(/\s*[·•|]\s*/).filter(Boolean).length > 1 ? (s.eyebrow ?? '').split(/\s*[·•|]\s*/).filter(Boolean) : [];
   useEffect(() => {
     if (n < 2 || reducedMotion()) return;
     const id = window.setInterval(() => setI((x) => (x + 1) % n), 5200);
@@ -206,8 +212,31 @@ function Hero({ s, site, go, toCatalog }: Ctx & { s: SectionOf<'hero'> }) {
         ) : null}
       </div>
       {n > 1 && <div className="sv-hero__count" aria-hidden="true"><b>{pad2(i + 1)}</b><i style={v({ '--n': n })} key={i} />{pad2(n)}</div>}
+      {ribbon.length > 0 && (
+        <div className="sv-ribbon" aria-hidden="true">
+          <div>{[0, 1, 2, 3].map((r) => ribbon.map((w, k) => <span key={`${r}-${k}`}>{w}<i>✦</i></span>))}</div>
+        </div>
+      )}
     </section>
   );
+}
+
+/** Brillo rosado que sigue al mouse (solo computadora, sin "reducir movimiento"). */
+function Glow() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reducedMotion() || !window.matchMedia('(pointer: fine)').matches) return;
+    el.classList.add('is-on');
+    let raf = 0;
+    const move = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => el.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`);
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    return () => window.removeEventListener('pointermove', move);
+  }, []);
+  return <div ref={ref} className="sv-glow" aria-hidden="true" />;
 }
 
 /* ───────── Nosotros ───────── */
@@ -323,8 +352,31 @@ function Gallery({ s }: { s: SectionOf<'gallery'> }) {
   const { t } = useSiteUi();
   const strip = useRef<HTMLUListElement>(null);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const hold = useRef(false);
+  // La tira se desliza sola, despacio; se frena al tocarla o pasar el mouse.
+  useEffect(() => {
+    const el = strip.current;
+    if (!el || reducedMotion()) return;
+    let raf = 0;
+    let last = performance.now();
+    let pos = el.scrollLeft;
+    const rtl = getComputedStyle(el).direction === 'rtl';
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      if (!hold.current && !drag.current && el.scrollWidth > el.clientWidth) {
+        pos += (rtl ? -1 : 1) * dt * 0.035;
+        const max = el.scrollWidth - el.clientWidth;
+        if (Math.abs(pos) >= max - 1) pos = 0;
+        el.scrollLeft = pos;
+      } else pos = el.scrollLeft;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
   return (
-    <section id={s.id} className="sv-sec sv-gal">
+    <section id={s.id} className="sv-sec sv-gal" onPointerEnter={() => (hold.current = true)} onPointerLeave={() => (hold.current = false)} onTouchStart={() => (hold.current = true)} onTouchEnd={() => window.setTimeout(() => (hold.current = false), 2500)}>
       <div className="sv-wrap"><Head s={s} /></div>
       <ul
         ref={strip}

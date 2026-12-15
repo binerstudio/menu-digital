@@ -5,6 +5,7 @@
  * lista de servicios con imagen flotante, galería filtrable con reacomodo animado y
  * visor, mazo de cartas para testimonios y una frase para completar como contacto.
  */
+import { Intro, useIntro } from '../../shared/Intro';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { navigate } from '@/app/router';
 import type { TemplateProps } from '../../registry';
@@ -29,6 +30,7 @@ const UNNUMBERED: SiteSectionType[] = ['hero', 'stats', 'reviews'];
 
 export default function Editorial({ site }: TemplateProps) {
   const root = useRef<HTMLDivElement>(null);
+  const [intro, endIntro] = useIntro(site);
   const sections = visibleSections(site);
   const [toc, setToc] = useState(false);
   const [tone, setTone] = useState('paper');
@@ -68,6 +70,7 @@ export default function Editorial({ site }: TemplateProps) {
   return (
     <div ref={root} className={`edit tone-${tone}`}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); scrollToId('main'); }}>{t('skip')}</a>
+      {intro && <Intro kind="editorial" name={site.brand.name} onDone={endIntro} />}
       <Masthead site={site} onToc={() => setToc(true)} go={go} toCatalog={toCatalog} />
       <Toc site={site} open={toc} onClose={() => setToc(false)} go={go} />
       <main id="main">

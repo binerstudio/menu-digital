@@ -56,7 +56,7 @@ export function usePublicMenu(business: Business, locale: Locale) {
   useEffect(() => {
     if (!content || !needsRuntimeTranslations(content, business, locale)) return;
     let alive = true;
-    fetchRuntimeTranslations(business.id, locale).then(() => alive && setI18nTick((t) => t + 1));
+    fetchRuntimeTranslations(business.id, locale, () => alive && setI18nTick((t) => t + 1)).then(() => alive && setI18nTick((t) => t + 1));
     return () => {
       alive = false;
     };

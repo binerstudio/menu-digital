@@ -63,22 +63,29 @@ export function needsRuntimeTranslations(content: MenuContent, business: Busines
 }
 
 /** Pide al servidor lo que falta. Devuelve true si llegó algo nuevo. */
-export function fetchRuntimeTranslations(businessId: string, locale: Locale): Promise<void> {
+export function fetchRuntimeTranslations(businessId: string, locale: Locale, onPart?: () => void): Promise<void> {
   const k = `${businessId}|${locale}`;
   const running = inflight.get(k);
   if (running) return running;
   const p = (async () => {
     try {
       const m = bucket(businessId, locale);
-      // Menús grandes llegan en tandas: se pide de nuevo mientras el servidor avise que hay más.
-      for (let round = 0; round < 5; round++) {
-        const res = await fetch(`/api/menu-i18n?b=${encodeURIComponent(businessId)}&l=${locale}&o=${round * 150}`);
-        if (!res.ok) return;
-        const data = (await res.json()) as { translations: { id: string; src: string; text: string; from: Locale }[]; more?: boolean };
+      // Primero una parte chica (lo de arriba del menú + todo lo ya guardado), después el resto en paralelo.
+      const part = async (o: number, n: number) => {
+        const res = await fetch(`/api/menu-i18n?b=${encodeURIComponent(businessId)}&l=${locale}&o=${o}&n=${n}`);
+        if (!res.ok) return 0;
+        const data = (await res.json()) as { translations: { id: string; src: string; text: string; from: Locale }[]; stats?: { pending?: number } };
         for (const t of data.translations) m.set(t.id, { src: t.src, text: t.text, from: t.from });
-        persist(businessId, locale, m);
-        if (!data.more) break;
-      }
+        if (data.translations.length) {
+          persist(businessId, locale, m);
+          onPart?.();
+        }
+        return data.stats?.pending ?? 0;
+      };
+      const total = Math.min(await part(0, 30), 1200);
+      const offsets: number[] = [];
+      for (let o = 30; o < total; o += 40) offsets.push(o);
+      for (let i = 0; i < offsets.length; i += 4) await Promise.all(offsets.slice(i, i + 4).map((o) => part(o, 40).catch(() => 0)));
     } catch {
       /* sin conexión: queda el texto original */
     } finally {

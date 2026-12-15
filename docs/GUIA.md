@@ -338,8 +338,10 @@ Cada página trae su **menú gemelo**: mismos colores y letras que la página, p
 | Barro (Editorial) | `/m/barro` · "Revista" | Sumario con páginas, letra capital, el color cambia al leer (papel, tinta, arcilla) |
 | SOLE (Vidriera) | `/m/sole` · "Tienda" | Buscador y filtros, con las letras de la página |
 | Velvet (Turnos) | `/m/velvet` · "Estudio" | Lista de precios con duración, sello que gira; "לקביעת תור" abre el turno de la página con el servicio elegido |
-| Chispa (Pizzería, nueva) | `/m/chispa` · "Pizzería" | Pizza que gira, calcomanías, sombras duras y pedido por WhatsApp |
-| Dulce (Pastelería, nueva) | `/m/dulce` · "Pastelería" | Confites que caen, platos que flotan, etiquetas de precio que se balancean, encargos por WhatsApp |
+| Chispa (Pizzería, nueva) | `/m/chispa` · "Delivery" | El menú Delivery de siempre (carrito y pedido por WhatsApp) con los colores de Chispa |
+| Dulce (Pastelería, nueva) | `/m/dulce` · "Delivery" | El menú Delivery con los colores rosados de Dulce y confites que caen (`decor: 'sprinkles'`) |
+
+Los diseños "Pizzería" y "Pastelería" de menú siguen en el código (`src/menus/pizza`, `src/menus/bakery`) pero hoy no los usa ningún negocio.
 
 Los **3 menús solos** (para quien quiere solo menú) siguen siendo Café Luna, Ember y Botánica.
 
@@ -354,8 +356,35 @@ Los **3 menús solos** (para quien quiere solo menú) siguen siendo Café Luna, 
 Supabase → SQL Editor → New query → pegar **todo** `supabase/actualizacion.sql` → Run. Se puede ejecutar más de una vez. Hace:
 1. Borrar clientes desde el panel (función solo para administradores; borra el negocio, su página, su menú, pagos, historial y fotos).
 2. Empleados del Business Dashboard (cada cuenta ve solo los suyos).
-3. Maestros: menús gemelos de Aurea, Pulso, Barro y Velvet; SOLE y Chispa combinados con su página; páginas y menús nuevos de Chispa y Dulce. Las demostraciones se **reemplazan** por las nuevas (si editaste los maestros a mano, esos cambios se pisan). No toca clientes ni Café Luna, Ember o Botánica.
+3. Memoria de traducciones (`i18n_cache`): cada texto traducido se guarda una vez y los visitantes siguientes lo reciben al instante. Cualquiera puede leerla; solo el servidor (con `SUPABASE_SECRET_KEY` en Cloudflare) puede escribir. Se borra sola si se borra el negocio.
+4. Maestros: menús gemelos de Aurea, Pulso, Barro y Velvet; SOLE y Chispa combinados con su página; páginas y menús nuevos de Chispa y Dulce. Las demostraciones se **reemplazan** por las nuevas (si editaste los maestros a mano, esos cambios se pisan). No toca clientes ni Café Luna, Ember o Botánica.
 
 Regenerarlo después de cambiar los datos de los maestros: `node scripts/gen-update-sql.mjs`.
 
 **Borrar un cliente:** panel → cliente → "Borrar cliente…" → escribir su nombre → "Borrar para siempre". No se puede deshacer. Los maestros no se pueden borrar.
+
+
+## 17. Animaciones de entrada de las páginas
+
+Las 7 páginas tienen su entrada propia (una vez por visita, unos 2,5 s, se saltea tocando o con una tecla, no aparece con "reducir movimiento" ni en la vista previa del panel). Se apagan en el panel → Diseño → Efectos → "Animación de entrada…".
+
+| Página | Entrada |
+|---|---|
+| Aurea | Cortina con el nombre (la de siempre) |
+| Pulso | Pantalla de arranque con contador (la de siempre) |
+| Barro | El barro sube en el torno, aparece el nombre y la tapa se da vuelta como una revista |
+| SOLE | Se prenden las luces de la vidriera, el nombre se enfoca, brilla el vidrio y se abren las puertas |
+| Velvet | Cortinas de terciopelo que se abren y brillo rosado sobre el nombre |
+| Chispa | La pizza entra girando, se corta en 4 porciones y el nombre cae rebotando |
+| Dulce | Se abre la cajita, saltan confites y aparece el nombre con letra dulce |
+
+Código: `src/sites/shared/Intro.tsx` y `intro.css`.
+
+**Velvet con más movimiento:** luces de color que se mueven despacio en el fondo, grano de terciopelo, brillo rosado que sigue al mouse (solo computadora), cinta en movimiento debajo de la portada (sale de las palabras de la portada; se apaga con "Cinta en movimiento"), títulos con un brillo al aparecer, servicios con barrido de color y foto que crece, galería que se desliza sola y se frena al tocarla, fotos que se descubren como telón.
+
+## 18. Traducciones rápidas y completas
+
+- Al cambiar de idioma, el menú pide primero 30 textos y después el resto en tramos de 40, de a 4 en paralelo; cada tramo se muestra apenas llega.
+- Lo traducido se guarda en `i18n_cache` (ver sección 16, punto 3). El primer visitante en un idioma espera la traducción; los siguientes la reciben toda de una vez.
+- Las páginas: el traductor conoce las 7 demostraciones y los clientes.
+- **Preparar las demostraciones:** panel de RosenStudio → Plantillas → "Traducciones de las demostraciones" → **Preparar traducciones**. Recorre las 7 páginas y los 10 menús en los 6 idiomas para que nadie tenga que esperar. Hace falta haber ejecutado `actualizacion.sql` y cargado `SUPABASE_SECRET_KEY` en Cloudflare.

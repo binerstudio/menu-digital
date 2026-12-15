@@ -5,7 +5,7 @@ import { unsplash } from './images';
 
 const im = (...n: number[]) => imgs('dulce', ...n);
 
-/** Menú gemelo de la página Dulce (plantilla Pastelería): vitrina y encargos por WhatsApp. Escrito en hebreo. */
+/** Menú de la página Dulce: estructura Delivery (encargos por WhatsApp) con sus colores y confites que caen. Escrito en hebreo. */
 export const dulce: SeedBusiness = {
   demoOwnerEmail: 'dulce@demo.rosenstudio',
   business: { id: 'biz_dulce', slug: 'dulce', domains: [], sourceLocale: 'he', defaultLocale: 'he', enabledLocales: [...LOCALES] },
@@ -14,8 +14,7 @@ export const dulce: SeedBusiness = {
       name: 'Dulce',
       logo: null,
       cover: { id: 'dulce_cover', url: unsplash(10, 1400) },
-      paletteId: 'custom', primaryColor: '#D9738B', secondaryColor: '#6B3F2A', mode: 'light', typeStyle: 'classic', layout: 'bakery',
-      pair: { template: 'bakery', bg: '#FFF7F1', ink: '#3A2418' },
+      paletteId: 'rosa', primaryColor: '#D9738B', secondaryColor: '#6B3F2A', mode: 'light', typeStyle: 'classic', layout: 'express', decor: 'sprinkles',
     },
     languages: { enabled: [...LOCALES], primary: 'he' },
     info: {

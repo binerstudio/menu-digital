@@ -57,6 +57,11 @@ export default function ExpressView({ menu, sections, locales, business }: Props
         </div>
       </header>
 
+      {branding.decor === 'sprinkles' && (
+        <div className="ex-sprinkles" aria-hidden="true">
+          {Array.from({ length: 14 }, (_, k) => <i key={k} style={{ ['--k' as string]: k, ['--x' as string]: `${(k * 53) % 100}%`, ['--d' as string]: `${9 + (k % 4) * 2.5}s` }} />)}
+        </div>
+      )}
       <section className={`ex-hero${branding.cover ? ' has-cover' : ''}`} ref={heroRef}>
         {branding.cover && <SmartImage src={branding.cover.url} alt="" className="ex-hero__img" eager />}
         <div className="ex-wrap ex-hero__content">

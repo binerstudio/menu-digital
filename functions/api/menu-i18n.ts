@@ -12,14 +12,15 @@
  * - El texto original del dueño no se modifica.
  */
 import { PUBLIC_CONFIG } from '../../src/config/public';
-import { missingJobs, type Job } from '../../src/services/translation/fields';
-import { AI_LANGS, aiTranslateMany, lastAiError, newBudget, type AiEnv } from '../../src/server/aiTranslate';
+import { missingJobs } from '../../src/services/translation/fields';
+import { AI_LANGS } from '../../src/server/aiTranslate';
+import { serveTranslations, type Ctx, type Env } from '../../src/server/i18nServe';
 import type { Locale, MenuContent } from '../../src/domain/types';
 
 /** Textos por pedido (≈ 6 llamadas a la IA, dentro del límite del plan gratis). */
 const MAX_TEXTS = 150;
 
-export const onRequestGet = async ({ request, env }: { request: Request; env: AiEnv }) => {
+export const onRequestGet = async ({ request, env, waitUntil }: { request: Request; env: Env; waitUntil?: Ctx['waitUntil'] }) => {
   const url = new URL(request.url);
   const b = url.searchParams.get('b') ?? '';
   const l = url.searchParams.get('l') ?? '';
@@ -40,20 +41,10 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: Ai
   const langs = ver[0].content.languages;
   if (langs?.enabled?.length && !langs.enabled.includes(l as Locale)) return json({ locale: l, translations: [] });
   const all = missingJobs(ver[0].content, [l as Locale], langs?.primary ?? biz[0].source_locale);
-  // Por pedido se traduce una tanda; si quedan textos, el navegador vuelve a pedir.
-  const offset = Math.max(0, Math.min(5000, Number(url.searchParams.get('o')) || 0));
-  const jobs = all.slice(offset, offset + MAX_TEXTS);
-  const budget = newBudget();
-  const results: { id: string; src: string; text: string; from: string }[] = [];
-  const byFrom = new Map<string, Job[]>();
-  for (const j of jobs) byFrom.set(j.from, [...(byFrom.get(j.from) ?? []), j]);
-  for (const [from, group] of byFrom) {
-    const out = await aiTranslateMany(env, group.map((j) => j.field.source), from, l, budget, businessContext(ver[0].content));
-    group.forEach((j, i) => out[i] && results.push({ id: j.field.id, src: j.field.source, text: out[i], from }));
-  }
-
-  const stats = { pending: all.length, translated: results.length, error: lastAiError || undefined };
-  return json({ locale: l, translations: results, more: all.length > offset + jobs.length, stats }, 200, { 'cache-control': 'no-store' });
+  const o = Math.max(0, Math.min(5000, Number(url.searchParams.get('o')) || 0));
+  const n = Math.max(1, Math.min(MAX_TEXTS, Number(url.searchParams.get('n')) || MAX_TEXTS));
+  const out = await serveTranslations({ env, ctx: { waitUntil }, b, kind: 'menu', l, all, o, n, context: businessContext(ver[0].content) });
+  return json({ locale: l, ...out }, 200, { 'cache-control': 'no-store' });
 };
 
 function json(data: unknown, status = 200, extra: Record<string, string> = {}) {

@@ -1,7 +1,10 @@
 @import '../../shared/base.css';
+@import '../../shared/intro.css';
 
 /* ═════════ Plantilla TURNOS (servicios con cita) ═════════ */
 .sv {
+  position: relative;
+  isolation: isolate;
   --ease: cubic-bezier(.22, .8, .2, 1);
   --r: var(--rad, 0px);
   --rb: var(--btn-rad, 0px);
@@ -356,4 +359,59 @@
   .sv [data-r] { opacity: 1; transform: none; }
   .sv-word > span, .sv-hero__content > *, .sv-list li, .sv-strip li, .sv-slots button { animation: none !important; }
   .sv-hero__bg img { transition: none; }
+}
+
+/* ═════════ Más vida: luz ambiente, brillo que sigue al mouse, cinta, tarjetas con barrido ═════════ */
+.sv-ambient { position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }
+.sv-orb { position: absolute; width: 50vmax; height: 50vmax; border-radius: 50%; filter: blur(100px); opacity: .16; }
+.sv-orb--a { background: var(--c1); top: -18vmax; inset-inline-end: -16vmax; animation: sv-drift 22s ease-in-out infinite alternate; }
+.sv-orb--b { background: var(--c2); bottom: -24vmax; inset-inline-start: -18vmax; opacity: .22; animation: sv-drift 28s ease-in-out infinite alternate-reverse; }
+@keyframes sv-drift { to { transform: translate(-8vmax, 10vmax) scale(1.2); } }
+.sv-grain { position: absolute; inset: -50%; opacity: .06; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); animation: sv-grain 1.2s steps(4) infinite; }
+@keyframes sv-grain { 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -1%); } }
+.sv-glow { position: fixed; top: 0; left: 0; z-index: 60; width: 0; height: 0; pointer-events: none; display: none; }
+.sv-glow.is-on { display: block; }
+.sv-glow::before { content: ''; position: absolute; width: 380px; height: 380px; margin: -190px 0 0 -190px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c1) 22%, transparent), transparent 65%); mix-blend-mode: screen; }
+
+/* Cinta debajo de la portada */
+.sv-ribbon { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; overflow: hidden; border-top: 1px solid color-mix(in srgb, #fff 16%, transparent); background: color-mix(in srgb, var(--c2) 55%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.sv-ribbon > div { display: flex; width: max-content; animation: sv-marq 34s linear infinite; }
+.sv-ribbon span { display: inline-flex; align-items: center; gap: 20px; padding: 12px 20px 12px 0; font-family: var(--fd); font-size: clamp(16px, 2.4vw, 22px); letter-spacing: .08em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+.sv-ribbon i { font-style: normal; color: var(--c1); }
+@keyframes sv-marq { to { transform: translateX(-50%); } }
+.ws[dir='rtl'] .sv-ribbon > div { animation-name: sv-marq-rtl; }
+@keyframes sv-marq-rtl { to { transform: translateX(50%); } }
+.sv-hero:has(.sv-ribbon) .sv-hero__count { bottom: 70px; }
+.sv-hero:has(.sv-ribbon) .sv-hero__content { padding-bottom: 80px; }
+
+/* Títulos con brillo al aparecer */
+.sv-title.in { background: linear-gradient(100deg, var(--ink) 35%, var(--c1) 48%, color-mix(in srgb, #fff 80%, var(--c1)) 50%, var(--c1) 52%, var(--ink) 65%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sv-shine 2.4s ease .2s both; }
+@keyframes sv-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.sv-hero__title .sv-word > span { text-shadow: 0 0 40px color-mix(in srgb, var(--c1) 35%, transparent); }
+
+/* Servicios: barrido de color, foto que crece y flecha que se mueve */
+.sv-list li { position: relative; isolation: isolate; transition: padding .4s var(--ease); }
+.sv-list li::before { content: ''; position: absolute; inset: 0 calc(var(--pad) * -.5); z-index: -1; border-radius: 18px; background: linear-gradient(100deg, color-mix(in srgb, var(--c1) 18%, transparent), color-mix(in srgb, var(--c2) 22%, transparent)); transform: scaleX(0); transform-origin: left; transition: transform .55s var(--ease); }
+.ws[dir='rtl'] .sv-list li::before { transform-origin: right; }
+.sv-list li:hover::before { transform: scaleX(1); }
+.sv-list__img { transition: transform .6s var(--ease), border-radius .6s var(--ease), box-shadow .6s; }
+.sv-list li:hover .sv-list__img { transform: scale(1.12) rotate(-3deg); box-shadow: 0 14px 30px -12px var(--c1); }
+.sv-list li:hover .sv-list__book svg { transform: translateX(4px); }
+.ws[dir='rtl'] .sv-list li:hover .sv-list__book svg { transform: scaleX(-1) translateX(4px); }
+.sv-list__book svg { transition: transform .3s var(--ease); }
+
+/* Galería: fotos más vivas */
+.sv-strip li button { transition: transform .6s var(--ease), box-shadow .6s; }
+.sv-strip li:hover button { transform: translateY(-8px) rotate(-1deg); box-shadow: 0 30px 60px -30px var(--c1); }
+.sv-strip { scroll-snap-type: none; }
+
+/* Imágenes de "Nosotros" y equipo: se descubren como un telón */
+.sv-about img, .sv-team img { clip-path: inset(0 0 100% 0); transition: clip-path 1.4s var(--ease), transform 1.2s var(--ease); }
+.in img, img.in, .sv-about .in img, .sv-team li img { clip-path: inset(0 0 0 0); }
+.sv-team li:hover img { transform: scale(1.06); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-orb, .sv-grain, .sv-ribbon > div { animation: none !important; }
+  .sv-about img, .sv-team img { clip-path: none; }
+  .sv-title.in { animation: none; color: var(--ink); background: none; }
 }

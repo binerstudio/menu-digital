@@ -88,11 +88,11 @@ const EFFECTS: Record<SiteContent['template'], { key: keyof NonNullable<SiteDesi
     { key: 'cursor', label: 'Cursor propio (en computadoras)' },
     { key: 'marquee', label: 'Cintas en movimiento debajo de la portada' },
   ],
-  editorial: [{ key: 'tones', label: 'El fondo cambia de color entre capítulos' }],
-  showcase: [{ key: 'marquee', label: 'Cinta en movimiento debajo de la portada' }],
-  service: [],
-  pizza: [{ key: 'marquee', label: 'Cinta en movimiento debajo de la portada' }],
-  bakery: [{ key: 'marquee', label: 'Cinta en movimiento debajo de la portada' }],
+  editorial: [{ key: 'intro', label: 'Animación de entrada (el torno y la tapa de revista)' }, { key: 'tones', label: 'El fondo cambia de color entre capítulos' }],
+  showcase: [{ key: 'intro', label: 'Animación de entrada (la vidriera que se enciende)' }, { key: 'marquee', label: 'Cinta en movimiento debajo de la portada' }],
+  service: [{ key: 'intro', label: 'Animación de entrada (cortinas de terciopelo)' }, { key: 'marquee', label: 'Cinta en movimiento debajo de la portada' }],
+  pizza: [{ key: 'intro', label: 'Animación de entrada (la pizza que se corta)' }, { key: 'marquee', label: 'Cinta en movimiento debajo de la portada' }],
+  bakery: [{ key: 'intro', label: 'Animación de entrada (la caja que se abre)' }, { key: 'marquee', label: 'Cinta en movimiento debajo de la portada' }],
 };
 
 export function DesignPanel({ c, up }: { c: SiteContent; up: Up }) {

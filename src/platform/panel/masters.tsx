@@ -35,10 +35,54 @@ export function MastersPage() {
       </div>
       <Card title={`Páginas web (${SITE_MASTERS.length})`}>{grid('w', SITE_MASTERS)}</Card>
       <Card title={`Menús y catálogos (${MENU_MASTERS.length})`}>{grid('m', MENU_MASTERS)}</Card>
+      <PrewarmCard />
       <DashboardCard />
     </section>
   );
 }
+
+/**
+ * Deja traducidas de antemano las demostraciones en todos los idiomas: así el primer visitante
+ * ya cambia de idioma al instante. Usa los mismos traductores de los visitantes (quedan guardados
+ * en la memoria de traducciones de la base; hace falta la clave secreta en Cloudflare).
+ */
+const LANGS = ['he', 'es', 'en', 'ru', 'fr', 'ar'] as const;
+function PrewarmCard() {
+  const [state, setState] = useState<{ done: number; total: number; running: boolean; fails: number } | null>(null);
+  const run = async () => {
+    const jobs: string[] = [];
+    for (const m of SITE_MASTERS) for (const l of LANGS) jobs.push(`/api/site-i18n?b=biz_${m.slug.replace(/-/g, '_')}&l=${l}`);
+    for (const m of MENU_MASTERS) for (const l of LANGS) jobs.push(`/api/menu-i18n?b=${MENU_IDS[m.slug] ?? `biz_${m.slug}`}&l=${l}`);
+    let done = 0;
+    let fails = 0;
+    setState({ done, total: jobs.length, running: true, fails });
+    const one = async (base: string) => {
+      try {
+        const first = await fetch(`${base}&o=0&n=30`).then((r) => r.json());
+        const pending = Math.min(first?.stats?.pending ?? 0, 1200);
+        const offs: number[] = [];
+        for (let o = 30; o < pending; o += 40) offs.push(o);
+        for (let i = 0; i < offs.length; i += 3) await Promise.all(offs.slice(i, i + 3).map((o) => fetch(`${base}&o=${o}&n=40`).catch(() => null)));
+      } catch {
+        fails++;
+      }
+      done++;
+      setState({ done, total: jobs.length, running: done < jobs.length, fails });
+    };
+    for (let i = 0; i < jobs.length; i += 2) await Promise.all(jobs.slice(i, i + 2).map(one));
+  };
+  return (
+    <Card title="Traducciones de las demostraciones">
+      <p className="ed-muted">Traduce de una vez todas las páginas y menús de demostración a los 6 idiomas y lo deja guardado: después cambian de idioma al instante. Hacelo una vez después de ejecutar la actualización (tarda unos minutos; podés dejar la pestaña abierta).</p>
+      <button type="button" className="ed-btn ed-btn--primary" disabled={state?.running} onClick={run}>
+        {state?.running ? `Traduciendo… ${state.done} de ${state.total}` : state ? 'Listo · volver a revisar' : 'Preparar traducciones'}
+      </button>
+      {state && !state.running && <p className="ed-muted">{state.fails ? `Terminó con ${state.fails} errores: probá de nuevo en un rato.` : 'Listo: quedaron guardadas.'}</p>}
+    </Card>
+  );
+}
+/** Id del negocio de cada menú maestro (los que no siguen la regla biz_<slug>). */
+const MENU_IDS: Record<string, string> = { 'cafe-luna': 'biz_luna' };
 
 /** Enlace libre del Business Dashboard (cada negocio crea su propia cuenta). */
 function DashboardCard() {

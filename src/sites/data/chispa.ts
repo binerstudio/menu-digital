@@ -1,6 +1,6 @@
 import type { SiteContent, SiteRecord } from '../types';
 import { u } from './photos';
-import { photoId } from '@/data/seed/images';
+import { photoId } from '../../data/seed/images';
 
 const p = (n: number) => u(photoId(n));
 
