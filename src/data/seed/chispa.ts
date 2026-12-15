@@ -14,8 +14,7 @@ export const chispa: SeedBusiness = {
       name: 'CHISPA',
       logo: { id: 'chispa_logo', url: '/demo/chispa-logo.svg' },
       cover: { id: 'chispa_cover', url: unsplash(36, 1800) },
-      paletteId: 'brasa', primaryColor: '#E63A1F', secondaryColor: '#FFC83D', mode: 'light', typeStyle: 'bold', layout: 'pizza',
-      pair: { template: 'pizza', bg: '#FFF6E9', ink: '#1C1410' },
+      paletteId: 'brasa', primaryColor: '#E63322', secondaryColor: '#FFC531', mode: 'light', typeStyle: 'bold', layout: 'express',
     },
     languages: { enabled: [...LOCALES], primary: 'he' },
     info: {

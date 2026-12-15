@@ -34,7 +34,7 @@ import { barro as barroSite } from '${root}/src/sites/data/barro';
 import { velvet as velvetSite } from '${root}/src/sites/data/velvet';
 import { normalizeSite } from '${root}/src/sites/normalize';
 export const newMenus = [aurea, pulso, barro, velvet, dulce];
-export const pairOnly = [sole, chispa];
+export const pairOnly = [sole];
 export const newSites = [chispaSite, dulceSite].map((r) => ({ ...r, content: normalizeSite(r.content) }));
 export const catalogs = [aureaSite, pulsoSite, barroSite, velvetSite].map((r) => ({ businessId: r.businessId, catalog: r.content.catalog }));
 `);
@@ -80,7 +80,7 @@ delete from public.menu_versions where business_id = ${q(b.id)} and status = 'dr
 
 `;
 }
-sql += `-- SOLE y Chispa: el menú queda combinado con su página (mismos colores y letras).
+sql += `-- SOLE: el menú queda combinado con su página (mismos colores y letras).
 `;
 for (const { business: b, menu } of pairOnly) {
   const patch = { layout: menu.branding.layout, primaryColor: menu.branding.primaryColor, secondaryColor: menu.branding.secondaryColor, pair: menu.branding.pair };
