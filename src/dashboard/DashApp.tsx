@@ -4,14 +4,16 @@
  * gastos y clientes; ganancia, promedio por cliente y comparación con el período anterior;
  * gráficos simples. No se conecta con menús ni páginas.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { config } from '@/config/env';
 import { services } from '@/services';
 import { ensureStylesheet } from '@/lib/assets';
 import { DASH_LOCALES, DEFAULT_CATEGORIES, intlOf, useDashLocale, type DashKey, type DashLocale, type DashT } from './i18n';
 import { addDays, buckets, monthStart, periodRange, periodTitle, shift, todayIL, type PeriodKind } from './dates';
-import { dashServiceFor, errorCode, evalAmount, expandRecurring, type Category, type DashService, type Entry, type Kind, type Recurring, type Settings } from './service';
-import { CategoryBars, ColumnsChart, useCount } from './charts';
+import { dashServiceFor, errorCode, evalAmount, expandRecurring, type Category, type DashService, type Employee, type Entry, type Kind, type Recurring, type Settings } from './service';
+import { AreaTrend, CategoryBars, ColumnsChart, Donut, Ring, Spark, useCount } from './charts';
+import { EmployeeSheet, EmployeesView, PaySheet, payDefault, type EmpDraft, type PayDraft } from './employees';
+import { Chevron, Ico, Sheet, type IconName } from './ui';
 
 /* ───────── Cuentas ───────── */
 const DEMO = config.authProvider === 'demo' || config.dataProvider !== 'supabase';
@@ -161,20 +163,36 @@ function Welcome({ locale, setLocale, t, onIn }: { locale: DashLocale; setLocale
 /* ───────── Tablero ───────── */
 type Draft = { id?: string; recurringId?: string; kind: Kind; amount: string; category_id: string | null; day: string; note: string; repeat: boolean };
 
+type View = 'home' | 'sales' | 'expenses' | 'employees' | 'stats' | 'history';
+const NAV: { id: View; icon: IconName; key: DashKey }[] = [
+  { id: 'home', icon: 'home', key: 'navHome' },
+  { id: 'sales', icon: 'sales', key: 'navSales' },
+  { id: 'expenses', icon: 'expenses', key: 'navExpenses' },
+  { id: 'employees', icon: 'employees', key: 'navEmployees' },
+  { id: 'stats', icon: 'stats', key: 'navStats' },
+  { id: 'history', icon: 'history', key: 'navHistory' },
+];
+/** Nombres de la categoría de sueldos en los 4 idiomas (para encontrarla aunque cambie el idioma). */
+const SALARY_NAMES = new Set(['sueldos', 'משכורות', 'salaries', 'зарплаты']);
+
 function Board({ user, locale, setLocale, t, onLogout }: { user: string; locale: DashLocale; setLocale: (l: DashLocale) => void; t: DashT; onLogout: () => void }) {
   const svc = useMemo<DashService>(() => dashServiceFor(user), [user]);
   const intl = intlOf(locale);
+  const [view, setView] = useState<View>('home');
   const [kind, setKind] = useState<PeriodKind>('month');
   const [anchor, setAnchor] = useState(todayIL());
-  const [settings, setSettings] = useState<Settings>({ business_name: null, currency: '₪' });
+  const [settings, setSettings] = useState<Settings>({ business_name: null });
   const [cats, setCats] = useState<Category[]>([]);
   const [rules, setRules] = useState<Recurring[]>([]);
   const [rows, setRows] = useState<Entry[]>([]);
+  const [emps, setEmps] = useState<Employee[]>([]);
+  const [empError, setEmpError] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [empDraft, setEmpDraft] = useState<EmpDraft | null>(null);
+  const [payDraft, setPayDraft] = useState<PayDraft | null>(null);
   const [panel, setPanel] = useState(false);
-  const [catKind, setCatKind] = useState<'expense' | 'income'>('expense');
   const [toast, setToast] = useState('');
   const seeded = useRef(false);
 
@@ -189,7 +207,7 @@ function Board({ user, locale, setLocale, t, onLogout }: { user: string; locale:
     window.setTimeout(() => setToast(''), 1600);
   };
 
-  // Configuración, categorías (con las de fábrica la primera vez) y movimientos fijos.
+  // Configuración, categorías (con las de fábrica la primera vez), movimientos fijos y empleados.
   useEffect(() => {
     (async () => {
       try {
@@ -206,6 +224,11 @@ function Board({ user, locale, setLocale, t, onLogout }: { user: string; locale:
         } else setCats(c);
       } catch (e) {
         setError(errText(t, errorCode(e)));
+      }
+      try {
+        setEmps(await svc.employees());
+      } catch {
+        setEmpError(true);
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -225,30 +248,51 @@ function Board({ user, locale, setLocale, t, onLogout }: { user: string; locale:
   }, [reload]);
 
   const all = useMemo(() => [...rows, ...expandRecurring(rules, loadFrom, loadTo)], [rows, rules, loadFrom, loadTo]);
+  const inRange = (e: Entry, r: { from: string; to: string }) => e.day >= r.from && e.day <= r.to;
   const sum = (from: string, to: string, k: Kind) => all.reduce((n, e) => (e.kind === k && e.day >= from && e.day <= to ? n + e.amount : n), 0);
   const cur = { income: sum(range.from, range.to, 'income'), expense: sum(range.from, range.to, 'expense'), customers: sum(range.from, range.to, 'customers') };
   const prev = { income: sum(prevRange.from, prevRange.to, 'income'), expense: sum(prevRange.from, prevRange.to, 'expense'), customers: sum(prevRange.from, prevRange.to, 'customers') };
   const ticket = cur.customers ? cur.income / cur.customers : 0;
   const prevTicket = prev.customers ? prev.income / prev.customers : 0;
-  const money = useCallback((n: number) => `${settings.currency} ${new Intl.NumberFormat(intl, { maximumFractionDigits: Number.isInteger(n) || Math.abs(n) >= 1000 ? 0 : 2 }).format(n)}`, [settings.currency, intl]);
+  const profit = cur.income - cur.expense;
+  const prevProfit = prev.income - prev.expense;
+  const hasPrev = prev.income + prev.expense + prev.customers > 0;
+  // Moneda fija: shekel, en todos los idiomas.
+  const money = useCallback((n: number) => `₪ ${new Intl.NumberFormat(intl, { maximumFractionDigits: Number.isInteger(n) || Math.abs(n) >= 1000 ? 0 : 2 }).format(n)}`, [intl]);
   const countFmt = (n: number) => new Intl.NumberFormat(intl, { maximumFractionDigits: 0 }).format(n);
+  const pctFmt = (n: number) => new Intl.NumberFormat(intl, { style: 'percent', maximumFractionDigits: Math.abs(n) < 0.1 ? 1 : 0 }).format(n);
   const vs = t(({ day: 'vsDay', week: 'vsWeek', month: 'vsMonth', year: 'vsYear' } as const)[kind]);
   const today = todayIL();
-  const chart = bks.map((b) => ({ label: b.label, long: b.long, income: sum(b.from, b.to, 'income'), expense: sum(b.from, b.to, 'expense'), current: kind === 'day' ? b.from === anchor : b.from <= today && today <= b.to }));
+  const chart = bks.map((b) => ({ label: b.label, long: b.long, income: sum(b.from, b.to, 'income'), expense: sum(b.from, b.to, 'expense'), current: kind === 'day' ? b.from === anchor : b.from <= today && today <= b.to, future: b.from > today }));
   const catName = (id: string | null) => cats.find((c) => c.id === id)?.name ?? t('noCategory');
-  const byCat = Object.entries(
-    all.filter((e) => e.kind === catKind && e.day >= range.from && e.day <= range.to).reduce<Record<string, number>>((m, e) => ((m[e.category_id ?? '-'] = (m[e.category_id ?? '-'] ?? 0) + e.amount), m), {}),
+  const byCat = (k: 'income' | 'expense') => Object.entries(
+    all.filter((e) => e.kind === k && inRange(e, range)).reduce<Record<string, number>>((m, e) => ((m[e.category_id ?? '-'] = (m[e.category_id ?? '-'] ?? 0) + e.amount), m), {}),
   ).map(([id, value]) => ({ id, name: id === '-' ? t('noCategory') : catName(id), value })).sort((a, b) => b.value - a.value);
-  const list = all.filter((e) => e.day >= range.from && e.day <= range.to).sort((a, b) => (a.day === b.day ? 0 : a.day < b.day ? 1 : -1));
-  const groups = list.reduce<{ day: string; items: Entry[] }[]>((g, e) => {
+  const expCats = byCat('expense');
+  const incCats = byCat('income');
+  const list = all.filter((e) => inRange(e, range)).sort((a, b) => (a.day === b.day ? 0 : a.day < b.day ? 1 : -1));
+  const groups = (items: Entry[]) => items.reduce<{ day: string; items: Entry[] }[]>((g, e) => {
     const last = g[g.length - 1];
     if (last?.day === e.day) last.items.push(e);
     else g.push({ day: e.day, items: [e] });
     return g;
   }, []);
   const dayLabel = (d: string) => d === today ? t('today') : d === addDays(today, -1) ? t('yesterday') : new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+  const shortDay = (d: string) => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+  const salaries = all.filter((e) => e.kind === 'expense' && inRange(e, range) && (e.employee_id || SALARY_NAMES.has(catName(e.category_id).trim().toLowerCase()))).reduce((n, e) => n + e.amount, 0);
 
-  const openNew = () => setDraft({ kind: 'income', amount: '', category_id: null, day: anchor > today || anchor < range.from ? today : kind === 'day' ? anchor : today >= range.from && today <= range.to ? today : range.from, note: '', repeat: false });
+  // Avisos simples a partir de los números (sin inventar: solo comparan lo anotado).
+  const alerts: { tone: 'good' | 'bad' | 'info'; text: string }[] = [];
+  if (cur.income + cur.expense > 0) {
+    if (profit < 0) alerts.push({ tone: 'bad', text: t('alertLoss') });
+    if (prev.expense > 0 && cur.expense / prev.expense - 1 >= 0.1) alerts.push({ tone: 'bad', text: t('alertExpUp', { p: pctFmt(cur.expense / prev.expense - 1), vs }) });
+    if (prev.income > 0 && Math.abs(cur.income / prev.income - 1) >= 0.05) alerts.push(cur.income >= prev.income ? { tone: 'good', text: t('alertIncUp', { p: pctFmt(cur.income / prev.income - 1), vs }) } : { tone: 'bad', text: t('alertIncDown', { p: pctFmt(1 - cur.income / prev.income), vs }) });
+    const best = chart.reduce((b, d) => (d.income > b.income ? d : b), chart[0]);
+    if (best && best.income > 0 && chart.length > 1) alerts.push({ tone: 'info', text: t('alertBest', { d: best.long, m: money(best.income) }) });
+    if (expCats[0] && cur.expense > 0) alerts.push({ tone: 'info', text: t('alertTopCat', { c: expCats[0].name, p: pctFmt(expCats[0].value / cur.expense) }) });
+  }
+
+  const openNew = (k: Kind = 'income') => setDraft({ kind: k, amount: '', category_id: null, day: anchor > today || anchor < range.from ? today : kind === 'day' ? anchor : today >= range.from && today <= range.to ? today : range.from, note: '', repeat: false });
   const openEdit = (e: Entry) => {
     const rule = e.recurring_id ? rules.find((r) => r.id === e.recurring_id) : undefined;
     setDraft({ id: e.recurring_id ? undefined : e.id, recurringId: rule?.id, kind: e.kind, amount: String(e.amount), category_id: e.category_id, day: e.day, note: e.note ?? '', repeat: !!rule });
@@ -290,6 +334,63 @@ function Board({ user, locale, setLocale, t, onLogout }: { user: string; locale:
     }
   };
 
+  // Empleados
+  const saveEmployee = async (d: EmpDraft) => {
+    const rate = evalAmount(d.rate) ?? 0;
+    const row = { name: d.name.trim(), role: d.role.trim() || null, pay_type: d.pay_type, rate, active: true };
+    try {
+      if (d.id) {
+        await svc.updateEmployee(d.id, row);
+        setEmps((x) => x.map((e) => (e.id === d.id ? { ...e, ...row } : e)));
+      } else {
+        const e = await svc.addEmployee(row);
+        setEmps((x) => [...x, e]);
+      }
+      setEmpDraft(null);
+      say(t('saved'));
+    } catch (e) {
+      setError(errText(t, errorCode(e)));
+    }
+  };
+  const deleteEmployee = async (e: Employee) => {
+    if (!window.confirm(t('confirmEmployee', { n: e.name }))) return;
+    try {
+      await svc.deleteEmployee(e.id);
+      setEmps((x) => x.filter((y) => y.id !== e.id));
+      await reload();
+      say(t('deleted'));
+    } catch (err) {
+      setError(errText(t, errorCode(err)));
+    }
+  };
+  const salaryCategory = async () => {
+    const found = cats.find((c) => c.kind === 'expense' && SALARY_NAMES.has(c.name.trim().toLowerCase()));
+    if (found) return found.id;
+    const c = await svc.addCategory({ kind: 'expense', name: t('salaryCat'), sort: 11, archived: false });
+    setCats((x) => [...x, c]);
+    return c.id;
+  };
+  const savePay = async (d: PayDraft) => {
+    const amount = evalAmount(d.amount);
+    const hours = d.employee.pay_type === 'hourly' ? evalAmount(d.hours) : null;
+    if (amount == null || amount <= 0) return;
+    try {
+      const category_id = await salaryCategory();
+      const note = d.note.trim() || (hours ? t('payNote', { n: d.employee.name, h: hours }) : t('payNoteMonth', { n: d.employee.name }));
+      try {
+        await svc.addEntry({ kind: 'expense', amount, category_id, day: d.day, note, employee_id: d.employee.id, hours });
+      } catch {
+        // Base sin la actualización de empleados: igual queda anotado el gasto.
+        await svc.addEntry({ kind: 'expense', amount, category_id, day: d.day, note });
+      }
+      await reload();
+      setPayDraft(null);
+      say(t('saved'));
+    } catch (e) {
+      setError(errText(t, errorCode(e)));
+    }
+  };
+
   const exportCsv = () => {
     const kindName = (k: Kind) => (k === 'income' ? t('kindIncome') : k === 'expense' ? t('kindExpense') : t('kindCustomers'));
     const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
@@ -303,112 +404,299 @@ function Board({ user, locale, setLocale, t, onLogout }: { user: string; locale:
     URL.revokeObjectURL(a.href);
   };
 
-  const animKey = `${kind}-${range.from}-${all.length}`;
+  const animKey = `${kind}-${range.from}-${all.length}-${view}`;
+  const name = settings.business_name || user.split('@')[0];
+  const dateLong = new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jerusalem' }).format(new Date());
+  const go = (v: View) => {
+    setView(v);
+    window.scrollTo({ top: 0, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+
+  const rowsTable = (items: Entry[], limit?: number) => {
+    const shown = limit ? items.slice(0, limit) : items;
+    if (!shown.length) return <p className="dz-muted">{t('empty')}</p>;
+    return (
+      <ul className="dz-mov">
+        {shown.map((e) => (
+          <li key={e.id}>
+            <button type="button" className="dz-mov__row" onClick={() => openEdit(e)}>
+              <i className={`dz-mov__ico dz-mov__ico--${e.kind}`} aria-hidden="true"><Ico n={e.kind === 'income' ? 'trend' : e.kind === 'expense' ? (e.employee_id ? 'employees' : 'wallet') : 'users'} size={17} /></i>
+              <span className="dz-mov__main">
+                <b>{e.kind === 'customers' ? t('kindCustomers') : catName(e.category_id)}</b>
+                <small>{[shortDay(e.day), e.recurring_id ? `↻ ${t('monthly')}` : '', e.note ?? ''].filter(Boolean).join(' · ')}</small>
+              </span>
+              <span className={`dz-mov__amt dz-mov__amt--${e.kind}`} dir="ltr">{e.kind === 'customers' ? countFmt(e.amount) : `${e.kind === 'expense' ? '−' : '+'}${money(e.amount)}`}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    );
+  };
+
+  const kpis = (items: ('income' | 'expense' | 'customers' | 'ticket' | 'salaries' | 'profit')[]) => (
+    <section className={`dz-kpis dz-kpis--${items.length}`}>
+      {items.map((k) => {
+        const conf = {
+          income: { label: t('income'), v: cur.income, p: prev.income, fmt: money, good: 'up' as const, ico: 'sales' as IconName, tone: 'inc' },
+          expense: { label: t('expenses'), v: cur.expense, p: prev.expense, fmt: money, good: 'down' as const, ico: 'expenses' as IconName, tone: 'exp' },
+          customers: { label: t('customers'), v: cur.customers, p: prev.customers, fmt: countFmt, good: 'up' as const, ico: 'users' as IconName, tone: 'acc' },
+          ticket: { label: t('avgTicket'), v: ticket, p: prevTicket, fmt: money, good: 'up' as const, ico: 'ticket' as IconName, tone: 'acc' },
+          salaries: { label: t('payroll'), v: salaries, p: -1, fmt: money, good: 'down' as const, ico: 'employees' as IconName, tone: 'exp' },
+          profit: { label: t('netProfit'), v: profit, p: prevProfit, fmt: money, good: 'up' as const, ico: 'trend' as IconName, tone: 'inc' },
+        }[k];
+        return <Kpi key={k} {...conf} k={animKey} t={t} intl={intl} vs={vs} hasPrev={hasPrev && conf.p >= 0} />;
+      })}
+    </section>
+  );
+
+  const past = chart.filter((d) => !d.future);
+  const sparkProfit = past.map((d) => d.income - d.expense);
+  const sparkIncome = past.map((d) => d.income);
 
   return (
-    <>
-      <header className="dz-top">
-        <div className="dz-wrap dz-top__row">
-          <div className="dz-top__id">
-            <span className="dz-logo dz-logo--sm" aria-hidden="true"><i /><i /><i /></span>
-            <strong>{settings.business_name || 'Business Dashboard'}</strong>
-          </div>
-          <button type="button" className="dz-icon" onClick={() => setPanel(true)} aria-label={t('settings')}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
-          </button>
-        </div>
-        <div className="dz-wrap">
-          <div className="dz-seg dz-seg--period" role="tablist">
-            {(['day', 'week', 'month', 'year'] as const).map((k) => (
-              <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'is-on' : ''} onClick={() => setKind(k)}>{t(k)}</button>
-            ))}
-          </div>
-          <div className="dz-nav">
-            <button type="button" className="dz-icon" onClick={() => setAnchor(shift(kind, anchor, -1))} aria-label={t('prev')}><Chevron back /></button>
-            <h1 className="dz-nav__title" aria-live="polite">{periodTitle(kind, range, locale)}</h1>
-            <button type="button" className="dz-icon" onClick={() => setAnchor(shift(kind, anchor, 1))} disabled={range.to >= today} aria-label={t('next')}><Chevron /></button>
-          </div>
-        </div>
-      </header>
-
-      <main className="dz-wrap dz-main">
-        {DEMO && <p className="dz-note">{t('demo')}</p>}
-        {error && <p className="dz-error" role="alert">{error}</p>}
-
-        <section className="dz-hero" aria-busy={loading}>
-          <p className="dz-hero__label">{t('profit')}</p>
-          <Big value={cur.income - cur.expense} fmt={money} k={animKey} />
-          <Delta cur={cur.income - cur.expense} prev={prev.income - prev.expense} good="up" vs={vs} t={t} intl={intl} hasPrev={prev.income + prev.expense > 0} />
-        </section>
-
-        <section className="dz-tiles">
-          <Tile label={t('income')} value={cur.income} prev={prev.income} fmt={money} good="up" vs={vs} t={t} intl={intl} k={animKey} dot="inc" />
-          <Tile label={t('expenses')} value={cur.expense} prev={prev.expense} fmt={money} good="down" vs={vs} t={t} intl={intl} k={animKey} dot="exp" />
-          <Tile label={t('customers')} value={cur.customers} prev={prev.customers} fmt={countFmt} good="up" vs={vs} t={t} intl={intl} k={animKey} />
-          <Tile label={t('avgTicket')} value={ticket} prev={prevTicket} fmt={money} good="up" vs={vs} t={t} intl={intl} k={animKey} />
-        </section>
-
-        <section className="dz-card">
-          <h2>{t('incomeVsExpenses')}</h2>
-          <ColumnsChart data={chart} money={money} intl={intl} t={t} animKey={animKey} />
-        </section>
-
-        <section className="dz-card">
-          <div className="dz-card__head">
-            <h2>{t('byCategory')}</h2>
-            <div className="dz-seg dz-seg--sm" role="tablist">
-              <button type="button" role="tab" aria-selected={catKind === 'expense'} className={catKind === 'expense' ? 'is-on' : ''} onClick={() => setCatKind('expense')}>{t('expenses')}</button>
-              <button type="button" role="tab" aria-selected={catKind === 'income'} className={catKind === 'income' ? 'is-on' : ''} onClick={() => setCatKind('income')}>{t('income')}</button>
-            </div>
-          </div>
-          {byCat.length ? <CategoryBars data={byCat} kind={catKind} money={money} intl={intl} t={t} /> : <p className="dz-muted">{t('empty')}</p>}
-        </section>
-
-        <section className="dz-card">
-          <div className="dz-card__head">
-            <h2>{t('movements')}</h2>
-            {list.length > 0 && <button type="button" className="dz-link" onClick={exportCsv}>{t('exportCsv')}</button>}
-          </div>
-          {!groups.length ? <p className="dz-muted">{t('empty')}</p> : groups.map((g) => (
-            <div key={g.day} className="dz-day">
-              <p className="dz-day__label">{dayLabel(g.day)}</p>
-              <ul>
-                {g.items.map((e) => (
-                  <li key={e.id}>
-                    <button type="button" className="dz-row" onClick={() => openEdit(e)}>
-                      <i className={`dz-dot dz-dot--${e.kind}`} aria-hidden="true" />
-                      <span className="dz-row__main">
-                        <b>{e.kind === 'customers' ? t('kindCustomers') : catName(e.category_id)}</b>
-                        {(e.note || e.recurring_id) && <small>{[e.recurring_id ? `↻ ${t('monthly')}` : '', e.note ?? ''].filter(Boolean).join(' · ')}</small>}
-                      </span>
-                      <span className={`dz-row__amt dz-row__amt--${e.kind}`} dir="ltr">{e.kind === 'customers' ? `${countFmt(e.amount)}` : `${e.kind === 'expense' ? '−' : '+'}${money(e.amount)}`}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
+    <div className="dz-app">
+      <aside className="dz-side" aria-label="Business Dashboard">
+        <div className="dz-side__brand"><span className="dz-logo dz-logo--sm" aria-hidden="true"><i /><i /><i /></span><b>Business<br />Dashboard</b></div>
+        <nav className="dz-side__nav">
+          {NAV.map((n) => (
+            <button key={n.id} type="button" className={view === n.id ? 'is-on' : ''} aria-current={view === n.id ? 'page' : undefined} onClick={() => go(n.id)}>
+              <Ico n={n.icon} /><span>{t(n.key)}</span>
+            </button>
           ))}
-        </section>
-        <p className="dz-made">Business Dashboard · RosenStudio</p>
-      </main>
+          <button type="button" onClick={() => setPanel(true)}><Ico n="settings" /><span>{t('settings')}</span></button>
+        </nav>
+        <p className="dz-side__foot">RosenStudio</p>
+      </aside>
 
-      <button type="button" className="dz-fab" onClick={openNew} aria-label={t('add')}>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-      </button>
+      <div className="dz-body">
+        <header className="dz-head">
+          <div className="dz-head__row">
+            <div className="dz-head__hi">
+              <h1>{t('hello')}, <span dir="auto">{name}</span></h1>
+              <p>{dateLong}</p>
+            </div>
+            <div className="dz-head__tools">
+              <button type="button" className="dz-quick" onClick={() => openNew()}><span>{t('quickAdd')}</span><i aria-hidden="true"><Ico n="plus" size={18} /></i></button>
+              <button type="button" className="dz-icon dz-head__set" onClick={() => setPanel(true)} aria-label={t('settings')}><Ico n="settings" /></button>
+            </div>
+          </div>
+          {view !== 'employees' && (
+            <div className="dz-head__period">
+              <div className="dz-seg dz-seg--period" role="tablist">
+                {(['day', 'week', 'month', 'year'] as const).map((k) => (
+                  <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'is-on' : ''} onClick={() => setKind(k)}>{t(k)}</button>
+                ))}
+              </div>
+              <div className="dz-nav">
+                <button type="button" className="dz-icon" onClick={() => setAnchor(shift(kind, anchor, -1))} aria-label={t('prev')}><Chevron back /></button>
+                <h2 className="dz-nav__title" aria-live="polite">{periodTitle(kind, range, locale)}</h2>
+                <button type="button" className="dz-icon" onClick={() => setAnchor(shift(kind, anchor, 1))} disabled={range.to >= today} aria-label={t('next')}><Chevron /></button>
+              </div>
+            </div>
+          )}
+        </header>
+
+        <main className="dz-main" aria-busy={loading} key={view}>
+          {DEMO && <p className="dz-note">{t('demo')}</p>}
+          {error && <p className="dz-error" role="alert">{error}</p>}
+
+          {view === 'home' && (
+            <>
+              <section className="dz-heroes">
+                <div className="dz-bigcard dz-bigcard--green">
+                  <p className="dz-bigcard__label">{t('netProfit')}</p>
+                  <Big value={profit} fmt={money} k={animKey} />
+                  <Delta cur={profit} prev={prevProfit} good="up" vs={vs} t={t} intl={intl} hasPrev={hasPrev} />
+                  <Spark values={sparkProfit} tone="light" />
+                </div>
+                <div className="dz-bigcard dz-bigcard--dark">
+                  <p className="dz-bigcard__label">{t('salesCount')}</p>
+                  <Big value={cur.income} fmt={money} k={animKey} />
+                  <Delta cur={cur.income} prev={prev.income} good="up" vs={vs} t={t} intl={intl} hasPrev={hasPrev} />
+                  <Spark values={sparkIncome} tone="dark" />
+                </div>
+              </section>
+              {kpis(['income', 'expense', 'customers', 'ticket'])}
+              <section className="dz-grid2">
+                <div className="dz-card dz-card--wide">
+                  <div className="dz-card__head"><h2>{t('trend')}</h2></div>
+                  <AreaTrend data={chart} money={money} intl={intl} t={t} animKey={animKey} />
+                </div>
+                <div className="dz-card dz-rings">
+                  <h2>{t('overview')}</h2>
+                  <div className="dz-rings__row">
+                    <Ring value={cur.income > 0 ? Math.max(0, profit) / cur.income : 0} label={t('margin')} tone="inc" intl={intl} />
+                    <Ring value={cur.income > 0 ? cur.expense / cur.income : 0} label={t('expenseRatio')} tone="exp" intl={intl} />
+                  </div>
+                </div>
+              </section>
+              <section className="dz-grid2">
+                <div className="dz-card">
+                  <div className="dz-card__head"><h2>{t('expensesBy')}</h2></div>
+                  {expCats.length ? <Donut data={expCats} money={money} intl={intl} t={t} title={t('expensesBy')} otherLabel={t('noCategory')} /> : <p className="dz-muted">{t('empty')}</p>}
+                </div>
+                <div className="dz-card">
+                  <div className="dz-card__head"><h2>{t('alerts')}</h2></div>
+                  {alerts.length ? (
+                    <ul className="dz-alerts">
+                      {alerts.slice(0, 4).map((a, i) => <li key={i} className={`dz-alert dz-alert--${a.tone}`}><i aria-hidden="true"><Ico n={a.tone === 'bad' ? 'alert' : 'trend'} size={18} /></i><span>{a.text}</span></li>)}
+                    </ul>
+                  ) : <p className="dz-muted">{t('alertEmpty')}</p>}
+                </div>
+              </section>
+              <section className="dz-card">
+                <div className="dz-card__head">
+                  <h2>{t('recent')}</h2>
+                  {list.length > 5 && <button type="button" className="dz-link" onClick={() => go('history')}>{t('seeAll')}</button>}
+                </div>
+                {rowsTable(list, 5)}
+              </section>
+            </>
+          )}
+
+          {view === 'sales' && (
+            <>
+              {kpis(['income', 'customers', 'ticket'])}
+              <section className="dz-card">
+                <div className="dz-card__head"><h2>{t('salesTrend')}</h2></div>
+                <AreaTrend data={chart} money={money} intl={intl} t={t} animKey={animKey} show="income" />
+              </section>
+              <section className="dz-grid2">
+                <div className="dz-card">
+                  <div className="dz-card__head"><h2>{t('salesBy')}</h2></div>
+                  {incCats.length ? <CategoryBars data={incCats} kind="income" money={money} intl={intl} t={t} /> : <p className="dz-muted">{t('empty')}</p>}
+                </div>
+                <div className="dz-card">
+                  <div className="dz-card__head"><h2>{t('movements')}</h2><button type="button" className="dz-btn dz-btn--sm" onClick={() => openNew('income')}><Ico n="plus" size={16} />{t('kindIncome')}</button></div>
+                  {rowsTable(list.filter((e) => e.kind !== 'expense'), 8)}
+                </div>
+              </section>
+            </>
+          )}
+
+          {view === 'expenses' && (
+            <>
+              {kpis(['expense', 'salaries', 'profit'])}
+              <section className="dz-grid2">
+                <div className="dz-card dz-card--wide">
+                  <div className="dz-card__head"><h2>{t('expensesTrend')}</h2></div>
+                  <AreaTrend data={chart} money={money} intl={intl} t={t} animKey={animKey} show="expense" />
+                </div>
+                <div className="dz-card dz-rings">
+                  <h2>{t('overview')}</h2>
+                  <div className="dz-rings__row">
+                    <Ring value={cur.income > 0 ? cur.expense / cur.income : 0} label={t('expenseRatio')} tone="exp" intl={intl} />
+                  </div>
+                </div>
+              </section>
+              <section className="dz-grid2">
+                <div className="dz-card">
+                  <div className="dz-card__head"><h2>{t('expensesBy')}</h2></div>
+                  {expCats.length ? <Donut data={expCats} money={money} intl={intl} t={t} title={t('expensesBy')} otherLabel={t('noCategory')} /> : <p className="dz-muted">{t('empty')}</p>}
+                </div>
+                <div className="dz-card">
+                  <div className="dz-card__head"><h2>{t('movements')}</h2><button type="button" className="dz-btn dz-btn--sm dz-btn--exp" onClick={() => openNew('expense')}><Ico n="plus" size={16} />{t('kindExpense')}</button></div>
+                  {rowsTable(list.filter((e) => e.kind === 'expense'), 8)}
+                </div>
+              </section>
+            </>
+          )}
+
+          {view === 'employees' && (
+            empError ? <p className="dz-error">{t('e_not_configured')}</p> : (
+              <EmployeesView
+                list={emps}
+                entries={all.filter((e) => e.employee_id && e.day >= monthStart(today))}
+                t={t} money={money} intl={intl}
+                onAdd={() => setEmpDraft({ name: '', role: '', pay_type: 'monthly', rate: '' })}
+                onEdit={(e) => setEmpDraft({ id: e.id, name: e.name, role: e.role ?? '', pay_type: e.pay_type, rate: String(e.rate) })}
+                onPay={(e) => setPayDraft({ employee: e, hours: '', amount: payDefault(e), day: today, note: '' })}
+                onDelete={deleteEmployee}
+              />
+            )
+          )}
+
+          {view === 'stats' && (
+            <>
+              <section className="dz-card dz-rings dz-rings--3">
+                <h2>{t('overview')}</h2>
+                <div className="dz-rings__row">
+                  <Ring value={cur.income > 0 ? Math.max(0, profit) / cur.income : 0} label={t('margin')} tone="inc" intl={intl} />
+                  <Ring value={cur.income > 0 ? cur.expense / cur.income : 0} label={t('expenseRatio')} tone="exp" intl={intl} />
+                  <Ring value={prev.customers > 0 ? Math.min(1, cur.customers / prev.customers) : cur.customers > 0 ? 1 : 0} label={t('customersGoal')} sub={`${countFmt(cur.customers)} / ${countFmt(prev.customers)}`} tone="acc" intl={intl} />
+                </div>
+              </section>
+              <section className="dz-card">
+                <div className="dz-card__head"><h2>{t('incomeVsExpenses')}</h2></div>
+                <ColumnsChart data={chart} money={money} intl={intl} t={t} animKey={animKey} />
+              </section>
+              <section className="dz-grid2">
+                <div className="dz-card">
+                  <div className="dz-card__head"><h2>{t('expensesBy')}</h2></div>
+                  {expCats.length ? <Donut data={expCats} money={money} intl={intl} t={t} title={t('expensesBy')} otherLabel={t('noCategory')} /> : <p className="dz-muted">{t('empty')}</p>}
+                </div>
+                <div className="dz-card">
+                  <div className="dz-card__head"><h2>{t('salesBy')}</h2></div>
+                  {incCats.length ? <Donut data={incCats} money={money} intl={intl} t={t} title={t('salesBy')} otherLabel={t('noCategory')} /> : <p className="dz-muted">{t('empty')}</p>}
+                </div>
+              </section>
+              <section className="dz-card">
+                <div className="dz-card__head"><h2>{t('expensesBy')}</h2></div>
+                {expCats.length ? <CategoryBars data={expCats} kind="expense" money={money} intl={intl} t={t} /> : <p className="dz-muted">{t('empty')}</p>}
+              </section>
+            </>
+          )}
+
+          {view === 'history' && (
+            <section className="dz-card">
+              <div className="dz-card__head">
+                <h2>{t('movements')}</h2>
+                {list.length > 0 && <button type="button" className="dz-link" onClick={exportCsv}>{t('exportCsv')}</button>}
+              </div>
+              {!list.length ? <p className="dz-muted">{t('empty')}</p> : groups(list).map((g) => (
+                <div key={g.day} className="dz-day">
+                  <p className="dz-day__label">{dayLabel(g.day)}</p>
+                  {rowsTable(g.items)}
+                </div>
+              ))}
+            </section>
+          )}
+          <p className="dz-made">Business Dashboard · RosenStudio</p>
+        </main>
+      </div>
+
+      <nav className="dz-tabbar" aria-label="Business Dashboard">
+        {NAV.map((n) => (
+          <button key={n.id} type="button" className={view === n.id ? 'is-on' : ''} aria-current={view === n.id ? 'page' : undefined} onClick={() => go(n.id)}>
+            <Ico n={n.icon} size={21} /><span>{t(n.key)}</span>
+          </button>
+        ))}
+      </nav>
+      <button type="button" className="dz-fab" onClick={() => openNew()} aria-label={t('quickAdd')}><Ico n="plus" size={26} /></button>
 
       {draft && <EntrySheet draft={draft} cats={cats} t={t} money={money} onClose={() => setDraft(null)} onSave={save} onDelete={draft.id || draft.recurringId ? remove : undefined}
-        onAddCat={async (k, name) => { const c = await svc.addCategory({ kind: k, name, sort: 100 + cats.length, archived: false }); setCats((x) => [...x, c]); return c.id; }} />}
+        onAddCat={async (k, nm) => { const c = await svc.addCategory({ kind: k, name: nm, sort: 100 + cats.length, archived: false }); setCats((x) => [...x, c]); return c.id; }} />}
+      {empDraft && <EmployeeSheet draft={empDraft} t={t} onClose={() => setEmpDraft(null)} onSave={saveEmployee} />}
+      {payDraft && <PaySheet draft={payDraft} t={t} money={money} onClose={() => setPayDraft(null)} onSave={savePay} />}
       {panel && <SettingsSheet t={t} locale={locale} setLocale={setLocale} settings={settings} cats={cats} onClose={() => setPanel(false)} onLogout={onLogout}
         onSettings={async (s) => { await svc.saveSettings(s); setSettings((x) => ({ ...x, ...s })); say(t('saved')); }}
         onCat={async (id, patch) => { await svc.updateCategory(id, patch); setCats((x) => x.map((c) => (c.id === id ? { ...c, ...patch } : c))); }}
-        onAddCat={async (k, name) => { const c = await svc.addCategory({ kind: k, name, sort: 100 + cats.length, archived: false }); setCats((x) => [...x, c]); }} />}
+        onAddCat={async (k, nm) => { const c = await svc.addCategory({ kind: k, name: nm, sort: 100 + cats.length, archived: false }); setCats((x) => [...x, c]); }} />}
       {toast && <div className="dz-toast" role="status">{toast}</div>}
-    </>
+    </div>
   );
 }
 
-function Chevron({ back }: { back?: boolean }) {
-  return <svg className={back ? 'dz-flip' : ''} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>;
+function Kpi({ label, v, p, fmt, good, ico, tone, k, t, intl, vs, hasPrev }: { label: string; v: number; p: number; fmt: (n: number) => string; good: 'up' | 'down'; ico: IconName; tone: string; k: string; t: DashT; intl: string; vs: string; hasPrev: boolean }) {
+  const n = useCount(v, k);
+  return (
+    <div className="dz-kpi">
+      <span className={`dz-kpi__ico dz-kpi__ico--${tone}`}><Ico n={ico} /></span>
+      <p className="dz-kpi__label">{label}</p>
+      <p className="dz-kpi__value" dir="ltr">{n < 0 ? '−' : ''}{fmt(Math.abs(Math.round(n * 100) / 100))}</p>
+      <Delta cur={v} prev={p} good={good} vs={vs} t={t} intl={intl} hasPrev={hasPrev} />
+    </div>
+  );
 }
 
 function Big({ value, fmt, k }: { value: number; fmt: (n: number) => string; k: string }) {
@@ -418,58 +706,21 @@ function Big({ value, fmt, k }: { value: number; fmt: (n: number) => string; k: 
 }
 
 function Delta({ cur, prev, good, vs, t, intl, hasPrev }: { cur: number; prev: number; good: 'up' | 'down'; vs: string; t: DashT; intl: string; hasPrev: boolean }) {
-  if (!hasPrev || prev === 0) return <p className="dz-delta dz-delta--none">{t('noPrev')}</p>;
+  if (!hasPrev || (prev === 0 && cur === 0)) return <p className="dz-delta dz-delta--none"><i className="dz-pillx">{t(hasPrev ? 'noChange' : 'noPrev')}</i></p>;
+  if (prev === 0) return <p className="dz-delta dz-delta--none"><i className="dz-pillx">{t('noPrev')}</i></p>;
   const ch = (cur - prev) / Math.abs(prev);
   const dir = Math.abs(ch) < 0.005 ? 'same' : ch > 0 ? 'up' : 'down';
   const tone = dir === 'same' ? 'none' : dir === good ? 'good' : 'bad';
   const pct = new Intl.NumberFormat(intl, { style: 'percent', maximumFractionDigits: Math.abs(ch) < 0.1 ? 1 : 0 }).format(Math.abs(ch));
   return (
     <p className={`dz-delta dz-delta--${tone}`}>
-      <span aria-hidden="true">{dir === 'up' ? '▲' : dir === 'down' ? '▼' : '='}</span>
-      <span className="sr">{t(dir)}</span>
-      {dir !== 'same' && <b dir="ltr">{pct}</b>} <span>{vs}</span>
+      <i className="dz-pillx">
+        <span aria-hidden="true">{dir === 'up' ? '▲' : dir === 'down' ? '▼' : '•'}</span>
+        <span className="sr">{t(dir)}</span>
+        {dir === 'same' ? <span>{t('noChange')}</span> : <b dir="ltr">{pct}</b>}
+      </i>
+      <span className="dz-delta__vs">{vs}</span>
     </p>
-  );
-}
-
-function Tile({ label, value, prev, fmt, good, vs, t, intl, k, dot }: { label: string; value: number; prev: number; fmt: (n: number) => string; good: 'up' | 'down'; vs: string; t: DashT; intl: string; k: string; dot?: 'inc' | 'exp' }) {
-  const v = useCount(value, k);
-  return (
-    <div className="dz-tile">
-      <p className="dz-tile__label">{dot && <i className={`dz-sw dz-sw--${dot}`} aria-hidden="true" />}{label}</p>
-      <p className="dz-tile__value" dir="ltr">{fmt(Math.round(v * 100) / 100)}</p>
-      <Delta cur={value} prev={prev} good={good} vs={vs} t={t} intl={intl} hasPrev={prev > 0} />
-    </div>
-  );
-}
-
-/* ───────── Hojas ───────── */
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const prevO = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', key);
-    ref.current?.focus();
-    return () => {
-      document.body.style.overflow = prevO;
-      window.removeEventListener('keydown', key);
-    };
-  }, [onClose]);
-  return (
-    <div className="dz-sheet" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" className="dz-sheet__bg" onClick={onClose} aria-label="×" tabIndex={-1} />
-      <div className="dz-sheet__panel" ref={ref} tabIndex={-1}>
-        <div className="dz-sheet__head">
-          <h2>{title}</h2>
-          <button type="button" className="dz-icon" onClick={onClose} aria-label="×">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
   );
 }
 
@@ -571,9 +822,6 @@ function SettingsSheet({ t, locale, setLocale, settings, cats, onClose, onLogout
         <label className="dz-field"><span>{t('businessName')}</span>
           <input value={name} maxLength={60} dir="auto" onChange={(e) => setName(e.target.value)} onBlur={() => name !== (settings.business_name ?? '') && onSettings({ business_name: name.trim() || null })} />
         </label>
-        <div className="dz-field"><span>{t('currency')}</span>
-          <div className="dz-chips">{(['₪', '$', '€'] as const).map((c) => <button key={c} type="button" aria-pressed={settings.currency === c} className={settings.currency === c ? 'is-on' : ''} onClick={() => onSettings({ currency: c })}>{c}</button>)}</div>
-        </div>
         <div className="dz-field"><span>{t('language')}</span><LangPick locale={locale} setLocale={setLocale} /></div>
         {(['income', 'expense'] as const).map((k) => (
           <div key={k} className="dz-field">

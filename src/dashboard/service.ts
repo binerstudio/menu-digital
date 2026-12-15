@@ -8,9 +8,12 @@ import { daysInMonth, monthsBetween } from './dates';
 
 export type Kind = 'income' | 'expense' | 'customers';
 export interface Category { id: string; kind: 'income' | 'expense'; name: string; sort: number; archived: boolean }
-export interface Entry { id: string; kind: Kind; category_id: string | null; amount: number; day: string; note: string | null; recurring_id?: string }
+export interface Entry { id: string; kind: Kind; category_id: string | null; amount: number; day: string; note: string | null; recurring_id?: string; employee_id?: string | null; hours?: number | null }
+/** Empleado: sueldo mensual o pago por hora. Sus pagos se anotan como gasto en "Sueldos". */
+export interface Employee { id: string; name: string; role: string | null; pay_type: 'monthly' | 'hourly'; rate: number; active: boolean }
 export interface Recurring { id: string; kind: 'income' | 'expense'; category_id: string | null; amount: number; day_of_month: number; start_month: string; end_month: string | null; note: string | null }
-export interface Settings { business_name: string | null; currency: '₪' | '$' | '€' }
+/** La moneda es siempre el shekel (₪); la columna "currency" de la base queda sin uso. */
+export interface Settings { business_name: string | null }
 
 export interface DashService {
   readonly demo: boolean;
@@ -27,6 +30,10 @@ export interface DashService {
   addRecurring(r: Omit<Recurring, 'id'>): Promise<void>;
   updateRecurring(id: string, patch: Partial<Recurring>): Promise<void>;
   deleteRecurring(id: string): Promise<void>;
+  employees(): Promise<Employee[]>;
+  addEmployee(e: Omit<Employee, 'id'>): Promise<Employee>;
+  updateEmployee(id: string, patch: Partial<Employee>): Promise<void>;
+  deleteEmployee(id: string): Promise<void>;
 }
 
 const num = <T extends { amount: unknown }>(x: T) => ({ ...x, amount: Number(x.amount) });
@@ -34,8 +41,8 @@ const num = <T extends { amount: unknown }>(x: T) => ({ ...x, amount: Number(x.a
 class SupabaseDash implements DashService {
   readonly demo = false;
   async settings() {
-    const rows = (await rest('/dash_settings?select=business_name,currency')) as Settings[];
-    return rows[0] ?? { business_name: null, currency: '₪' };
+    const rows = (await rest('/dash_settings?select=business_name')) as Settings[];
+    return rows[0] ?? { business_name: null };
   }
   async saveSettings(s: Partial<Settings>) {
     await rest('/dash_settings?on_conflict=user_id', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: { ...s, updated_at: new Date().toISOString() } });
@@ -51,8 +58,15 @@ class SupabaseDash implements DashService {
     await rest(`/dash_categories?id=eq.${id}`, { method: 'PATCH', body: patch });
   }
   async entries(from: string, to: string) {
-    const rows = (await rest(`/dash_entries?select=id,kind,category_id,amount,day,note&day=gte.${from}&day=lte.${to}&order=day.desc,created_at.desc&limit=5000`)) as Entry[];
-    return rows.map(num);
+    const q = (cols: string) => `/dash_entries?select=${cols}&day=gte.${from}&day=lte.${to}&order=day.desc,created_at.desc&limit=5000`;
+    let rows: Entry[];
+    try {
+      rows = (await rest(q('id,kind,category_id,amount,day,note,employee_id,hours'))) as Entry[];
+    } catch {
+      // Todavía sin la actualización (empleados): se leen las columnas de siempre.
+      rows = (await rest(q('id,kind,category_id,amount,day,note'))) as Entry[];
+    }
+    return rows.map((r) => ({ ...num(r), hours: r.hours == null ? null : Number(r.hours) }));
   }
   async addEntry(e: Omit<Entry, 'id'>) {
     await rest('/dash_entries', { method: 'POST', body: e });
@@ -75,9 +89,22 @@ class SupabaseDash implements DashService {
   async deleteRecurring(id: string) {
     await rest(`/dash_recurring?id=eq.${id}`, { method: 'DELETE' });
   }
+  async employees() {
+    return ((await rest('/dash_employees?select=id,name,role,pay_type,rate,active&order=created_at')) as Employee[]).map((e) => ({ ...e, rate: Number(e.rate) }));
+  }
+  async addEmployee(e: Omit<Employee, 'id'>) {
+    const rows = (await rest('/dash_employees?select=id,name,role,pay_type,rate,active', { method: 'POST', prefer: 'return=representation', body: e })) as Employee[];
+    return { ...rows[0], rate: Number(rows[0].rate) };
+  }
+  async updateEmployee(id: string, patch: Partial<Employee>) {
+    await rest(`/dash_employees?id=eq.${id}`, { method: 'PATCH', body: patch });
+  }
+  async deleteEmployee(id: string) {
+    await rest(`/dash_employees?id=eq.${id}`, { method: 'DELETE' });
+  }
 }
 
-interface LocalDb { settings: Settings; categories: Category[]; entries: Entry[]; recurring: Recurring[] }
+interface LocalDb { settings: Settings; categories: Category[]; entries: Entry[]; recurring: Recurring[]; employees?: Employee[] }
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`);
 
 /** Solo modo demostración: datos en el dispositivo, por usuario de prueba. */
@@ -94,7 +121,7 @@ class LocalDash implements DashService {
     } catch {
       /* nada */
     }
-    return { settings: { business_name: null, currency: '₪' }, categories: [], entries: [], recurring: [] };
+    return { settings: { business_name: null }, categories: [], entries: [], recurring: [], employees: [] };
   }
   private save(d: LocalDb) {
     localStorage.setItem(this.key, JSON.stringify(d));
@@ -144,6 +171,24 @@ class LocalDash implements DashService {
   }
   async deleteRecurring(id: string) {
     this.edit((d) => (d.recurring = d.recurring.filter((r) => r.id !== id)));
+  }
+  async employees() {
+    return this.load().employees ?? [];
+  }
+  async addEmployee(e: Omit<Employee, 'id'>) {
+    const row = { ...e, id: uid() };
+    this.edit((d) => (d.employees = [...(d.employees ?? []), row]));
+    return row;
+  }
+  async updateEmployee(id: string, patch: Partial<Employee>) {
+    this.edit((d) => (d.employees = (d.employees ?? []).map((x) => (x.id === id ? { ...x, ...patch } : x))));
+  }
+  async deleteEmployee(id: string) {
+    // Como en la base: los pagos quedan como gasto, sin el vínculo al empleado.
+    this.edit((d) => {
+      d.employees = (d.employees ?? []).filter((x) => x.id !== id);
+      d.entries = d.entries.map((e) => (e.employee_id === id ? { ...e, employee_id: null } : e));
+    });
   }
 }
 

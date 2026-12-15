@@ -35,6 +35,17 @@ const es = {
   demo: 'Modo demostración: los datos quedan solo en este dispositivo.', saved: 'Guardado', deleted: 'Borrado',
   confirmDelete: '¿Borrar este movimiento?', recurringNote: 'Se repite cada mes', prev: 'Anterior', next: 'Siguiente',
   legend: 'Referencias', profitShort: 'Ganancia',
+  hello: 'Hola', navHome: 'Inicio', navSales: 'Ventas', navExpenses: 'Gastos', navEmployees: 'Empleados', navStats: 'Estadísticas', navHistory: 'Historial',
+  quickAdd: 'Acción rápida', noChange: 'Sin cambio', margin: 'Margen de ganancia', expenseRatio: 'Gastos sobre ventas', customersGoal: 'Clientes vs. período anterior',
+  trend: 'Tendencia', peak: 'Pico', recent: 'Últimos movimientos', seeAll: 'Ver todo', alerts: 'Avisos', overview: 'Resumen', netProfit: 'Ganancia neta',
+  alertExpUp: 'Los gastos subieron {p} {vs}.', alertIncUp: 'Las ventas subieron {p} {vs}.', alertIncDown: 'Las ventas bajaron {p} {vs}.',
+  alertBest: 'Mejor período: {d} con {m} en ventas.', alertTopCat: 'Tu gasto más grande es {c}: {p} del total.', alertLoss: 'Este período gastaste más de lo que vendiste.',
+  alertEmpty: 'Anotá ventas y gastos y acá vas a ver avisos útiles.', expensesBy: 'Gastos por categoría', salesBy: 'Ventas por categoría', salesTrend: 'Ventas en el tiempo', expensesTrend: 'Gastos en el tiempo',
+  employees: 'Empleados', addEmployee: 'Agregar empleado', editEmployee: 'Editar empleado', empName: 'Nombre', role: 'Puesto', rate: 'Tarifa', payType: 'Tipo de pago',
+  payMonthly: 'Mensual', payHourly: 'Por hora', perMonth: '/ mes', perHour: '/ hora', logPay: 'Registrar horas y pago', hours: 'Horas trabajadas', payAmount: 'Monto a pagar',
+  paidPeriod: 'Pagado en el período', payroll: 'Sueldos del período', activeEmployees: 'Empleados', noEmployees: 'Todavía no agregaste empleados. Agregalos para registrar horas y pagos.',
+  confirmEmployee: '¿Borrar a {n}? Los pagos ya registrados quedan en gastos.', salaryCat: 'Sueldos', payNote: '{n} · {h} h', payNoteMonth: '{n} · sueldo', actions: 'Acciones',
+  hShort: 'h', lastPay: 'Último pago', never: 'Sin pagos', salesCount: 'Ventas del período', share: 'Parte',
 };
 type Key = keyof typeof es;
 
@@ -64,6 +75,17 @@ const he: Record<Key, string> = {
   demo: 'מצב הדגמה: הנתונים נשמרים רק במכשיר הזה.', saved: 'נשמר', deleted: 'נמחק',
   confirmDelete: 'למחוק את התנועה?', recurringNote: 'חוזר כל חודש', prev: 'הקודם', next: 'הבא',
   legend: 'מקרא', profitShort: 'רווח',
+  hello: 'שלום', navHome: 'ראשי', navSales: 'מכירות', navExpenses: 'הוצאות', navEmployees: 'עובדים', navStats: 'סטטיסטיקות', navHistory: 'היסטוריה',
+  quickAdd: 'פעולה מהירה', noChange: 'ללא שינוי', margin: 'שולי רווח', expenseRatio: 'הוצאות מתוך המכירות', customersGoal: 'לקוחות לעומת התקופה הקודמת',
+  trend: 'מגמה', peak: 'שיא', recent: 'תנועות אחרונות', seeAll: 'הכל', alerts: 'התראות', overview: 'סיכום', netProfit: 'רווח נקי',
+  alertExpUp: 'ההוצאות עלו ב־{p} {vs}.', alertIncUp: 'המכירות עלו ב־{p} {vs}.', alertIncDown: 'המכירות ירדו ב־{p} {vs}.',
+  alertBest: 'התקופה הכי טובה: {d} עם {m} במכירות.', alertTopCat: 'ההוצאה הגדולה שלך היא {c}: {p} מהסך הכול.', alertLoss: 'בתקופה הזו ההוצאות גדולות מהמכירות.',
+  alertEmpty: 'רשמו מכירות והוצאות וכאן יופיעו התראות שימושיות.', expensesBy: 'הוצאות לפי קטגוריה', salesBy: 'מכירות לפי קטגוריה', salesTrend: 'מכירות לאורך זמן', expensesTrend: 'הוצאות לאורך זמן',
+  employees: 'עובדים', addEmployee: 'הוספת עובד', editEmployee: 'עריכת עובד', empName: 'שם', role: 'תפקיד', rate: 'תעריף', payType: 'סוג תשלום',
+  payMonthly: 'חודשי', payHourly: 'לפי שעה', perMonth: '/ חודש', perHour: '/ שעה', logPay: 'רישום שעות ותשלום', hours: 'שעות עבודה', payAmount: 'סכום לתשלום',
+  paidPeriod: 'שולם בתקופה', payroll: 'משכורות בתקופה', activeEmployees: 'עובדים', noEmployees: 'עוד לא הוספתם עובדים. הוסיפו אותם כדי לרשום שעות ותשלומים.',
+  confirmEmployee: 'למחוק את {n}? התשלומים שכבר נרשמו נשארים בהוצאות.', salaryCat: 'משכורות', payNote: '{n} · {h} ש׳', payNoteMonth: '{n} · משכורת', actions: 'פעולות',
+  hShort: 'ש׳', lastPay: 'תשלום אחרון', never: 'ללא תשלומים', salesCount: 'מכירות בתקופה', share: 'חלק',
 };
 
 const en: Record<Key, string> = {
@@ -92,6 +114,17 @@ const en: Record<Key, string> = {
   demo: 'Demo mode: data stays on this device only.', saved: 'Saved', deleted: 'Deleted',
   confirmDelete: 'Delete this entry?', recurringNote: 'Repeats monthly', prev: 'Previous', next: 'Next',
   legend: 'Legend', profitShort: 'Profit',
+  hello: 'Hi', navHome: 'Home', navSales: 'Sales', navExpenses: 'Expenses', navEmployees: 'Employees', navStats: 'Statistics', navHistory: 'History',
+  quickAdd: 'Quick action', noChange: 'No change', margin: 'Profit margin', expenseRatio: 'Expenses vs sales', customersGoal: 'Customers vs previous period',
+  trend: 'Trend', peak: 'Peak', recent: 'Latest entries', seeAll: 'See all', alerts: 'Alerts', overview: 'Overview', netProfit: 'Net profit',
+  alertExpUp: 'Expenses went up {p} {vs}.', alertIncUp: 'Sales went up {p} {vs}.', alertIncDown: 'Sales went down {p} {vs}.',
+  alertBest: 'Best period: {d} with {m} in sales.', alertTopCat: 'Your biggest expense is {c}: {p} of the total.', alertLoss: 'This period you spent more than you sold.',
+  alertEmpty: 'Log sales and expenses and useful alerts will show up here.', expensesBy: 'Expenses by category', salesBy: 'Sales by category', salesTrend: 'Sales over time', expensesTrend: 'Expenses over time',
+  employees: 'Employees', addEmployee: 'Add employee', editEmployee: 'Edit employee', empName: 'Name', role: 'Role', rate: 'Rate', payType: 'Pay type',
+  payMonthly: 'Monthly', payHourly: 'Hourly', perMonth: '/ month', perHour: '/ hour', logPay: 'Log hours & pay', hours: 'Hours worked', payAmount: 'Amount to pay',
+  paidPeriod: 'Paid this period', payroll: 'Payroll this period', activeEmployees: 'Employees', noEmployees: 'No employees yet. Add them to log hours and payments.',
+  confirmEmployee: 'Delete {n}? Payments already logged stay in expenses.', salaryCat: 'Salaries', payNote: '{n} · {h} h', payNoteMonth: '{n} · salary', actions: 'Actions',
+  hShort: 'h', lastPay: 'Last payment', never: 'No payments', salesCount: 'Sales this period', share: 'Share',
 };
 
 const ru: Record<Key, string> = {
@@ -120,6 +153,17 @@ const ru: Record<Key, string> = {
   demo: 'Демо-режим: данные хранятся только на этом устройстве.', saved: 'Сохранено', deleted: 'Удалено',
   confirmDelete: 'Удалить эту операцию?', recurringNote: 'Повторяется ежемесячно', prev: 'Назад', next: 'Вперёд',
   legend: 'Обозначения', profitShort: 'Прибыль',
+  hello: 'Привет', navHome: 'Главная', navSales: 'Продажи', navExpenses: 'Расходы', navEmployees: 'Сотрудники', navStats: 'Статистика', navHistory: 'История',
+  quickAdd: 'Быстрое действие', noChange: 'Без изменений', margin: 'Маржа прибыли', expenseRatio: 'Расходы к продажам', customersGoal: 'Клиенты к прошлому периоду',
+  trend: 'Динамика', peak: 'Пик', recent: 'Последние операции', seeAll: 'Все', alerts: 'Уведомления', overview: 'Обзор', netProfit: 'Чистая прибыль',
+  alertExpUp: 'Расходы выросли на {p} {vs}.', alertIncUp: 'Продажи выросли на {p} {vs}.', alertIncDown: 'Продажи снизились на {p} {vs}.',
+  alertBest: 'Лучший период: {d} — {m} продаж.', alertTopCat: 'Самый большой расход — {c}: {p} от общей суммы.', alertLoss: 'В этом периоде расходы больше продаж.',
+  alertEmpty: 'Записывайте продажи и расходы — здесь появятся полезные уведомления.', expensesBy: 'Расходы по категориям', salesBy: 'Продажи по категориям', salesTrend: 'Продажи во времени', expensesTrend: 'Расходы во времени',
+  employees: 'Сотрудники', addEmployee: 'Добавить сотрудника', editEmployee: 'Изменить сотрудника', empName: 'Имя', role: 'Должность', rate: 'Ставка', payType: 'Тип оплаты',
+  payMonthly: 'Ежемесячно', payHourly: 'Почасово', perMonth: '/ мес.', perHour: '/ час', logPay: 'Часы и оплата', hours: 'Отработано часов', payAmount: 'Сумма к оплате',
+  paidPeriod: 'Выплачено за период', payroll: 'Зарплаты за период', activeEmployees: 'Сотрудники', noEmployees: 'Сотрудников пока нет. Добавьте их, чтобы записывать часы и выплаты.',
+  confirmEmployee: 'Удалить {n}? Уже записанные выплаты останутся в расходах.', salaryCat: 'Зарплаты', payNote: '{n} · {h} ч', payNoteMonth: '{n} · зарплата', actions: 'Действия',
+  hShort: 'ч', lastPay: 'Последняя выплата', never: 'Нет выплат', salesCount: 'Продажи за период', share: 'Доля',
 };
 
 const DICT: Record<DashLocale, Record<Key, string>> = { es, he, en, ru };

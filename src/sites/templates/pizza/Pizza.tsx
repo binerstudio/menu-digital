@@ -146,7 +146,7 @@ function Hero({ s, site, go, toCatalog }: Ctx & { s: SectionOf<'hero'> }) {
       <div className="pz-wrap pz-hero__grid">
         <div className="pz-hero__copy">
           {s.eyebrow && <p className="pz-tag" data-r="">{s.eyebrow}</p>}
-          <h1 className="pz-hero__title" data-r="">
+          <h1 className="pz-hero__title" data-r="" dir="auto">
             {words.map((w, k) => (
               <Fragment key={k}>{k > 0 && ' '}<span className={k === hl ? 'pz-hl' : undefined} style={v({ '--i': k })}>{w}</span></Fragment>
             ))}

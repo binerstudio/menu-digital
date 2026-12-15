@@ -322,3 +322,40 @@ Los demos están escritos solo en hebreo: los demás idiomas los traduce la IA (
 - Hebreo, español, inglés y ruso.
 
 **Compartirlo:** en tu panel → Plantillas → "Business Dashboard": copiar el enlace o mandarlo por WhatsApp con un mensaje en hebreo. Cuando tengas el dominio de RosenStudio, el mismo enlace funciona en `tudominio.com/dashboard`.
+
+**Novedades (diciembre):** diseño oscuro con menú lateral (Inicio, Ventas, Gastos, Empleados, Estadísticas, Historial, Configuración), tarjetas grandes verde y negra, indicadores con "Sin cambio", gráfico de área con el pico marcado, anillos de margen, dona por categoría con porcentajes y avisos. El shekel (₪) es fijo en todos los idiomas (ya no se elige moneda).
+
+**Empleados:** "Agregar empleado" (nombre, puesto, tarifa, mensual o por hora). "Registrar horas y pago" anota un gasto en **Sueldos** con el empleado: por hora calcula solo horas × tarifa (se puede corregir); mensual propone el sueldo completo. Borrar un empleado no borra sus pagos (quedan en gastos). Necesita `supabase/actualizacion.sql`.
+
+## 15. Páginas con su menú gemelo (7 combinaciones + 3 menús solos)
+
+Cada página trae su **menú gemelo**: mismos colores y letras que la página, pero con su propia estructura y movimiento (no es el mismo menú con otro color):
+
+| Página (plantilla) | Menú gemelo | Lo que lo hace único |
+|---|---|---|
+| Aurea (Cinematográfica) | `/m/aurea` · "Cine" | Capítulos con números romanos, fotos que se abren como telón, líneas de puntos doradas |
+| Pulso (Futurista) | `/m/pulso` · "Neón" | Grilla con luz que sigue el dedo, nombre con glitch, cinta inclinada, bordes de luz que giran |
+| Barro (Editorial) | `/m/barro` · "Revista" | Sumario con páginas, letra capital, el color cambia al leer (papel, tinta, arcilla) |
+| SOLE (Vidriera) | `/m/sole` · "Tienda" | Buscador y filtros, con las letras de la página |
+| Velvet (Turnos) | `/m/velvet` · "Estudio" | Lista de precios con duración, sello que gira; "לקביעת תור" abre el turno de la página con el servicio elegido |
+| Chispa (Pizzería, nueva) | `/m/chispa` · "Pizzería" | Pizza que gira, calcomanías, sombras duras y pedido por WhatsApp |
+| Dulce (Pastelería, nueva) | `/m/dulce` · "Pastelería" | Confites que caen, platos que flotan, etiquetas de precio que se balancean, encargos por WhatsApp |
+
+Los **3 menús solos** (para quien quiere solo menú) siguen siendo Café Luna, Ember y Botánica.
+
+**Al crear un cliente:** al elegir la página, su menú gemelo queda elegido solo (se puede cambiar por uno de los 3 solos o quitar). El menú copia los colores y la tipografía de la página.
+
+**Colores combinados:** si en el panel de la página (Diseño) o del menú (Diseño) se cambian los colores, aparece "¿Dónde aplicamos estos colores?" con **Solo a la página / Solo al menú / A los dos**. Lo elegido se lleva al otro y se publica (si el otro tenía cambios sin publicar, queda en su borrador). En el panel del menú, "Separar de la página" deja elegir otra estructura y paleta.
+
+**Plantillas nuevas de páginas:** "Pizzería / Comida rápida" y "Pastelería / Panadería", con 4 estilos listos cada una, sus tipografías (hebreo, árabe y ruso incluidos) y el mismo panel y traductor que las demás.
+
+## 16. `supabase/actualizacion.sql` (un solo archivo)
+
+Supabase → SQL Editor → New query → pegar **todo** `supabase/actualizacion.sql` → Run. Se puede ejecutar más de una vez. Hace:
+1. Borrar clientes desde el panel (función solo para administradores; borra el negocio, su página, su menú, pagos, historial y fotos).
+2. Empleados del Business Dashboard (cada cuenta ve solo los suyos).
+3. Maestros: menús gemelos de Aurea, Pulso, Barro y Velvet; SOLE y Chispa combinados con su página; páginas y menús nuevos de Chispa y Dulce. Las demostraciones se **reemplazan** por las nuevas (si editaste los maestros a mano, esos cambios se pisan). No toca clientes ni Café Luna, Ember o Botánica.
+
+Regenerarlo después de cambiar los datos de los maestros: `node scripts/gen-update-sql.mjs`.
+
+**Borrar un cliente:** panel → cliente → "Borrar cliente…" → escribir su nombre → "Borrar para siempre". No se puede deshacer. Los maestros no se pueden borrar.

@@ -42,7 +42,7 @@ export const MENU_MASTERS: MasterInfo[] = [
   { slug: 'pulso', name: 'Pulso', style: 'Combinado · tablero neón', fits: 'Va con la página Pulso', pair: 'pulso' },
   { slug: 'barro', name: 'Barro', style: 'Combinado · revista', fits: 'Va con la página Barro', pair: 'barro' },
   { slug: 'sole', name: 'SOLE', style: 'Combinado · tienda con buscador', fits: 'Va con la página SOLE', pair: 'sole' },
-  { slug: 'velvet', name: 'Velvet', style: 'Combinado · mahirón con turnos', fits: 'Va con la página Velvet', pair: 'velvet' },
+  { slug: 'velvet', name: 'Velvet', style: 'Combinado · lista de precios con turnos', fits: 'Va con la página Velvet', pair: 'velvet' },
   { slug: 'chispa', name: 'Chispa', style: 'Combinado · pedido por WhatsApp', fits: 'Va con la página Chispa', pair: 'chispa' },
   { slug: 'dulce', name: 'Dulce', style: 'Combinado · vitrina de encargos', fits: 'Va con la página Dulce', pair: 'dulce' },
 ];
